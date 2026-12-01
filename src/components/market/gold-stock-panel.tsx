@@ -30,9 +30,9 @@ const STRATEGY_LABELS: Record<GoldStockStrategy, { name: string; color: string; 
 
 const STATUS_LABELS: Record<GoldStockRecord["status"], { label: string; icon: typeof CheckCircle; color: string }> = {
   holding: { label: "持有中", icon: Clock,        color: "text-cyan-400 bg-cyan-500/15 border-cyan-500/30" },
-  win:     { label: "止盈✅", icon: CheckCircle,  color: "text-rose-400 bg-rose-500/15 border-rose-500/30" },
+  win:     { label: "止盈", icon: CheckCircle,  color: "text-rose-400 bg-rose-500/15 border-rose-500/30" },
   stopped: { label: "止损❌", icon: XCircle,      color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30" },
-  expired: { label: "到期结算", icon: Hourglass,  color: "text-slate-400 bg-slate-700/30 border-slate-600" },
+  expired: { label: "到期结算", icon: Hourglass,  color: "text-[#A1A1AA] bg-slate-700/30 border-slate-600" },
 };
 
 export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
@@ -99,31 +99,31 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                 <>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-white font-mono">{stat.win_rate_pct}%</span>
-                    <span className="text-xs text-slate-400 font-mono">历史胜率</span>
+                    <span className="text-xs text-[#A1A1AA] font-mono">历史胜率</span>
                   </div>
                   <div className="grid grid-cols-3 gap-1 text-[10px] font-mono">
                     <div className="text-center">
-                      <div className="text-slate-400">总推荐</div>
+                      <div className="text-[#A1A1AA]">总推荐</div>
                       <div className="text-white font-bold">{stat.total}</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-slate-400">盈利</div>
+                      <div className="text-[#A1A1AA]">盈利</div>
                       <div className="text-rose-400 font-bold">{stat.win_count}</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-slate-400">盈亏比</div>
+                      <div className="text-[#A1A1AA]">盈亏比</div>
                       <div className="text-cyan-300 font-bold">
                         {stat.profit_factor > 0 ? `${stat.profit_factor}` : "--"}:1
                       </div>
                     </div>
                   </div>
-                  <div className="pt-1 border-t border-white/5 flex justify-between text-[10px] font-mono text-slate-400">
+                  <div className="pt-1 border-t border-white/5 flex justify-between text-[10px] font-mono text-[#A1A1AA]">
                     <span>平均盈利 <span className="text-rose-400">+{stat.avg_win_return_pct}%</span></span>
                     <span>平均亏损 <span className="text-emerald-400">-{stat.avg_loss_return_pct}%</span></span>
                   </div>
                 </>
               ) : (
-                <div className="py-3 text-center text-[11px] text-slate-500 font-mono">
+                <div className="py-3 text-center text-[11px] text-[#A1A1AA] font-mono">
                   暂无推荐历史数据
                 </div>
               )}
@@ -150,7 +150,7 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                 className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer text-[11px] font-mono ${
                   filterStrategy === s
                     ? "bg-amber-500/25 text-amber-200 font-bold border border-amber-500/40"
-                    : "text-slate-400 hover:text-white"
+                    : "text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 {s === "all" ? "全部" : s === "aggressive" ? "激进" : s === "balanced" ? "均衡" : "保守"}
@@ -166,7 +166,7 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                 className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer text-[11px] font-mono ${
                   filterStatus === st
                     ? "bg-cyan-500/25 text-cyan-200 font-bold border border-cyan-500/40"
-                    : "text-slate-400 hover:text-white"
+                    : "text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 {st === "all" ? "全部状态" : st === "holding" ? "持有中" : st === "win" ? "已止盈" : "已止损"}
@@ -181,9 +181,9 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
         <div className="py-12 text-center text-cyan-400/80 text-xs font-mono">正在加载金股推荐数据...</div>
       ) : records.length === 0 ? (
         <div className="py-12 text-center space-y-2">
-          <Star className="w-8 h-8 text-slate-600 mx-auto" />
-          <p className="text-sm text-slate-400 font-mono">暂无金股推荐记录</p>
-          <p className="text-xs text-slate-500">在信号中心发现高评分信号后，可手动录入金股推荐</p>
+          <Star className="w-8 h-8 text-[#A1A1AA] mx-auto" />
+          <p className="text-sm text-[#A1A1AA] font-mono">暂无金股推荐记录</p>
+          <p className="text-xs text-[#A1A1AA]">在信号中心发现高评分信号后，可手动录入金股推荐</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -204,7 +204,7 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
               >
                 {/* 主行 */}
                 <div
-                  className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-[#111114] transition-colors"
                   onClick={() => setExpandedId(isExpanded ? null : rec.id)}
                   role="button"
                   tabIndex={0}
@@ -220,14 +220,14 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm font-bold text-white">{rec.stock_name}</span>
-                      <span className="text-[10px] font-mono text-slate-400">{rec.stock_code}</span>
+                      <span className="text-[10px] font-mono text-[#A1A1AA]">{rec.stock_code}</span>
                       {rec.sector && (
-                        <span className="text-[10px] text-slate-500 font-mono bg-white/5 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] text-[#A1A1AA] font-mono bg-[#111114] px-1.5 py-0.5 rounded">
                           {rec.sector}
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                    <div className="text-[10px] text-[#A1A1AA] font-mono mt-0.5">
                       推荐日: {rec.recommend_date} · 买入价 ¥{rec.entry_price.toFixed(2)} · 评分 {rec.score}/100
                     </div>
                   </div>
@@ -244,7 +244,7 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                         {fmt(returnVal)}
                       </span>
                     )}
-                    {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                    {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#A1A1AA]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA]" />}
                   </div>
                 </div>
 
@@ -254,23 +254,23 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                     {/* 价格网格 */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
                       <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                        <div className="text-[10px] text-slate-400">当前价</div>
+                        <div className="text-[10px] text-[#A1A1AA]">当前价</div>
                         <div className="text-white font-bold">{fmtPrice(rec.current_price)}</div>
                       </div>
                       <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                        <div className="text-[10px] text-slate-400">止盈目标</div>
+                        <div className="text-[10px] text-[#A1A1AA]">止盈目标</div>
                         <div className="text-rose-400 font-bold">{fmtPrice(rec.target_price)}
-                          <span className="text-[10px] text-slate-400 ml-1">(+{rec.win_threshold_pct}%)</span>
+                          <span className="text-[10px] text-[#A1A1AA] ml-1">(+{rec.win_threshold_pct}%)</span>
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                        <div className="text-[10px] text-slate-400">止损价</div>
+                        <div className="text-[10px] text-[#A1A1AA]">止损价</div>
                         <div className="text-emerald-400 font-bold">{fmtPrice(rec.stop_loss_price)}
-                          <span className="text-[10px] text-slate-400 ml-1">({rec.stop_loss_pct}%)</span>
+                          <span className="text-[10px] text-[#A1A1AA] ml-1">({rec.stop_loss_pct}%)</span>
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                        <div className="text-[10px] text-slate-400">推荐有效期</div>
+                        <div className="text-[10px] text-[#A1A1AA]">推荐有效期</div>
                         <div className="text-slate-200 font-bold">{rec.target_days}天</div>
                       </div>
                     </div>
@@ -282,7 +282,7 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
                     )}
                     {/* 退出信息 */}
                     {rec.exit_date && (
-                      <div className="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+                      <div className="flex items-center gap-3 text-[11px] font-mono text-[#A1A1AA]">
                         <span>退出日: {rec.exit_date}</span>
                         <span>退出价: {fmtPrice(rec.exit_price)}</span>
                         <span>实际收益: <span className={rec.actual_return_pct != null && rec.actual_return_pct >= 0 ? "text-rose-400 font-bold" : "text-emerald-400 font-bold"}>{fmt(rec.actual_return_pct)}</span></span>
@@ -297,7 +297,7 @@ export function GoldStockPanel({ showToast }: GoldStockPanelProps) {
       )}
 
       {/* 新增推荐提示 */}
-      <div className="flex items-center justify-center p-3 rounded-xl border border-dashed border-slate-700 text-xs text-slate-500 font-mono gap-1.5">
+      <div className="flex items-center justify-center p-3 rounded-xl border border-dashed border-slate-700 text-xs text-[#A1A1AA] font-mono gap-1.5">
         <Plus className="w-3.5 h-3.5" />
         <span>金股推荐由量化信号引擎自动评分，高分信号可手动录入 POST /api-market/recommendations</span>
       </div>

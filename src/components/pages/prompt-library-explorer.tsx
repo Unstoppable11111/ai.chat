@@ -50,8 +50,8 @@ export function PromptLibraryExplorer({ items }: PromptLibraryExplorerProps) {
   return (
     <div className="space-y-8">
       {/* 科技感提示词工程控制台 */}
-      <div className="glass-panel p-5 sm:p-6 rounded-[28px] border border-slate-900/10 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-900/5">
+      <div className="glass-panel p-5 sm:p-6 rounded-[28px] border border-white/10 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-2 font-mono text-xs text-brand-cyan font-semibold uppercase tracking-wider">
             <Terminal className="w-4 h-4 text-brand-cyan" />
             <span>PROMPT ENGINEERING // REUSABLE PATTERNS</span>
@@ -75,7 +75,7 @@ export function PromptLibraryExplorer({ items }: PromptLibraryExplorerProps) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="搜索提示词、模型适用度、场景、参数..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-900/10 bg-white/80 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-cyan/30 focus:border-brand-cyan transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-white/10 bg-[#111114] text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:ring-2 focus:ring-brand-cyan/30 focus:border-brand-cyan transition-all"
             />
           </div>
 
@@ -91,7 +91,7 @@ export function PromptLibraryExplorer({ items }: PromptLibraryExplorerProps) {
                   className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer ${
                     isSelected
                       ? "text-white font-semibold"
-                      : "bg-white/70 border border-slate-900/8 text-muted-foreground hover:bg-white hover:text-foreground"
+                      : "bg-[#111114] border border-white/10 text-muted-foreground hover:bg-[#111114] hover:text-foreground"
                   }`}
                 >
                   {isSelected && (
@@ -104,7 +104,7 @@ export function PromptLibraryExplorer({ items }: PromptLibraryExplorerProps) {
                   <span className="relative z-10">{category}</span>
                   <span
                     className={`relative z-10 text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                      isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                      isSelected ? "bg-[#111114] text-white" : "bg-[#18181C] text-[#A1A1AA]"
                     }`}
                   >
                     {count}
@@ -126,10 +126,10 @@ export function PromptLibraryExplorer({ items }: PromptLibraryExplorerProps) {
           ))}
         </div>
       ) : (
-        <div className="py-16 text-center rounded-3xl border border-dashed border-slate-200 bg-white/40">
-          <Terminal className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-600">未检索到匹配的提示词范式</p>
-          <p className="text-xs text-slate-400 mt-1">请尝试更换检索关键词或选择其它类别</p>
+        <div className="py-16 text-center rounded-3xl border border-dashed border-white/10 bg-[#111114]">
+          <Terminal className="w-8 h-8 text-[#A1A1AA] mx-auto mb-2" />
+          <p className="text-sm font-medium text-[#A1A1AA]">未检索到匹配的提示词范式</p>
+          <p className="text-xs text-[#A1A1AA] mt-1">请尝试更换检索关键词或选择其它类别</p>
           <button
             type="button"
             onClick={() => {

@@ -19,24 +19,24 @@ export default function FluidExperimentPage() {
         {/* 顶部情报标签 */}
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 text-xs font-mono font-medium">
-              <Droplets className="w-3.5 h-3.5 text-cyan-600 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[#38BDF8] text-xs font-mono font-medium">
+              <Droplets className="w-3.5 h-3.5 text-[#38BDF8] animate-pulse" />
               <span>NAVIER-STOKES // 2D FLUID PARTICLE DYNAMICS</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-slate-900/10 rounded-full px-3.5 py-1 bg-white/60 backdrop-blur-xs">
+            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
               <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Sparkles className="h-3.5 w-3.5 text-cyan-600" />
+                <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
                 <span>60 FPS 硬件加速</span>
               </span>
               <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                 <span>零外网请求 · 纯本地运算</span>
               </span>
               <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-purple-600 font-semibold">
-                <Zap className="h-3.5 w-3.5 text-purple-600" />
+              <span className="flex items-center gap-1.5 text-[#38BDF8] font-semibold">
+                <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
                 <span>全触屏多指支持</span>
               </span>
             </div>

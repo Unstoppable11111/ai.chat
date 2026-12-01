@@ -59,7 +59,7 @@ export function ChatExperience({
       </div>
 
       {chat.storageError && (
-        <p role="status" className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+        <p role="status" className="text-xs text-[#F59E0B] bg-[#F59E0B]/12 border border-[#F59E0B]/30 px-3 py-1.5 rounded-xl">
           {chat.storageError}
         </p>
       )}
@@ -71,7 +71,7 @@ export function ChatExperience({
           const el = scroller.current;
           if (el) autoScroll.current = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
         }}
-        className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF]/90 backdrop-blur-sm p-4 space-y-5"
+        className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-[#111114] backdrop-blur-sm p-4 space-y-5"
         role="log"
         aria-label="对话消息"
         aria-live="polite"
@@ -85,11 +85,11 @@ export function ChatExperience({
             className="space-y-4 py-4 sm:py-6"
           >
             <div className="text-center space-y-1.5">
-              <div className="animate-float-slow inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E0E7D9]/80 text-[#184120] border border-[#184120]/20 mb-1 shadow-2xs">
+              <div className=" inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#18181C] text-[#F4F4F5] border border-white/15 mb-1 shadow-2xs">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <h2 className="text-base font-bold text-[#042328]">你好，我是 JARVIS</h2>
-              <p className="text-xs text-[#5C6873]">今天想研究什么？可以点击下方快捷问题或直接输入：</p>
+              <h2 className="text-base font-bold text-[#F4F4F5]">你好，我是 JARVIS</h2>
+              <p className="text-xs text-[#A1A1AA]">今天想研究什么？可以点击下方快捷问题或直接输入：</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-3 pt-2">
               {[
@@ -105,7 +105,7 @@ export function ChatExperience({
                   transition={{ duration: 0.35, delay: 0.08 * idx, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={{ y: -2 }}
                   onClick={() => setInput(text)}
-                  className="shimmer-beam rounded-xl border border-[#E4E4E8] bg-[#F8F8F4] hover:bg-[#FFFFFF] hover:border-[#184120]/35 hover:shadow-sm p-3 text-left text-xs font-medium text-[#282828] hover:text-[#042328] transition-all cursor-pointer"
+                  className=" rounded-xl border border-white/10 bg-[#0D0D10] hover:bg-[#111114] hover:border-white/15 hover:shadow-sm p-3 text-left text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F5] transition-all cursor-pointer"
                 >
                   {text}
                 </motion.button>
@@ -128,11 +128,11 @@ export function ChatExperience({
             >
               {/* 头像 */}
               {isUser ? (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#042328] text-[#E1F209] shadow-xs mt-0.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#18181C] text-[#F4F4F5] shadow-xs mt-0.5">
                   <User className="h-4 w-4" />
                 </div>
               ) : (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0E7D9]/80 text-[#184120] border border-[#184120]/20 shadow-xs mt-0.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#18181C] text-[#F4F4F5] border border-white/15 shadow-xs mt-0.5">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
@@ -140,16 +140,16 @@ export function ChatExperience({
               {/* 消息气泡内容 */}
               {isUser ? (
                 <div className="flex flex-col items-end max-w-[85%] sm:max-w-[75%]">
-                  <div className="rounded-2xl rounded-tr-xs bg-gradient-to-br from-[#042328] to-[#263844] px-4 py-2.5 text-sm text-[#FFFFFF] shadow-sm break-words whitespace-pre-wrap leading-relaxed">
+                  <div className="rounded-2xl rounded-tr-xs bg-gradient-to-br from-[#111114] to-[#18181C] px-4 py-2.5 text-sm text-[#F4F4F5] shadow-sm break-words whitespace-pre-wrap leading-relaxed">
                     {message.content}
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-start min-w-0 max-w-[92%] sm:max-w-[85%]">
-                  <div className="rounded-2xl rounded-tl-xs bg-[#FFFFFF] border border-[#E4E4E8] p-4 text-sm text-[#282828] shadow-sm leading-relaxed w-full">
-                    <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-[#5C6873] border-b border-[#E4E4E8] pb-1.5">
-                      <span className="font-semibold text-[#184120] flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-[#184120]" />
+                  <div className="rounded-2xl rounded-tl-xs bg-[#111114] border border-white/10 p-4 text-sm text-[#D4D4D8] shadow-sm leading-relaxed w-full">
+                    <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-[#A1A1AA] border-b border-white/10 pb-1.5">
+                      <span className="font-semibold text-[#F4F4F5] flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-[#F4F4F5]" />
                         JARVIS
                       </span>
                       <span>·</span>
@@ -189,8 +189,8 @@ export function ChatExperience({
                               ? `正在思考中（${sec}s）…`
                               : "正在思考中…";
                           return (
-                            <div className="flex items-center gap-2 text-xs font-mono text-[#5C6873]">
-                              <span className="h-2 w-2 rounded-full bg-[#33DD18] animate-pulse" />
+                            <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                              <span className="h-2 w-2 rounded-full bg-[#22C55E] animate-pulse" />
                               <span>{phaseText}</span>
                             </div>
                           );
@@ -201,9 +201,9 @@ export function ChatExperience({
                     </div>
 
                     {message.sources && message.sources.length > 0 && (
-                      <div className="mt-3.5 pt-2.5 border-t border-[#E4E4E8]">
-                        <p className="mb-2 text-[11px] font-mono text-[#5C6873] flex items-center gap-1">
-                          <Bookmark className="w-3 h-3 text-[#184120]" />
+                      <div className="mt-3.5 pt-2.5 border-t border-white/10">
+                        <p className="mb-2 text-[11px] font-mono text-[#A1A1AA] flex items-center gap-1">
+                          <Bookmark className="w-3 h-3 text-[#F4F4F5]" />
                           参考引证资料
                         </p>
                         <div className="grid gap-1.5 sm:grid-cols-2">
@@ -214,10 +214,10 @@ export function ChatExperience({
                               target="_blank"
                               rel="noopener noreferrer"
                               title={source.excerpt}
-                              className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F2F7F9] hover:bg-[#E0E7D9]/45 border border-[#D8D8E4] hover:border-[#184120]/30 text-xs text-[#263844] hover:text-[#042328] transition-all truncate"
+                              className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0D0D10] hover:bg-[#18181C] border border-white/15 hover:border-white/15 text-xs text-[#A1A1AA] hover:text-[#F4F4F5] transition-all truncate"
                             >
                               <span className="truncate">{source.title} · {source.heading}</span>
-                              <ExternalLink className="w-3 h-3 shrink-0 text-[#5C6873]" />
+                              <ExternalLink className="w-3 h-3 shrink-0 text-[#A1A1AA]" />
                             </a>
                           ))}
                         </div>
@@ -225,8 +225,8 @@ export function ChatExperience({
                     )}
 
                     {!chat.loading && message.content && !message.error && (
-                      <div className="mt-2.5 pt-2 border-t border-[#E4E4E8] flex items-center justify-between text-xs">
-                        <span className="text-[10px] font-mono text-[#5C6873]">JARVIS INTELLIGENCE</span>
+                      <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                        <span className="text-[10px] font-mono text-[#A1A1AA]">JARVIS INTELLIGENCE</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -236,9 +236,9 @@ export function ChatExperience({
                               content: message.content
                             });
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E0E7D9]/60 hover:bg-[#E0E7D9] text-[#184120] text-[11px] font-medium border border-[#184120]/20 transition-all cursor-pointer shadow-2xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#18181C] hover:bg-[#18181C] text-[#F4F4F5] text-[11px] font-medium border border-white/15 transition-all cursor-pointer shadow-2xs"
                         >
-                          <BookOpen className="w-3 h-3 text-[#184120]" />
+                          <BookOpen className="w-3 h-3 text-[#F4F4F5]" />
                           <span>沉淀为白皮书</span>
                         </button>
                       </div>
@@ -248,7 +248,7 @@ export function ChatExperience({
                       <button
                         type="button"
                         onClick={() => void chat.send("", true)}
-                        className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium hover:bg-rose-100 transition-colors cursor-pointer"
+                        className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F43F5E]/12 text-[#F43F5E] border border-[#F43F5E]/30 text-xs font-medium hover:bg-[#F43F5E]/12 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         重新尝试生成
@@ -277,8 +277,8 @@ export function ChatExperience({
                 onClick={() => !isAuthenticated && openAuthModal("login")}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
                   isGuestExhausted
-                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-medium"
-                    : "bg-slate-100 hover:bg-slate-200/80 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300"
+                    ? "bg-amber-500/15 text-[#F59E0B] dark:text-amber-300 border border-amber-500/30 font-medium"
+                    : "bg-[#18181C] hover:bg-[#18181C] text-[#A1A1AA] dark:bg-zinc-800 dark:text-zinc-300"
                 }`}
                 title="默认每日限提问3次，北京时间0点重置。超级管理员 chen 享有无限特权"
               >
@@ -289,19 +289,19 @@ export function ChatExperience({
                   </>
                 ) : (
                   <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#33DD18] animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
                     <span>今日免费: {chat.quota.remaining}/{chat.quota.total}</span>
-                    <span className="text-[10px] text-[#5C6873] hidden sm:inline">0点重置</span>
+                    <span className="text-[10px] text-[#A1A1AA] hidden sm:inline">0点重置</span>
                   </>
                 )}
               </button>
             ) : (
-              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E0E7D9]/70 text-[#184120] border border-[#184120]/20 text-xs font-mono">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#184120]" />
+              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#18181C] text-[#F4F4F5] border border-white/15 text-xs font-mono">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#F4F4F5]" />
                 <span>站长 chen · 无限畅享</span>
               </div>
             )}
-            <a href="/privacy" className="text-xs text-[#5C6873] hover:text-[#042328] underline hidden sm:inline">
+            <a href="/privacy" className="text-xs text-[#A1A1AA] hover:text-[#F4F4F5] underline hidden sm:inline">
               隐私
             </a>
           </div>
@@ -313,7 +313,7 @@ export function ChatExperience({
             event.preventDefault();
             submit();
           }}
-          className="relative flex flex-col rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF]/96 backdrop-blur-xl shadow-md transition-all focus-within:border-[#184120]/60 focus-within:ring-4 focus-within:ring-[#E0E7D9]/60 p-2 sm:p-2.5"
+          className="relative flex flex-col rounded-2xl border border-white/10 bg-[#111114] backdrop-blur-xl shadow-md transition-all focus-within:border-white/15 focus-within:ring-4 focus-within:ring-[#F5F5F5]/60 p-2 sm:p-2.5"
         >
           <textarea
             aria-label="输入问题"
@@ -337,11 +337,11 @@ export function ChatExperience({
                 submit();
               }
             }}
-            className="w-full max-h-44 min-h-[76px] resize-none bg-transparent px-2 py-1.5 text-sm sm:text-base placeholder:text-[#5C6873]/70 focus:outline-none leading-relaxed"
+            className="w-full max-h-44 min-h-[76px] resize-none bg-transparent px-2 py-1.5 text-sm sm:text-base placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-[#38BDF8] leading-relaxed"
           />
 
-          <div className="flex items-center justify-between pt-1.5 px-1 border-t border-[#E4E4E8]/80">
-            <span className="text-[11px] text-[#5C6873] hidden sm:inline">
+          <div className="flex items-center justify-between pt-1.5 px-1 border-t border-white/10">
+            <span className="text-[11px] text-[#A1A1AA] hidden sm:inline">
               Enter 发送，Shift + Enter 换行
             </span>
 
@@ -352,7 +352,7 @@ export function ChatExperience({
                   aria-label="停止生成"
                   title="停止生成"
                   onClick={chat.stop}
-                  className="flex h-8 items-center gap-1.5 px-3 rounded-xl bg-[#263844] hover:bg-[#D71018] text-[#FFFFFF] text-xs font-medium transition-colors cursor-pointer shadow-xs"
+                  className="flex h-8 items-center gap-1.5 px-3 rounded-xl bg-[#18181C] hover:bg-[#F43F5E] text-[#F4F4F5] text-xs font-medium transition-colors cursor-pointer shadow-xs"
                 >
                   <Square className="h-3.5 w-3.5" />
                   <span>停止</span>
@@ -363,9 +363,9 @@ export function ChatExperience({
                   aria-label="登录后提问"
                   title="今日3次额度已用尽，点击登录账号"
                   onClick={() => openAuthModal("login")}
-                  className="flex h-8 items-center gap-1.5 px-3.5 rounded-xl bg-[#042328] hover:bg-[#184120] text-[#FFFFF2] text-xs font-medium transition-all shadow-xs cursor-pointer"
+                  className="flex h-8 items-center gap-1.5 px-3.5 rounded-xl bg-[#18181C] hover:bg-[#222228] text-[#F4F4F5] text-xs font-medium transition-all shadow-xs cursor-pointer"
                 >
-                  <LockKeyhole className="h-3.5 w-3.5 text-[#E1F209]" />
+                  <LockKeyhole className="h-3.5 w-3.5 text-[#F4F4F5]" />
                   <span>登录后提问</span>
                 </button>
               ) : (
@@ -374,10 +374,10 @@ export function ChatExperience({
                   aria-label="发送消息"
                   title={input.trim() ? "发送消息" : defaultPrompt ? "直接发送默认提示词" : "发送消息"}
                   disabled={!chat.ready || !effectivePrompt}
-                  className="flex h-8 items-center gap-1.5 px-3.5 rounded-xl bg-[#042328] hover:bg-[#184120] text-[#FFFFF2] text-xs font-medium transition-all shadow-xs disabled:opacity-40 disabled:hover:bg-[#042328] cursor-pointer"
+                  className="flex h-8 items-center gap-1.5 px-3.5 rounded-xl bg-[#18181C] hover:bg-[#222228] text-[#F4F4F5] text-xs font-medium transition-all shadow-xs disabled:opacity-40 disabled:hover:bg-[#18181C] cursor-pointer"
                 >
                   <span>发送</span>
-                  <Send className="h-3 w-3 text-[#E1F209]" />
+                  <Send className="h-3 w-3 text-[#F4F4F5]" />
                 </button>
               )}
             </div>
@@ -398,25 +398,25 @@ export function ChatExperience({
           role="dialog"
           aria-modal="true"
           aria-label="模型状态提示"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#042328]/45 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#18181C] backdrop-blur-xs p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF]/98 p-5 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#111114] p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                     chat.issue.code === "UPSTREAM_STALLED"
-                      ? "bg-[#FFFFF2] text-[#263844] border border-[#E0E7D9]"
-                      : "bg-[#D71018]/[0.08] text-[#D71018]"
+                      ? "bg-[#111114] text-[#A1A1AA] border border-white/10"
+                      : "bg-[#F43F5E]/[0.08] text-[#F43F5E]"
                   }`}
                 >
                   <AlertTriangle className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0F0F0F]">
+                  <h3 className="text-sm font-bold text-[#F4F4F5]">
                     {chat.issue.code === "UPSTREAM_STALLED" ? "思考时间较长，是否继续等待？" : "模型调用出现异常"}
                   </h3>
-                  <p className="text-[11px] font-mono text-[#5C6873]">
+                  <p className="text-[11px] font-mono text-[#A1A1AA]">
                     MODEL: {chat.issue.model} · {chat.issue.code}
                   </p>
                 </div>
@@ -425,13 +425,13 @@ export function ChatExperience({
                 type="button"
                 aria-label="关闭提示"
                 onClick={chat.dismissIssue}
-                className="rounded-full p-1 text-[#5C6873] hover:bg-[#F2F7F9] hover:text-[#042328] cursor-pointer"
+                className="rounded-full p-1 text-[#A1A1AA] hover:bg-[#0D0D10] hover:text-[#F4F4F5] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#282828]">
+            <p className="mt-3 text-xs leading-relaxed text-[#D4D4D8]">
               {chat.issue.message}
             </p>
 
@@ -441,7 +441,7 @@ export function ChatExperience({
                   <button
                     type="button"
                     onClick={chat.dismissIssue}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#042328] px-3.5 py-2 text-xs font-semibold text-[#FFFFF2] shadow-sm hover:bg-[#184120] transition-all cursor-pointer"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#18181C] px-3.5 py-2 text-xs font-semibold text-[#F4F4F5] shadow-sm hover:bg-[#222228] transition-all cursor-pointer"
                   >
                     <span>继续等待</span>
                   </button>
@@ -450,7 +450,7 @@ export function ChatExperience({
                       <button
                         type="button"
                         onClick={() => void chat.switchModelAndRetry("lumen")}
-                        className="flex items-center justify-center gap-1 rounded-xl border border-[#E4E4E8] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#282828] hover:bg-[#F2F7F9] cursor-pointer"
+                        className="flex items-center justify-center gap-1 rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs font-medium text-[#D4D4D8] hover:bg-[#0D0D10] cursor-pointer"
                       >
                         <ArrowRightLeft className="h-3.5 w-3.5" />
                         <span>切换 Lumen 重试</span>
@@ -459,7 +459,7 @@ export function ChatExperience({
                     <button
                       type="button"
                       onClick={chat.stop}
-                      className="rounded-xl border border-[#D71018]/25 bg-[#D71018]/[0.06] px-3 py-2 text-xs font-medium text-[#D71018] hover:bg-[#D71018]/12 cursor-pointer"
+                      className="rounded-xl border border-[#F43F5E]/25 bg-[#F43F5E]/[0.06] px-3 py-2 text-xs font-medium text-[#F43F5E] hover:bg-[#F43F5E]/12 cursor-pointer"
                     >
                       停止生成
                     </button>
@@ -471,9 +471,9 @@ export function ChatExperience({
                     <button
                       type="button"
                       onClick={() => void chat.switchModelAndRetry("lumen")}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#042328] px-3.5 py-2 text-xs font-semibold text-[#FFFFF2] shadow-sm hover:bg-[#184120] transition-all cursor-pointer"
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#18181C] px-3.5 py-2 text-xs font-semibold text-[#F4F4F5] shadow-sm hover:bg-[#222228] transition-all cursor-pointer"
                     >
-                      <ArrowRightLeft className="h-3.5 w-3.5 text-[#E1F209]" />
+                      <ArrowRightLeft className="h-3.5 w-3.5 text-[#F4F4F5]" />
                       <span>切换至 Lumen 流光并立即重试</span>
                     </button>
                   )}
@@ -484,7 +484,7 @@ export function ChatExperience({
                         chat.dismissIssue();
                         void chat.send("", true);
                       }}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="flex items-center justify-center gap-1 rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs font-medium text-[#D4D4D8] hover:bg-[#0D0D10] cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>重新尝试</span>
@@ -492,7 +492,7 @@ export function ChatExperience({
                     <button
                       type="button"
                       onClick={chat.dismissIssue}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      className="rounded-xl border border-white/10 bg-[#0D0D10] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:bg-[#18181C] cursor-pointer"
                     >
                       暂不处理
                     </button>

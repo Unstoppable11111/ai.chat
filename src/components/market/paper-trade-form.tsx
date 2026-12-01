@@ -21,7 +21,7 @@ export function PaperTradeForm({strategy,onSaved}:{strategy:StrategyType;onSaved
   const [searchResults, setSearchResults] = useState<StockSearchItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const pending=useRef<{signature:string;key:string}|null>(null);
-  const control="mt-1 w-full rounded-lg border border-cyan-900/50 bg-[#091322] px-3 py-2 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400";
+  const control="mt-1 w-full rounded-lg border border-cyan-900/50 bg-[#091322] px-3 py-2 text-white placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-cyan-400";
 
   // 智能股票模糊联想（支持中文/拼音/代码）
   useEffect(() => {
@@ -70,7 +70,7 @@ export function PaperTradeForm({strategy,onSaved}:{strategy:StrategyType;onSaved
     catch(error){setMessage(error instanceof Error?error.message:"保存失败");}finally{setBusy(false);}
   }}>
     <h3 className="text-base font-semibold text-white">记录模拟交易 · {{aggressive:"进取账户",balanced:"均衡账户",conservative:"稳健账户"}[strategy]}</h3>
-    <p className="mt-2 text-xs leading-6 text-slate-400">手动参考价记账，不连接券商。实验预设：佣金 0.025%（最低 5 元）、卖出税费 0.05%、双向滑点 0.02%。当日新增仓位不可卖出。</p>
+    <p className="mt-2 text-xs leading-6 text-[#A1A1AA]">手动参考价记账，不连接券商。实验预设：佣金 0.025%（最低 5 元）、卖出税费 0.05%、双向滑点 0.02%。当日新增仓位不可卖出。</p>
     <div className="mt-4 grid gap-3 text-xs text-slate-300 sm:grid-cols-4">
       <label>方向
         <select className={control} value={side} onChange={e=>setSide(e.target.value)}>
@@ -111,7 +111,7 @@ export function PaperTradeForm({strategy,onSaved}:{strategy:StrategyType;onSaved
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-cyan-400 font-bold">{item.code}</span>
                   <span className="text-white font-medium">{item.name}</span>
-                  {item.market && <span className="text-[10px] text-slate-400">({item.market})</span>}
+                  {item.market && <span className="text-[10px] text-[#A1A1AA]">({item.market})</span>}
                 </div>
                 {item.current_price ? (
                   <div className="font-mono text-right">

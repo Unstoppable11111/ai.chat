@@ -19,22 +19,22 @@ export default function ImageStudioPage() {
         {/* 顶部标签 */}
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-mono font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#38BDF8] dark:text-purple-400 text-xs font-mono font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-[#38BDF8] dark:text-purple-400 animate-pulse" />
               <span>FLUX.1 DUAL ENGINE // CLOUDFLARE AI + POLLINATIONS</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-slate-900/10 dark:border-slate-800 rounded-full px-3.5 py-1 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs">
+            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 dark:border-slate-800 rounded-full px-3.5 py-1 bg-[#111114] dark:bg-slate-900/60 backdrop-blur-xs">
               <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Cpu className="h-3.5 w-3.5 text-purple-600" />
+                <Cpu className="h-3.5 w-3.5 text-[#38BDF8]" />
                 <span>CF FLUX 极速推理</span>
               </span>
-              <span className="text-slate-300 dark:text-slate-700">|</span>
-              <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="text-slate-300 dark:text-[#D4D4D8]">|</span>
+              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                 <span>双通道智能负载均衡</span>
               </span>
-              <span className="text-slate-300 dark:text-slate-700">|</span>
+              <span className="text-slate-300 dark:text-[#D4D4D8]">|</span>
               <span className="flex items-center gap-1.5 text-pink-600 font-semibold">
                 <Zap className="h-3.5 w-3.5 text-pink-600" />
                 <span>全自动容灾切换</span>

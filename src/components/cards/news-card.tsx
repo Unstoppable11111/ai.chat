@@ -36,7 +36,7 @@ export function NewsCard({
                 src={item.cover}
                 alt={item.title}
                 fill
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+                className="object-cover transition-transform duration-700 group-]"
                 sizes="100vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/22 via-slate-950/5 to-transparent" />
@@ -61,7 +61,7 @@ export function NewsCard({
                 </div>
 
                 <div className="grid gap-3 xl:min-w-[240px]">
-                  <div className="rounded-[22px] border border-slate-900/8 bg-slate-900/[0.03] px-4 py-3">
+                  <div className="rounded-[22px] border border-white/10 bg-slate-900/[0.03] px-4 py-3">
                     <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">类型</p>
                     <p className="mt-2 text-sm leading-6 text-foreground/82">
                       AI 生成资讯
@@ -71,7 +71,7 @@ export function NewsCard({
               </div>
 
               <div className="flex items-center justify-end">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-900/8 bg-white/78 text-muted-foreground shadow-sm transition duration-300 group-hover:border-brand-cyan/22 group-hover:text-foreground">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-[#111114] text-muted-foreground shadow-sm transition duration-300 group-hover:border-brand-cyan/22 group-hover:text-foreground">
                   <ArrowUpRight className="h-5 w-5" />
                 </span>
               </div>
@@ -99,7 +99,7 @@ export function NewsCard({
                 src={item.cover}
                 alt={item.title}
                 fill
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                className="object-cover transition-transform duration-700 group-]"
                 sizes="(max-width: 768px) 100vw, (max-width: 1400px) 50vw, 50vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/10 via-transparent to-transparent" />
@@ -119,8 +119,8 @@ export function NewsCard({
               <p className="mt-4 text-sm leading-7 text-muted-foreground">{item.excerpt}</p>
 
               <div className="mt-auto flex items-center justify-end pt-6">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-900/8 bg-white/74 text-muted-foreground shadow-sm transition duration-300 group-hover:border-brand-cyan group-hover:bg-brand-cyan group-hover:text-white">
-                  <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#111114] text-muted-foreground shadow-sm transition duration-300 group-hover:border-brand-cyan group-hover:bg-brand-cyan group-hover:text-white">
+                  <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group- transition-transform" />
                 </span>
               </div>
             </div>

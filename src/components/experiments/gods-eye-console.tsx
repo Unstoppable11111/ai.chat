@@ -92,7 +92,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
                 TIANDITU CHINA DIRECT
               </span>
             </div>
-            <p className="text-[10px] font-mono text-slate-400 hidden sm:block">
+            <p className="text-[10px] font-mono text-[#A1A1AA] hidden sm:block">
               国家天地图 4K 遥感 · 中文地名注记 · 天宫空间站 &amp; 北斗三号态势
             </p>
           </div>
@@ -160,7 +160,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
             <Satellite className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold text-slate-200">空间多维图层</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-[#A1A1AA] mt-0.5">
                 实时追踪全球航班（ADS-B）、远洋船舶（AIS）、近地轨道卫星群及 NASA 野火热源。
               </p>
             </div>
@@ -169,7 +169,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
             <Radio className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold text-slate-200">军用级光学滤镜</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-[#A1A1AA] mt-0.5">
                 支持 FLIR 热成像、微光夜视、CRT 扫描线着色器及座舱视角（Cockpit View）。
               </p>
             </div>
@@ -178,7 +178,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
             <Compass className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold text-slate-200">贾维斯联动</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-[#A1A1AA] mt-0.5">
                 作为 Chen Tech Studio 空间情报大屏，后续支持通过对话终端下达指令自动导引经纬度。
               </p>
             </div>
@@ -198,10 +198,10 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
             <div className="font-mono text-sm font-semibold tracking-wider text-slate-200">
               CONNECTING TO GOD&apos;S EYE VIEW // 正在连接三维视窗
             </div>
-            <p className="mt-1 text-xs text-slate-400 font-mono">
+            <p className="mt-1 text-xs text-[#A1A1AA] font-mono">
               加载全球瓦片、WebGL 着色器与实时数据节点...
             </p>
-            <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-500 font-mono bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+            <div className="mt-4 flex items-center gap-2 text-[11px] text-[#A1A1AA] font-mono bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
               <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
               <span>正在装载全球三维卫星图层与实时空天数据流...</span>
             </div>
@@ -219,7 +219,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
       </div>
 
       {/* 底部 HUD 状态与系统信息 */}
-      <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-950/90 px-4 py-1.5 text-[11px] font-mono text-slate-400 shrink-0 z-10">
+      <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-950/90 px-4 py-1.5 text-[11px] font-mono text-[#A1A1AA] shrink-0 z-10">
         <div className="flex items-center gap-2">
           <span className="text-cyan-400 font-medium">GOD&apos;S EYE CONSOLE</span>
           <span>·</span>

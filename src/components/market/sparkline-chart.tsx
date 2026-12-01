@@ -7,9 +7,8 @@ interface SparklineChartProps {
 }
 
 export function SparklineChart({ changePct = 0, className = "", points }: SparklineChartProps) {
-  // 生成模拟或真实分时走势坐标（根据今日涨跌幅生成平滑波浪折线）
   const isUp = changePct >= 0;
-  const strokeColor = isUp ? "#D71018" : "#184120"; // A股警示正红涨 / 森林绿跌
+  const strokeColor = isUp ? "#F43F5E" : "#10B981"; // MASTER.md A股语义：#F43F5E 涨 / #10B981 跌
 
   const sampleData = points && points.length >= 5
     ? points

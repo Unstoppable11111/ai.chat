@@ -27,14 +27,14 @@ export function ExperimentCard({ item }: ExperimentCardProps) {
               src={item.cover}
               alt={item.title}
               fill
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="object-cover transition-transform duration-700 group-]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-white/14 via-white/1 to-transparent" />
-            <div className="absolute left-4 top-4 rounded-full border border-slate-900/8 bg-white/84 px-3 py-1 text-xs text-foreground/80 shadow-sm">
+            <div className="absolute left-4 top-4 rounded-full border border-white/10 bg-[#111114] px-3 py-1 text-xs text-foreground/80 shadow-sm">
               {item.category}
             </div>
-            <div className="absolute inset-x-4 bottom-4 rounded-[20px] border border-white/70 bg-white/82 p-4 opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
+            <div className="absolute inset-x-4 bottom-4 rounded-[20px] border border-white/70 bg-[#111114] p-4 opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
               <p className="text-xs uppercase tracking-[0.22em] text-brand-cyan">学习资料</p>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-foreground/80">
                 {item.promptPreview}
@@ -54,7 +54,7 @@ export function ExperimentCard({ item }: ExperimentCardProps) {
               {item.tags.slice(0, 3).map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-slate-900/8 bg-slate-900/[0.03] px-3 py-1 text-xs text-muted-foreground"
+                  className="rounded-full border border-white/10 bg-slate-900/[0.03] px-3 py-1 text-xs text-muted-foreground"
                 >
                   {tag}
                 </span>

@@ -38,11 +38,11 @@ interface Agent {
 }
 
 const TOWN_LOCATIONS = [
-  { name: "☕ 极客咖啡馆", x: 120, y: 140, w: 100, h: 70, color: "rgba(180, 83, 9, 0.25)" },
-  { name: "⚡ 奇点实验室", x: 380, y: 120, w: 110, h: 80, color: "rgba(2, 132, 199, 0.25)" },
-  { name: "📈 量化投研所", x: 130, y: 340, w: 100, h: 75, color: "rgba(16, 185, 129, 0.25)" },
-  { name: "🛰 卫星雷达站", x: 400, y: 350, w: 100, h: 75, color: "rgba(139, 92, 246, 0.25)" },
-  { name: "⛲ 中央喷泉广场", x: 260, y: 240, w: 90, h: 70, color: "rgba(56, 189, 248, 0.2)" },
+  { name: "☕ 极客咖啡馆", x: 120, y: 140, w: 100, h: 70, color: "rgba(180,83,9,0.25)" },
+  { name: "⚡ 奇点实验室", x: 380, y: 120, w: 110, h: 80, color: "rgba(2,132,199,0.25)" },
+  { name: "📈 量化投研所", x: 130, y: 340, w: 100, h: 75, color: "rgba(16,185,129,0.25)" },
+  { name: "🛰 卫星雷达站", x: 400, y: 350, w: 100, h: 75, color: "rgba(139,92,246,0.25)" },
+  { name: "⛲ 中央喷泉广场", x: 260, y: 240, w: 90, h: 70, color: "rgba(56,189,248,0.2)" },
 ];
 
 const INITIAL_AGENTS: Agent[] = [
@@ -425,7 +425,7 @@ export function AITownCanvas() {
           <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 text-cyan-400 text-xs font-mono shadow-lg">
             <Users className="w-3.5 h-3.5 text-cyan-400" />
             <span className="font-semibold text-slate-200">AI-TOWN SIM // 智能体小镇</span>
-            <span className="text-slate-400">|</span>
+            <span className="text-[#A1A1AA]">|</span>
             <span>{agents.length} 居民自治</span>
           </div>
         </div>
@@ -470,7 +470,7 @@ export function AITownCanvas() {
             className="p-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white transition"
             title={isPaused ? "继续时间流动" : "暂停小镇"}
           >
-            {isPaused ? <Play className="w-3.5 h-3.5 text-emerald-400" /> : <Pause className="w-3.5 h-3.5 text-slate-400" />}
+            {isPaused ? <Play className="w-3.5 h-3.5 text-emerald-400" /> : <Pause className="w-3.5 h-3.5 text-[#A1A1AA]" />}
           </button>
 
           {/* 全屏 */}
@@ -495,7 +495,7 @@ export function AITownCanvas() {
 
       {/* 底部交互指引小药丸 */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] font-mono text-slate-400 shadow-xl">
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] font-mono text-[#A1A1AA] shadow-xl">
           <Compass className="w-3.5 h-3.5 text-cyan-400" />
           <span>点击地面控制蓝色光标移动 · 点击任意居民展开专属心声对话</span>
         </div>
@@ -515,13 +515,13 @@ export function AITownCanvas() {
             <button
               type="button"
               onClick={() => setSelectedAgent(null)}
-              className="text-slate-400 hover:text-white p-1"
+              className="text-[#A1A1AA] hover:text-white p-1"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-400 leading-relaxed italic bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+          <p className="text-[11px] text-[#A1A1AA] leading-relaxed italic bg-slate-950/60 p-2 rounded-xl border border-slate-800">
             &ldquo;{selectedAgent.bio}&rdquo;
           </p>
 
@@ -541,7 +541,7 @@ export function AITownCanvas() {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder={`和 ${selectedAgent.name.split(" ")[0]} 搭话...`}
-              className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-500"
+              className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-cyan-500"
             />
             <button
               type="submit"
@@ -565,12 +565,12 @@ export function AITownCanvas() {
               <button
                 type="button"
                 onClick={() => setShowBroadcastModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#A1A1AA] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#A1A1AA]">
               发布一条消息通知，全镇所有 NPC 智能体都将接收并围绕该话题产生连锁对话与心声！
             </p>
             <form onSubmit={handleBroadcast} className="space-y-3">
@@ -579,20 +579,20 @@ export function AITownCanvas() {
                 onChange={(e) => setBroadcastText(e.target.value)}
                 placeholder="例如：今晚 8 点奇点实验室举行开源黑客松聚会..."
                 rows={3}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-amber-400"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-amber-400"
                 autoFocus
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowBroadcastModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-[#A1A1AA] hover:text-white"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#F4F4F5] font-bold text-xs transition cursor-pointer"
                 >
                   立即广播
                 </button>

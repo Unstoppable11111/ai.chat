@@ -85,10 +85,10 @@ export function MorningBriefingHero({
 
   const lightBadgeCls =
     premarket?.traffic_light?.light === "GREEN"
-      ? "bg-[#E0E7D9]/55 text-[#184120] border-[#184120]/20"
+      ? "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30"
       : premarket?.traffic_light?.light === "RED"
-      ? "bg-[#D71018]/[0.06] text-[#D71018] border-[#D71018]/20"
-      : "bg-amber-50 text-amber-800 border-amber-200";
+      ? "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/30"
+      : "bg-[#F59E0B]/12 text-[#F59E0B] border-[#F59E0B]/30";
 
   const previewExcerpt = premarket?.plan_markdown
     ? premarket.plan_markdown
@@ -102,52 +102,58 @@ export function MorningBriefingHero({
     : "每个交易日 08:35 自动拉取 A 股要闻、市场情绪红绿灯与个人持仓/5日观察池纪律生成全天作战计划。";
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-[#E4E4E8] border-l-4 border-l-[#042328] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(4,35,40,0.04),0_8px_24px_-8px_rgba(38,56,68,0.07)] sm:flex-row sm:items-center sm:justify-between">
+    <section className="flex flex-col gap-4 rounded-[10px] border border-white/10 border-l-[3px] border-l-[#38BDF8] bg-[#111114] p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#042328]">
-            <Sparkles size={15} className="text-[#184120]" />
-            今日盘前作战总纲与盘中纪律摘要
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F4F4F5]">
+            <Sparkles size={15} className="text-[#38BDF8]" aria-hidden="true" />
+            <span>今日盘前作战总纲与盘中纪律摘要</span>
           </span>
           {premarket?.traffic_light && (
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-mono font-semibold ${lightBadgeCls}`}>
-              {premarket.traffic_light.light === "RED" ? <ShieldAlert size={11} /> : <TrendingUp size={11} />}
-              {premarket.traffic_light.label}
+            <span className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 text-xs font-mono font-semibold ${lightBadgeCls}`}>
+              {premarket.traffic_light.light === "RED" ? (
+                <ShieldAlert size={12} aria-hidden="true" />
+              ) : (
+                <TrendingUp size={12} aria-hidden="true" />
+              )}
+              <span>{premarket.traffic_light.label}</span>
             </span>
           )}
           {premarket?.report_date && (
-            <span className="text-[11px] font-mono text-[#263844] bg-[#F8F8F4] border border-[#E4E4E8] px-2 py-0.5 rounded-full">
+            <span className="text-xs font-mono text-[#A1A1AA] bg-[#0D0D10] border border-white/10 px-2 py-0.5 rounded-[4px] tabular-nums">
               {premarket.report_date}
             </span>
           )}
         </div>
-        <p className="text-xs sm:text-sm leading-relaxed text-[#282828] line-clamp-2">{previewExcerpt}</p>
+        <p className="text-xs sm:text-sm leading-relaxed text-[#D4D4D8] line-clamp-2">{previewExcerpt}</p>
         {latestTickSummary && (
-          <p className="text-[11px] font-mono text-[#263844] bg-[#F2F7F9] inline-block px-2.5 py-0.5 rounded-lg border border-[#D8D8E4]">
+          <p className="text-xs font-mono text-[#A1A1AA] bg-[#0D0D10] inline-block px-2.5 py-1 rounded-[4px] border border-white/[0.06] tabular-nums">
             {latestTickSummary}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-xs text-[#D71018]">
+          <p role="alert" className="text-xs text-[#F43F5E]">
             {error}
           </p>
         )}
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         <button
+          type="button"
           onClick={onOpenReportTab}
-          className="flex items-center gap-1.5 rounded-xl border border-[#D8D8E4] bg-[#F2F7F9] px-3.5 py-2 text-xs font-medium text-[#263844] hover:border-[#263844] hover:bg-[#FFFFFF] transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 rounded-[6px] border border-white/10 bg-[#18181C] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:border-white/25 cursor-pointer"
         >
-          <Calendar size={14} />
-          打开每日四合一看板
+          <Calendar size={14} aria-hidden="true" />
+          <span>打开每日四合一看板</span>
         </button>
         <button
+          type="button"
           onClick={refreshPremarket}
           disabled={pending}
-          className="flex items-center gap-1.5 rounded-xl bg-[#042328] px-3.5 py-2 text-xs font-semibold text-[#FFFFF2] border border-[#042328] hover:bg-[#184120] disabled:opacity-50 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 rounded-[6px] bg-[#F4F4F5] hover:bg-white px-3.5 py-2 text-xs font-semibold text-[#09090B] disabled:opacity-50 cursor-pointer"
         >
-          <RefreshCw size={14} className={pending ? "animate-spin text-[#E1F209]" : "text-[#E1F209]"} />
-          {pending ? "生成中..." : "刷新盘前计划"}
+          <RefreshCw size={14} className={pending ? "animate-spin" : ""} aria-hidden="true" />
+          <span>{pending ? "生成中..." : "刷新盘前计划"}</span>
         </button>
       </div>
     </section>

@@ -3,10 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-/**
- * Instant visual feedback bar on Next.js App Router link clicks.
- * Uses only usePathname() so it never triggers Suspense de-opt warnings on static pages.
- */
 export function NavigationProgress() {
   const pathname = usePathname();
   const [navigating, setNavigating] = useState(false);
@@ -14,7 +10,6 @@ export function NavigationProgress() {
   const timerRef = useRef<number | null>(null);
   const prevPathRef = useRef(pathname);
 
-  // navigating 为 true 超过 250ms 才显示提示胶囊（快速跳转不打扰）
   useEffect(() => {
     if (!navigating) {
       const reset = window.setTimeout(() => setSlow(false), 0);
@@ -76,7 +71,6 @@ export function NavigationProgress() {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
-      // Failsafe: auto-reset if navigation was aborted
       timerRef.current = window.setTimeout(() => {
         setNavigating(false);
         timerRef.current = null;
@@ -98,18 +92,17 @@ export function NavigationProgress() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[3px] overflow-hidden bg-[#E0E7D9]/60"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[2px] overflow-hidden bg-white/10"
       >
-        <div className="h-full w-1/2 animate-[nav-progress_0.9s_ease-in-out_infinite] bg-gradient-to-r from-[#042328] via-[#184120] to-[#33DD18]" />
+        <div className="h-full w-1/2 animate-[nav-progress_0.9s_ease-in-out_infinite] bg-[#38BDF8]" />
       </div>
-      {/* 点击后超过 250ms 仍未完成跳转时，显示明确的“正在打开”提示，避免用户误以为点击无效 */}
       {slow && (
         <div
           role="status"
-          className="pointer-events-none fixed left-1/2 top-20 z-[80] -translate-x-1/2 animate-in fade-in slide-in-from-top-2 duration-200"
+          className="pointer-events-none fixed left-1/2 top-20 z-[80] -translate-x-1/2"
         >
-          <div className="flex items-center gap-2 rounded-full border border-[#E0E7D9] bg-[#FFFFFF]/96 px-3.5 py-1.5 text-xs font-medium text-[#042328] shadow-lg backdrop-blur-xl">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#184120] border-t-transparent" />
+          <div className="flex items-center gap-2 rounded-[8px] border border-white/[0.16] bg-[#18181C] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#38BDF8] border-t-transparent" />
             <span>正在打开页面…</span>
           </div>
         </div>

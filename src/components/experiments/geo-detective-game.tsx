@@ -195,7 +195,7 @@ export function GeoDetectiveGame() {
           </div>
 
           <div className="hidden sm:flex items-center gap-2 text-xs font-mono px-3 py-0.5 rounded-full bg-slate-950 border border-slate-800">
-            <span className="text-slate-400">ROUND:</span>
+            <span className="text-[#A1A1AA]">ROUND:</span>
             <span className="text-cyan-400 font-bold">{currentRoundIndex + 1} / {ROUNDS.length}</span>
           </div>
         </div>
@@ -264,7 +264,7 @@ export function GeoDetectiveGame() {
             <button
               type="button"
               onClick={() => setIsMapExpanded(!isMapExpanded)}
-              className="text-slate-400 hover:text-white"
+              className="text-[#A1A1AA] hover:text-white"
             >
               <Maximize2 className="w-3 h-3" />
             </button>
@@ -331,14 +331,14 @@ export function GeoDetectiveGame() {
           <div className="p-2 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2">
             {!roundSubmitted ? (
               <>
-                <span className="text-[10px] text-slate-400 font-mono truncate">
+                <span className="text-[10px] text-[#A1A1AA] font-mono truncate">
                   {guessPin ? `标定: ${guessPin.lat}°N, ${guessPin.lng}°E` : "在地图上点击插旗"}
                 </span>
                 <button
                   type="button"
                   disabled={!guessPin}
                   onClick={handleSubmitGuess}
-                  className="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 disabled:hover:bg-cyan-500 text-slate-950 font-bold text-xs transition cursor-pointer shrink-0"
+                  className="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 disabled:hover:bg-cyan-500 text-[#F4F4F5] font-bold text-xs transition cursor-pointer shrink-0"
                 >
                   确认猜测 (GUESS)
                 </button>
@@ -347,13 +347,13 @@ export function GeoDetectiveGame() {
               <>
                 <div className="flex items-center gap-2 text-xs font-mono">
                   <span className="text-emerald-400 font-bold">+{roundScore} 分</span>
-                  <span className="text-slate-500">|</span>
+                  <span className="text-[#A1A1AA]">|</span>
                   <span className="text-slate-300">相距 {roundDistance.toLocaleString()} km</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleNextRound}
-                  className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer flex items-center gap-1 shrink-0"
+                  className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#F4F4F5] font-bold text-xs transition cursor-pointer flex items-center gap-1 shrink-0"
                 >
                   <span>下一轮</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -386,7 +386,7 @@ export function GeoDetectiveGame() {
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">探案报告出炉 · 恭喜通关！</h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#A1A1AA] mt-1">
                 你成功完成了全部 5 处全球街景的蛛丝马迹勘查。
               </p>
             </div>

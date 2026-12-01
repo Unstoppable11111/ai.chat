@@ -59,45 +59,45 @@ function renderCellChildren(node: ReactNode): ReactNode {
 
 const markdownComponents: Components = {
   h1: ({ children }) => (
-    <h1 className="text-base font-bold text-[#0F0F0F] border-b border-[#E4E4E8] pb-1.5 mt-4 mb-2.5 first:mt-0">
+    <h1 className="text-base font-bold text-[#F4F4F5] border-b border-white/10 pb-1.5 mt-4 mb-2.5 first:mt-0">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="text-sm sm:text-[15px] font-bold text-[#0F0F0F] border-l-3 border-[#263844] pl-2.5 mt-5 mb-2.5 first:mt-0">
+    <h2 className="text-sm sm:text-[15px] font-bold text-[#F4F4F5] border-l-3 border-white/15 pl-2.5 mt-5 mb-2.5 first:mt-0">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-[13px] font-bold text-[#0F0F0F] mt-4 mb-2 first:mt-0">{children}</h3>
+    <h3 className="text-[13px] font-bold text-[#F4F4F5] mt-4 mb-2 first:mt-0">{children}</h3>
   ),
   p: ({ children }) => (
-    <p className="text-[13px] text-[#282828] leading-7 my-2">{renderCellChildren(children)}</p>
+    <p className="text-[13px] text-[#D4D4D8] leading-7 my-2">{renderCellChildren(children)}</p>
   ),
-  ul: ({ children }) => <ul className="list-disc pl-5 space-y-1.5 my-2 text-[13px] text-[#282828]">{children}</ul>,
-  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1.5 my-2 text-[13px] text-[#282828]">{children}</ol>,
+  ul: ({ children }) => <ul className="list-disc pl-5 space-y-1.5 my-2 text-[13px] text-[#D4D4D8]">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1.5 my-2 text-[13px] text-[#D4D4D8]">{children}</ol>,
   li: ({ children }) => <li className="leading-relaxed">{renderCellChildren(children)}</li>,
-  strong: ({ children }) => <strong className="font-semibold text-[#0F0F0F]">{renderCellChildren(children)}</strong>,
+  strong: ({ children }) => <strong className="font-semibold text-[#F4F4F5]">{renderCellChildren(children)}</strong>,
   blockquote: ({ children }) => (
-    <blockquote className="my-3 border-l-3 border-[#263844] bg-[#F2F7F9] px-3.5 py-2 rounded-r-xl text-xs text-[#263844]">
+    <blockquote className="my-3 border-l-3 border-white/15 bg-[#0D0D10] px-3.5 py-2 rounded-r-xl text-xs text-[#A1A1AA]">
       {children}
     </blockquote>
   ),
   table: ({ children }) => (
-    <div className="my-3.5 w-full overflow-x-auto rounded-xl border border-[#E4E4E8] bg-[#FFFFFF] shadow-2xs">
+    <div className="my-3.5 w-full overflow-x-auto rounded-xl border border-white/10 bg-[#111114] shadow-2xs">
       <table className="w-full min-w-[680px] border-collapse text-left text-xs">{children}</table>
     </div>
   ),
-  thead: ({ children }) => <thead className="bg-[#F8F8F8] border-b border-[#E4E4E8]">{children}</thead>,
-  tbody: ({ children }) => <tbody className="divide-y divide-[#E4E4E8]">{children}</tbody>,
-  tr: ({ children }) => <tr className="hover:bg-[#F2F7F9]/60 transition-colors">{children}</tr>,
+  thead: ({ children }) => <thead className="bg-[#0D0D10] border-b border-white/10">{children}</thead>,
+  tbody: ({ children }) => <tbody className="divide-y divide-white/[0.06]">{children}</tbody>,
+  tr: ({ children }) => <tr className="hover:bg-[#0D0D10] transition-colors">{children}</tr>,
   th: ({ children }) => (
-    <th className="px-3.5 py-2.5 text-[11px] font-bold text-[#263844] whitespace-nowrap tracking-wide">
+    <th className="px-3.5 py-2.5 text-[11px] font-bold text-[#A1A1AA] whitespace-nowrap tracking-wide">
       {renderCellChildren(children)}
     </th>
   ),
   td: ({ children }) => (
-    <td className="px-3.5 py-2.5 text-xs text-[#282828] align-top leading-relaxed first:min-w-[116px] first:whitespace-nowrap first:font-semibold first:text-[#0F0F0F]">
+    <td className="px-3.5 py-2.5 text-xs text-[#D4D4D8] align-top leading-relaxed first:min-w-[116px] first:whitespace-nowrap first:font-semibold first:text-[#F4F4F5]">
       {renderCellChildren(children)}
     </td>
   ),
@@ -221,11 +221,11 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
   return (
     <div className="space-y-4">
       {/* 顶部控制栏：按日期隔离、不杂乱 */}
-      <div className="rounded-2xl bg-[#FFFFFF] border border-[#E4E4E8] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(38,56,68,0.05)]">
+      <div className="rounded-2xl bg-[#111114] border border-white/10 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(0,0,0,0.05)]">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#263844]" />
-            <span className="text-sm font-bold text-[#0F0F0F]">每日归档看板</span>
+            <Calendar className="w-4 h-4 text-[#A1A1AA]" />
+            <span className="text-sm font-bold text-[#F4F4F5]">每日归档看板</span>
           </div>
           <select
             value={selectedDate}
@@ -233,7 +233,7 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
               setLoading(true);
               setSelectedDate(e.target.value);
             }}
-            className="px-3 py-1.5 rounded-xl bg-[#F8F8F8] border border-[#E0E0E0] text-xs font-mono font-semibold text-[#0F0F0F] outline-none focus:border-[#0F0F0F]"
+            className="px-3 py-1.5 rounded-xl bg-[#0D0D10] border border-white/10 text-xs font-mono font-semibold text-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-white/20"
           >
             {availableDates.map((d) => (
               <option key={d} value={d}>
@@ -241,7 +241,7 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
               </option>
             ))}
           </select>
-          <span className="text-[11px] text-[#5C6873]">
+          <span className="text-[11px] text-[#A1A1AA]">
             每日独立归档 4 份结构化记录 · 自动调度：08:35 盘前 / 盘中每5分钟 / 15:35 盘后
           </span>
         </div>
@@ -251,33 +251,33 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
             type="button"
             onClick={() => void handleTriggerCron("premarket")}
             disabled={runningJob !== null}
-            className="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F8F8F8] text-[#282828] border border-[#E0E0E0] hover:border-[#0F0F0F] text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-[#111114] hover:bg-[#0D0D10] text-[#D4D4D8] border border-white/10 hover:border-white/20 text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
           >
-            <Play className="w-3 h-3 text-[#263844]" />
+            <Play className="w-3 h-3 text-[#A1A1AA]" />
             <span>{runningJob === "premarket" ? "生成中..." : "跑盘前计划"}</span>
           </button>
           <button
             type="button"
             onClick={() => void handleTriggerCron("intraday")}
             disabled={runningJob !== null}
-            className="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F8F8F8] text-[#282828] border border-[#E0E0E0] hover:border-[#0F0F0F] text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-[#111114] hover:bg-[#0D0D10] text-[#D4D4D8] border border-white/10 hover:border-white/20 text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
           >
-            <Radio className="w-3 h-3 text-[#184120]" />
+            <Radio className="w-3 h-3 text-[#F4F4F5]" />
             <span>{runningJob === "intraday" ? "抓拍中..." : "跑5分钟巡检"}</span>
           </button>
           <button
             type="button"
             onClick={() => void handleTriggerCron("postmarket")}
             disabled={runningJob !== null}
-            className="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F8F8F8] text-[#282828] border border-[#E0E0E0] hover:border-[#0F0F0F] text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-[#111114] hover:bg-[#0D0D10] text-[#D4D4D8] border border-white/10 hover:border-white/20 text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
           >
-            <Sparkles className="w-3 h-3 text-[#263844]" />
+            <Sparkles className="w-3 h-3 text-[#A1A1AA]" />
             <span>{runningJob === "postmarket" ? "选股中..." : "跑盘后选股"}</span>
           </button>
           <button
             type="button"
             onClick={() => void fetchBoard()}
-            className="p-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F8F8F8] text-[#5C6873] border border-[#E0E0E0] hover:border-[#0F0F0F] cursor-pointer"
+            className="p-1.5 rounded-lg bg-[#111114] hover:bg-[#0D0D10] text-[#A1A1AA] border border-white/10 hover:border-white/20 cursor-pointer"
             title="刷新当日看板"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -312,17 +312,17 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
               onClick={() => setSubTab(item.id as BoardSubTab)}
               className={`px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer transition ${
                 active
-                  ? "bg-[#042328] border-[#042328] text-[#FFFFF2] shadow-sm"
-                  : "bg-[#FFFFFF] border-[#E4E4E8] text-[#5C6873] hover:text-[#042328] hover:bg-[#E0E7D9]/45"
+                  ? "bg-[#18181C] border-white/20 text-[#F4F4F5] shadow-sm"
+                  : "bg-[#111114] border-white/10 text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#18181C]"
               }`}
             >
               <span className="flex items-center gap-1.5 truncate">
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-[#E1F209]" : "text-[#263844]"}`} />
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-[#F4F4F5]" : "text-[#A1A1AA]"}`} />
                 <span className="truncate">{item.label}</span>
               </span>
               <span
                 className={`w-2 h-2 rounded-full shrink-0 ${
-                  item.ready ? "bg-[#33DD18]" : "bg-[#C8C8C8]"
+                  item.ready ? "bg-[#22C55E]" : "bg-[#52525B]"
                 }`}
               />
             </button>
@@ -332,30 +332,30 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
 
       {/* 01 盘前全天计划 */}
       {subTab === "premarket" && (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E4E4E8] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(38,56,68,0.05)]">
+        <div className="rounded-2xl bg-[#111114] border border-white/10 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(0,0,0,0.05)]">
           {!premarket ? (
-            <div className="py-10 text-center text-xs text-[#5C6873] space-y-2">
+            <div className="py-10 text-center text-xs text-[#A1A1AA] space-y-2">
               <p>当日（{selectedDate}）暂未生成 01 盘前全天计划（交易日 08:35 自动执行）。</p>
               <button
                 type="button"
                 onClick={() => void handleTriggerCron("premarket")}
-                className="px-4 py-1.5 rounded-lg bg-[#0F0F0F] text-[#FFFFFF] font-bold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#18181C] text-[#F4F4F5] font-bold cursor-pointer"
               >
                 立即手动生成盘前计划
               </button>
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E4E8] text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844] font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#0D0D10] border border-white/15 text-[#A1A1AA] font-semibold">
                     {premarket.traffic_light.label}
                   </span>
-                  <span className="text-[#5C6873]">
+                  <span className="text-[#A1A1AA]">
                     {premarket.ai_used ? `AI生成 (${premarket.model_used || "LLM"})` : "规则引擎生成"}
                   </span>
                 </div>
-                <span className="font-mono text-[#5C6873]">
+                <span className="font-mono text-[#A1A1AA]">
                   生成时间 {new Date(premarket.generated_at).toLocaleString("zh-CN")}
                 </span>
               </div>
@@ -367,12 +367,12 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
               </div>
 
               {premarket.news?.length > 0 && (
-                <div className="pt-3 border-t border-[#E4E4E8]">
-                  <h4 className="text-xs font-bold text-[#0F0F0F] mb-2">关联消息面快讯摘要</h4>
+                <div className="pt-3 border-t border-white/10">
+                  <h4 className="text-xs font-bold text-[#F4F4F5] mb-2">关联消息面快讯摘要</h4>
                   <div className="space-y-1.5">
                     {premarket.news.slice(0, 6).map((n, idx) => (
-                      <div key={idx} className="text-xs text-[#282828] flex gap-2">
-                        <span className="font-mono text-[#263844] font-semibold shrink-0">[{n.time}]</span>
+                      <div key={idx} className="text-xs text-[#D4D4D8] flex gap-2">
+                        <span className="font-mono text-[#A1A1AA] font-semibold shrink-0">[{n.time}]</span>
                         <span>{n.title}</span>
                       </div>
                     ))}
@@ -386,14 +386,14 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
 
       {/* 02 盘中 5 分钟播报 */}
       {subTab === "intraday" && (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E4E4E8] p-5 space-y-3 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(38,56,68,0.05)]">
+        <div className="rounded-2xl bg-[#111114] border border-white/10 p-5 space-y-3 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(0,0,0,0.05)]">
           {!intraday?.entries?.length ? (
-            <div className="py-10 text-center text-xs text-[#5C6873] space-y-2">
+            <div className="py-10 text-center text-xs text-[#A1A1AA] space-y-2">
               <p>当日（{selectedDate}）暂无 5 分钟静默播报记录（盘中交易时段每 5 分钟自动记入）。</p>
               <button
                 type="button"
                 onClick={() => void handleTriggerCron("intraday")}
-                className="px-4 py-1.5 rounded-lg bg-[#0F0F0F] text-[#FFFFFF] font-bold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#18181C] text-[#F4F4F5] font-bold cursor-pointer"
               >
                 立即抓拍一次快照
               </button>
@@ -405,53 +405,53 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
                   key={`${entry.tick_time}-${idx}`}
                   className={`rounded-xl border p-3.5 space-y-2 text-xs ${
                     entry.escalated
-                      ? "bg-[#D71018]/[0.04] border-[#D71018]/25"
-                      : "bg-[#F8F8F8] border-[#E4E4E8]"
+                      ? "bg-[#F43F5E]/[0.04] border-[#F43F5E]/25"
+                      : "bg-[#0D0D10] border-white/10"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-[#0F0F0F] text-[#FFFFFF] font-mono font-bold">
+                      <span className="px-2 py-0.5 rounded bg-[#18181C] text-[#F4F4F5] font-mono font-bold">
                         {entry.tick_time}
                       </span>
-                      <span className="font-bold text-[#0F0F0F]">{entry.traffic_light.label}</span>
+                      <span className="font-bold text-[#F4F4F5]">{entry.traffic_light.label}</span>
                       {entry.escalated && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#D71018]/[0.08] text-[#D71018] border border-[#D71018]/25 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#F43F5E]/[0.08] text-[#F43F5E] border border-[#F43F5E]/25 text-[10px] font-bold">
                           已自动唤醒 AI 研判
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-mono text-[#5C6873]">
+                    <span className="text-[11px] font-mono text-[#A1A1AA]">
                       涨 {entry.up_count} / 跌 {entry.down_count} · 涨停 {entry.limit_up_count} · 跌停{" "}
                       {entry.limit_down_count} · 炸板率 {entry.broken_ratio}%
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#5C6873] font-mono">{entry.indices_summary}</div>
+                  <div className="text-[11px] text-[#A1A1AA] font-mono">{entry.indices_summary}</div>
 
                   {entry.holdings.length > 0 && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
                       {entry.holdings.map((h) => (
                         <div
                           key={h.code}
-                          className="p-2 rounded-lg bg-[#FFFFFF] border border-[#E4E4E8] flex items-center justify-between gap-2"
+                          className="p-2 rounded-lg bg-[#111114] border border-white/10 flex items-center justify-between gap-2"
                         >
                           <div>
-                            <span className="font-bold text-[#0F0F0F]">
+                            <span className="font-bold text-[#F4F4F5]">
                               {h.name}({h.code})
                             </span>
-                            <span className="ml-2 font-mono text-[#282828]">¥{h.price.toFixed(2)}</span>
+                            <span className="ml-2 font-mono text-[#D4D4D8]">¥{h.price.toFixed(2)}</span>
                             <span
                               className={`ml-1.5 font-mono font-semibold ${
-                                h.change_pct >= 0 ? "text-[#D71018]" : "text-[#184120]"
+                                h.change_pct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"
                               }`}
                             >
                               {h.change_pct >= 0 ? "+" : ""}
                               {h.change_pct.toFixed(2)}%
                             </span>
                           </div>
-                          <div className="text-right text-[11px] text-[#5C6873]">
+                          <div className="text-right text-[11px] text-[#A1A1AA]">
                             振幅 {h.amplitude_pct}% / 高回撤 -{h.pullback_from_high_pct}% ·{" "}
-                            <span className="text-[#0F0F0F] font-semibold">{h.recommendation}</span>
+                            <span className="text-[#F4F4F5] font-semibold">{h.recommendation}</span>
                           </div>
                         </div>
                       ))}
@@ -465,8 +465,8 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
                           key={w.code}
                           className={`px-2 py-1 rounded-lg border text-[11px] ${
                             w.triggered_signal === "BUY_A" || w.triggered_signal === "BUY_B"
-                              ? "bg-[#D71018]/[0.06] border-[#D71018]/25 text-[#D71018] font-semibold"
-                              : "bg-[#FFFFFF] border-[#E4E4E8] text-[#282828]"
+                              ? "bg-[#F43F5E]/[0.06] border-[#F43F5E]/25 text-[#F43F5E] font-semibold"
+                              : "bg-[#111114] border-white/10 text-[#D4D4D8]"
                           }`}
                         >
                           {w.name}: {w.price ? `¥${w.price.toFixed(2)}` : "--"} ({w.status_summary})
@@ -483,36 +483,36 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
 
       {/* 03 盘后推荐候选池 */}
       {subTab === "postmarket" && (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E4E4E8] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(38,56,68,0.05)]">
+        <div className="rounded-2xl bg-[#111114] border border-white/10 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(0,0,0,0.05)]">
           {!postmarket ? (
-            <div className="py-10 text-center text-xs text-[#5C6873] space-y-2">
+            <div className="py-10 text-center text-xs text-[#A1A1AA] space-y-2">
               <p>当日（{selectedDate}）暂未生成 03 盘后推荐候选池（交易日 15:35 自动执行）。</p>
               <button
                 type="button"
                 onClick={() => void handleTriggerCron("postmarket")}
-                className="px-4 py-1.5 rounded-lg bg-[#0F0F0F] text-[#FFFFFF] font-bold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#18181C] text-[#F4F4F5] font-bold cursor-pointer"
               >
                 立即执行盘后选股轮动
               </button>
             </div>
           ) : (
             <div className="space-y-4 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E4E4E8] text-[#282828]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10 text-[#D4D4D8]">
                 <span>
                   扫描全市场活跃股 <strong>{postmarket.scanned_count}</strong> 只 → 达标{" "}
-                  <strong className="text-[#0F0F0F]">{postmarket.qualified_count}</strong> 只 → 今日新入池{" "}
-                  <strong className="text-[#184120]">{postmarket.enrolled.length}</strong> 只（当前活跃共{" "}
+                  <strong className="text-[#F4F4F5]">{postmarket.qualified_count}</strong> 只 → 今日新入池{" "}
+                  <strong className="text-[#F4F4F5]">{postmarket.enrolled.length}</strong> 只（当前活跃共{" "}
                   {postmarket.active_pool_count} 只）
                 </span>
-                <span className="font-mono text-[#5C6873]">
+                <span className="font-mono text-[#A1A1AA]">
                   {new Date(postmarket.generated_at).toLocaleString("zh-CN")}
                 </span>
               </div>
 
               {postmarket.enrolled.length > 0 && (
-                <div className="overflow-x-auto rounded-xl border border-[#E4E4E8]">
-                  <table className="w-full text-left text-[#282828]">
-                    <thead className="bg-[#F8F8F8] text-[11px] text-[#263844] border-b border-[#E4E4E8]">
+                <div className="overflow-x-auto rounded-xl border border-white/10">
+                  <table className="w-full text-left text-[#D4D4D8]">
+                    <thead className="bg-[#0D0D10] text-[11px] text-[#A1A1AA] border-b border-white/10">
                       <tr>
                         <th className="px-3 py-2.5">新入池标的</th>
                         <th className="px-3 py-2.5">板块</th>
@@ -523,19 +523,19 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
                         <th className="px-3 py-2.5">放量 / 涨停基因</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E4E4E8]">
+                    <tbody className="divide-y divide-white/[0.06]">
                       {postmarket.enrolled.map((e) => (
-                        <tr key={e.code} className="hover:bg-[#F2F7F9]/60">
-                          <td className="px-3 py-2.5 font-bold text-[#0F0F0F]">
-                            {e.name} <span className="font-mono text-[#5C6873]">{e.code}</span>
+                        <tr key={e.code} className="hover:bg-[#0D0D10]">
+                          <td className="px-3 py-2.5 font-bold text-[#F4F4F5]">
+                            {e.name} <span className="font-mono text-[#A1A1AA]">{e.code}</span>
                           </td>
                           <td className="px-3 py-2.5">{e.board} · {e.sector}</td>
                           <td className="px-3 py-2.5 font-mono font-semibold">¥{e.entry_ref_price.toFixed(2)}</td>
-                          <td className="px-3 py-2.5 font-mono text-[#263844] font-semibold">
+                          <td className="px-3 py-2.5 font-mono text-[#A1A1AA] font-semibold">
                             {e.buy_low?.toFixed(2)} ~ {e.buy_high?.toFixed(2)}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[#D71018] font-semibold">¥{e.breakout_price?.toFixed(2)}</td>
-                          <td className="px-3 py-2.5 font-mono text-[#184120] font-semibold">¥{e.invalid_price?.toFixed(2)}</td>
+                          <td className="px-3 py-2.5 font-mono text-[#F43F5E] font-semibold">¥{e.breakout_price?.toFixed(2)}</td>
+                          <td className="px-3 py-2.5 font-mono text-[#10B981] font-semibold">¥{e.invalid_price?.toFixed(2)}</td>
                           <td className="px-3 py-2.5 font-mono">
                             {e.vol_ratio_5_20 ?? "--"}x / {e.limit_up_count_1y ?? 0}次
                           </td>
@@ -547,10 +547,10 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
               )}
 
               {(postmarket.expired_today.length > 0 || postmarket.invalidated_today.length > 0) && (
-                <div className="p-3 rounded-xl bg-[#F8F8F8] border border-[#E4E4E8] space-y-1">
-                  <div className="font-bold text-[#0F0F0F]">今日淘汰与过期退出：</div>
+                <div className="p-3 rounded-xl bg-[#0D0D10] border border-white/10 space-y-1">
+                  <div className="font-bold text-[#F4F4F5]">今日淘汰与过期退出：</div>
                   {[...postmarket.invalidated_today, ...postmarket.expired_today].map((x) => (
-                    <div key={x.code} className="text-[#5C6873]">
+                    <div key={x.code} className="text-[#A1A1AA]">
                       - {x.name}({x.code})：{x.reason}
                     </div>
                   ))}
@@ -563,27 +563,27 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
 
       {/* 04 异常与 AI 研判记录 */}
       {subTab === "anomaly" && (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E4E4E8] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(38,56,68,0.05)]">
+        <div className="rounded-2xl bg-[#111114] border border-white/10 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,15,15,0.03),0_8px_24px_-8px_rgba(0,0,0,0.05)]">
           <form onSubmit={handleManualAiAnalyze} className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="主动召唤 AI 看盘分析：可留空直接诊断全盘与持仓，或输入具体问题（如：深南电路今天能否低吸？）"
-              className="flex-1 px-3 py-2 rounded-xl bg-[#F8F8F8] border border-[#E0E0E0] text-xs text-[#0F0F0F] placeholder:text-[#5C6873]/60 focus:bg-[#FFFFFF] focus:border-[#0F0F0F] outline-none"
+              className="flex-1 px-3 py-2 rounded-xl bg-[#0D0D10] border border-white/10 text-xs text-[#F4F4F5] placeholder:text-[#A1A1AA] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
             />
             <button
               type="submit"
               disabled={runningJob === "manual-ai"}
-              className="px-4 py-2 rounded-xl bg-[#042328] hover:bg-[#184120] text-[#FFFFF2] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+              className="px-4 py-2 rounded-xl bg-[#18181C] hover:bg-[#222228] text-[#F4F4F5] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
             >
-              <Bot className="w-4 h-4 text-[#E1F209]" />
+              <Bot className="w-4 h-4 text-[#F4F4F5]" />
               <span>{runningJob === "manual-ai" ? "AI 研判中..." : "召唤 AI 立即看盘"}</span>
             </button>
           </form>
 
           {!anomaly?.records?.length ? (
-            <div className="py-10 text-center text-xs text-[#5C6873]">
+            <div className="py-10 text-center text-xs text-[#A1A1AA]">
               当日（{selectedDate}）暂未发生触发大模型唤醒的异常波动或主动研判记录。
             </div>
           ) : (
@@ -591,32 +591,32 @@ export function DailyBoardView({ onNotify, refreshSignal = 0 }: DailyBoardViewPr
               {anomaly.records.map((rec) => (
                 <div
                   key={rec.id}
-                  className="rounded-xl bg-[#F8F8F8] border border-[#E4E4E8] p-4 space-y-2.5"
+                  className="rounded-xl bg-[#0D0D10] border border-white/10 p-4 space-y-2.5"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E4E4E8] text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
                       <AlertTriangle
                         className={`w-4 h-4 ${
-                          rec.trigger_type === "auto" ? "text-[#D71018]" : "text-[#263844]"
+                          rec.trigger_type === "auto" ? "text-[#F43F5E]" : "text-[#A1A1AA]"
                         }`}
                       />
-                      <span className="font-bold text-[#0F0F0F]">
+                      <span className="font-bold text-[#F4F4F5]">
                         {rec.trigger_type === "auto" ? "盘中异动自动唤醒" : "手动深度研判"}
                         {rec.focus_name ? ` · ${rec.focus_name}` : ""}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844] text-[10px] font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-[#0D0D10] border border-white/15 text-[#A1A1AA] text-[10px] font-semibold">
                         {rec.sentiment_label}
                       </span>
                       {rec.model_used && (
-                        <span className="text-[10px] font-mono text-[#5C6873]">{rec.model_used}</span>
+                        <span className="text-[10px] font-mono text-[#A1A1AA]">{rec.model_used}</span>
                       )}
                     </div>
-                    <span className="font-mono text-[#5C6873]">
+                    <span className="font-mono text-[#A1A1AA]">
                       {new Date(rec.created_at).toLocaleString("zh-CN")}
                     </span>
                   </div>
 
-                  <div className="text-[11px] text-[#263844] font-medium space-y-0.5">
+                  <div className="text-[11px] text-[#A1A1AA] font-medium space-y-0.5">
                     {rec.reasons.map((r, i) => (
                       <div key={i}>• {r}</div>
                     ))}

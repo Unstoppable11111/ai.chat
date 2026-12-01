@@ -65,7 +65,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
           <h1 className="text-2xl font-black text-white tracking-tight">
             {register ? "创建创作者账号" : "登录小说与短剧工作流"}
           </h1>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-[#A1A1AA] leading-relaxed">
             登录后即可无缝使用自动化设定集、正文递推、电影级分镜提示词与云端书架同步
           </p>
         </div>
@@ -97,7 +97,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
             className={`py-2 rounded-lg font-semibold transition-all cursor-pointer ${
               !register
                 ? "bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.3)]"
-                : "text-slate-400 hover:text-white"
+                : "text-[#A1A1AA] hover:text-white"
             }`}
           >
             创作者登录
@@ -111,7 +111,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
             className={`py-2 rounded-lg font-semibold transition-all cursor-pointer ${
               register
                 ? "bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.3)]"
-                : "text-slate-400 hover:text-white"
+                : "text-[#A1A1AA] hover:text-white"
             }`}
           >
             免费注册账号
@@ -128,7 +128,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="请输入您的邮箱或用户名"
-              className="w-full rounded-xl bg-[#060a17] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-purple-500 focus:outline-hidden transition-colors"
+              className="w-full rounded-xl bg-[#060a17] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder:text-[#A1A1AA] focus:border-purple-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8] transition-colors"
             />
           </div>
 
@@ -141,12 +141,12 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="请输入密码"
-                className="w-full rounded-xl bg-[#060a17] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-purple-500 focus:outline-hidden transition-colors pr-10"
+                className="w-full rounded-xl bg-[#060a17] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder:text-[#A1A1AA] focus:border-purple-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8] transition-colors pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-white cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

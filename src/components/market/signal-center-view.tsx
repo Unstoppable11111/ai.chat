@@ -108,7 +108,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
               QUANT SIGNAL CENTER ｜ 策略信号中心
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#A1A1AA] mt-0.5">
             严格基于公开事实与多因子评分卡输出 · 包含决策链路追踪（Decision Trace）与 100 分量化拆解
           </p>
         </div>
@@ -124,7 +124,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                 className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer text-[11px] font-mono ${
                   selectedStrategyFilter === s
                     ? "bg-cyan-500/25 text-cyan-200 font-bold border border-cyan-500/40"
-                    : "text-slate-400 hover:text-white"
+                    : "text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 {s === "all" ? "全部策略" : s === "aggressive" ? "激进" : s === "balanced" ? "均衡" : "保守"}
@@ -141,7 +141,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                 className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer text-[11px] font-mono ${
                   selectedActionFilter === a
                     ? "bg-cyan-500/25 text-cyan-200 font-bold border border-cyan-500/40"
-                    : "text-slate-400 hover:text-white"
+                    : "text-[#A1A1AA] hover:text-white"
                 }`}
               >
                 {a === "all" ? "全部信号" : a}
@@ -176,7 +176,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                     </span>
                     <div className="text-right">
                       <span className="text-lg font-black text-white font-mono">{sig.score}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">/100</span>
+                      <span className="text-[10px] text-[#A1A1AA] font-mono">/100</span>
                     </div>
                   </div>
                 </div>
@@ -184,35 +184,35 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                 {/* 交易关键数值网格 (现价、建议入场、止损、目标、建议仓位、盈亏比) */}
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-3.5 p-3 rounded-xl bg-black/30 border border-white/5 text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-slate-400">最新现价</span>
+                    <span className="text-[10px] text-[#A1A1AA]">最新现价</span>
                     <div className="text-white font-bold font-mono">
                       {sig.current_price ? `¥${sig.current_price.toFixed(2)}` : "--"}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400">建议买入点</span>
+                    <span className="text-[10px] text-[#A1A1AA]">建议买入点</span>
                     <div className="text-cyan-300 font-mono">
                       {sig.suggested_entry ? `¥${sig.suggested_entry.toFixed(2)}` : "--"}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400">动态止损</span>
+                    <span className="text-[10px] text-[#A1A1AA]">动态止损</span>
                     <div className="text-amber-400 font-bold font-mono">
                       {sig.stop_loss ? `¥${sig.stop_loss.toFixed(2)}` : "--"}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400">预期目标</span>
+                    <span className="text-[10px] text-[#A1A1AA]">预期目标</span>
                     <div className="text-emerald-400 font-bold font-mono">
                       {sig.target_price ? `¥${sig.target_price.toFixed(2)}` : "--"}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400">建议仓位</span>
+                    <span className="text-[10px] text-[#A1A1AA]">建议仓位</span>
                     <div className="text-white font-mono">{sig.position_size_pct}%</div>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400">盈亏比</span>
+                    <span className="text-[10px] text-[#A1A1AA]">盈亏比</span>
                     <div className="text-cyan-300 font-mono">{sig.risk_reward_ratio}:1</div>
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
               </div>
 
               {/* 底部信息与决策溯源按钮 */}
-              <div className="pt-3 border-t border-cyan-950/60 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+              <div className="pt-3 border-t border-cyan-950/60 flex items-center justify-between text-[11px] text-[#A1A1AA] font-mono">
                 <div className="flex items-center gap-2">
                   <Clock className="w-3 h-3 text-cyan-400/70" />
                   <span>数据截止: {sig.data_as_of.slice(5, 16)}</span>
@@ -279,14 +279,14 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                       决策溯源链路 (Decision Trace)
                     </span>
                   </h3>
-                  <p className="text-[11px] text-slate-400 font-mono">
+                  <p className="text-[11px] text-[#A1A1AA] font-mono">
                     策略引擎: {getStrategyLabel(inspectingSignal.strategy).name} · 评分: {inspectingSignal.score}/100
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setInspectingSignal(null)}
-                className="text-slate-400 hover:text-white p-1 cursor-pointer"
+                className="text-[#A1A1AA] hover:text-white p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -303,12 +303,12 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                   .filter((entry): entry is [string, import("@/lib/quant-arena/types").FactorItemScore] => typeof entry[1] !== "number")
                   .map(([key, item]) => (
                     <div key={key} className="p-2.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
                         <span>{item.label}</span>
                         <span className="text-cyan-400 font-bold">{item.score}/{item.max}</span>
                       </div>
                       <div className="text-[10px] text-white font-bold truncate">{item.value}</div>
-                      <div className="text-[9px] text-slate-400 line-clamp-1" title={item.reason}>{item.reason}</div>
+                      <div className="text-[9px] text-[#A1A1AA] line-clamp-1" title={item.reason}>{item.reason}</div>
                     </div>
                   ))}
               </div>
@@ -326,7 +326,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                     【为什么买？】
                   </div>
-                  <p className="text-slate-400 pl-3 leading-relaxed">
+                  <p className="text-[#A1A1AA] pl-3 leading-relaxed">
                     {inspectingSignal.decision_trace.factors}
                   </p>
                 </div>
@@ -336,7 +336,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                     【为什么现在买？时间窗口与信号触发】
                   </div>
-                  <p className="text-slate-400 pl-3 leading-relaxed">
+                  <p className="text-[#A1A1AA] pl-3 leading-relaxed">
                     {inspectingSignal.decision_trace.signal_eval} · 触发时点: {inspectingSignal.decision_trace.signal_time}
                   </p>
                 </div>
@@ -346,7 +346,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                     【为什么买这么多？仓位与风控配比】
                   </div>
-                  <p className="text-slate-400 pl-3 leading-relaxed">
+                  <p className="text-[#A1A1AA] pl-3 leading-relaxed">
                     {inspectingSignal.decision_trace.sizing_rationale} · {inspectingSignal.decision_trace.risk_check}
                   </p>
                 </div>
@@ -356,7 +356,7 @@ export function SignalCenterView({ onAddToPortfolio, showToast }: SignalCenterVi
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                     【撮合执行方案与 T+1 纪律】
                   </div>
-                  <p className="text-slate-400 pl-3 leading-relaxed">
+                  <p className="text-[#A1A1AA] pl-3 leading-relaxed">
                     {inspectingSignal.decision_trace.execution_plan}
                   </p>
                 </div>

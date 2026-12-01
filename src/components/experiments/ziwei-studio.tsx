@@ -104,32 +104,32 @@ const DEFAULT_FORM_B: BirthFormState = {
 
 const QUICK_AI_TOPICS = [
   {
-    label: "🔮 命格全景总批",
+    label: "命格全景总批",
     prompt:
       "请按倪海厦《天纪》体系，结合我的命宫、身宫、三方四正（财帛、官禄、迁移）及生年四化，为我做一份深度的命格全景总批，并指出我一生的核心优势与最需防范的功课。",
   },
   {
-    label: "❤️ 感情与正缘婚期",
+    label: "感情与正缘婚期",
     prompt:
       "请严格按照倪师「看婚姻必同时参看夫妻宫与福德宫」的法则，详细分析我的配偶性格特征、感情相处模式、早婚/晚婚建议，以及需要注意的婚恋隐患。",
   },
   {
-    label: "💼 事业赛道与官禄",
+    label: "事业赛道与官禄",
     prompt:
       "请结合我的官禄宫、命宫与财帛宫三方四正，分析我最适合从事的行业赛道、适合体制内/大厂做高管还是独立创业合伙，以及未来十年的事业关键发力点。",
   },
   {
-    label: "💰 财帛格局与田宅财库",
+    label: "财帛格局与田宅财库",
     prompt:
       "请结合我的财帛宫、福德宫（对宫）与田宅宫（藏财之库），深度解读我的正偏财运势、赚钱模式、守财能力以及不动产置业建议。",
   },
   {
-    label: "🩺 子午流注与疾厄养生",
+    label: "子午流注与疾厄养生",
     prompt:
       "请按倪海厦老师《天纪》结合中医子午流注（十二地支对应十二经络脏腑）的方法，分析我疾厄宫及全盘煞忌最集中的地支脏腑，给出具体的日常作息与养生调理建议。",
   },
   {
-    label: "🧭 2026流年运势精批",
+    label: "2026流年运势精批",
     prompt:
       "请结合我当前所行的大限与 2026 丙午流年（太岁在午宫，丙干天同化禄、天机化权、文昌化科、廉贞化忌），详细推演我今年的事业、财运、感情与健康吉凶及趋吉避凶建议。",
   },
@@ -159,7 +159,7 @@ function parseSSEChunk(
           } else if (parsed.choices?.[0]?.delta?.content) {
             onDelta(parsed.choices[0].delta.content);
           } else if (parsed.message && eventName === "error") {
-            onDelta(`\n\n⚠️ ${parsed.message}`);
+            onDelta(`\n\n${parsed.message}`);
           }
         } catch {
           // ignore partial JSON
@@ -584,7 +584,7 @@ export function ZiweiStudio() {
                 className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   active
                     ? "bg-amber-400 text-stone-950 shadow-md scale-[1.02]"
-                    : "text-stone-200 hover:bg-white/10"
+                    : "text-stone-200 hover:bg-[#111114]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -602,7 +602,7 @@ export function ZiweiStudio() {
               <span>已登录会员 · AI 命盘精批与合盘无限次畅享</span>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/10 border border-amber-400/30 px-3.5 py-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#111114] border border-amber-400/30 px-3.5 py-1.5 text-xs">
               <span className="text-amber-200">
                 游客免费 AI 批断额度：
                 <strong className="ml-1 text-sm text-amber-400">
@@ -629,11 +629,11 @@ export function ZiweiStudio() {
       {mainTab === "chart" && (
         <div className="space-y-6">
           {/* 生辰录入与真太阳时/夏令时/流派/名人控制面板 */}
-          <div className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="rounded-3xl border border-stone-200/90 bg-[#111114] p-5 sm:p-6 shadow-xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
-                  <Compass className="h-5 w-5 text-amber-700" />
+                  <Compass className="h-5 w-5 text-[#F59E0B]" />
                   <span>生辰八字与真太阳时排盘参数</span>
                 </h2>
                 <p className="text-xs text-stone-500 mt-0.5">
@@ -650,7 +650,7 @@ export function ZiweiStudio() {
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer"
                 >
-                  <History className="h-3.5 w-3.5 text-amber-700" />
+                  <History className="h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>保存/历史命盘 ({history.length})</span>
                 </button>
 
@@ -659,7 +659,7 @@ export function ZiweiStudio() {
                   onClick={() => setShowSchoolDrawer((v) => !v)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer"
                 >
-                  <Settings2 className="h-3.5 w-3.5 text-amber-700" />
+                  <Settings2 className="h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>流派与闰月口径</span>
                 </button>
 
@@ -676,16 +676,16 @@ export function ZiweiStudio() {
 
             {/* 历史记录折叠抽屉 */}
             {showHistoryDrawer && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/12 p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-amber-950">
+                  <span className="font-bold text-[#F59E0B]">
                     最近保存的排盘记录（最多保存 12 条，存于本地浏览器）
                   </span>
                   {history.length > 0 && (
                     <button
                       type="button"
                       onClick={clearHistory}
-                      className="text-rose-700 hover:underline font-semibold cursor-pointer"
+                      className="text-[#F43F5E] hover:underline font-semibold cursor-pointer"
                     >
                       清空全部
                     </button>
@@ -698,7 +698,7 @@ export function ZiweiStudio() {
                     {history.map((item) => (
                       <div
                         key={item.id}
-                        className="inline-flex items-center gap-2 rounded-xl border border-amber-300/80 bg-white px-3 py-1.5 text-xs shadow-2xs"
+                        className="inline-flex items-center gap-2 rounded-xl border border-amber-300/80 bg-[#111114] px-3 py-1.5 text-xs shadow-2xs"
                       >
                         <button
                           type="button"
@@ -706,14 +706,14 @@ export function ZiweiStudio() {
                             setFormA(item.form);
                             setAiMessages([]);
                           }}
-                          className="font-semibold text-stone-800 hover:text-amber-900 cursor-pointer"
+                          className="font-semibold text-stone-800 hover:text-[#F59E0B] cursor-pointer"
                         >
                           {item.label}
                         </button>
                         <button
                           type="button"
                           onClick={() => removeHistory(item.id)}
-                          className="text-stone-400 hover:text-rose-600 cursor-pointer"
+                          className="text-stone-400 hover:text-[#F43F5E] cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -736,7 +736,7 @@ export function ZiweiStudio() {
                     onChange={(e) =>
                       setBrightnessSchoolState(e.target.value as SchoolBrightnessKind)
                     }
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-900"
+                    className="w-full rounded-xl border border-stone-300 bg-[#111114] px-3 py-2 text-xs font-semibold text-stone-900"
                   >
                     <option value="default">《紫微斗数全书》定本（金标准默认口径）</option>
                     <option value="XD1">现代修订亮度表（第一版 XD1）</option>
@@ -752,7 +752,7 @@ export function ZiweiStudio() {
                   <select
                     value={leapPolicy}
                     onChange={(e) => setLeapPolicy(e.target.value as LeapMonth)}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-900"
+                    className="w-full rounded-xl border border-stone-300 bg-[#111114] px-3 py-2 text-xs font-semibold text-stone-900"
                   >
                     <option value="split">月中分界（前15天归本月，后15天归下月 · 默认）</option>
                     <option value="next-month">倪海厦《天纪》口径（闰月整月随下月论）</option>
@@ -815,7 +815,7 @@ export function ZiweiStudio() {
                       setFormA({ ...formA, year: e.target.value });
                       setDstAdjustedA(false);
                     }}
-                    className="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-900"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2.5 py-2 text-xs font-semibold text-stone-900"
                   >
                     {Array.from({ length: 125 }, (_, i) => 1915 + i).map((y) => (
                       <option key={y} value={String(y)}>
@@ -829,7 +829,7 @@ export function ZiweiStudio() {
                       setFormA({ ...formA, month: e.target.value });
                       setDstAdjustedA(false);
                     }}
-                    className="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-900"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2.5 py-2 text-xs font-semibold text-stone-900"
                   >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                       <option key={m} value={String(m)}>
@@ -843,7 +843,7 @@ export function ZiweiStudio() {
                       setFormA({ ...formA, day: e.target.value });
                       setDstAdjustedA(false);
                     }}
-                    className="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-900"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2.5 py-2 text-xs font-semibold text-stone-900"
                   >
                     {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                       <option key={d} value={String(d)}>
@@ -865,7 +865,7 @@ export function ZiweiStudio() {
                     onClick={() =>
                       setFormA((prev) => ({ ...prev, unknownTime: !prev.unknownTime }))
                     }
-                    className="text-[11px] font-semibold text-amber-800 hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#F59E0B] hover:underline cursor-pointer"
                   >
                     {formA.unknownTime ? "切换为精确钟表时分" : "只知时辰？点此切换"}
                   </button>
@@ -875,7 +875,7 @@ export function ZiweiStudio() {
                   <select
                     value={shichenBranchA}
                     onChange={(e) => setShichenBranchA(Number(e.target.value))}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-900"
+                    className="w-full rounded-xl border border-stone-300 bg-[#111114] px-3 py-2 text-xs font-semibold text-stone-900"
                   >
                     {SHICHEN.map((sc) => (
                       <option key={sc.branch} value={sc.branch}>
@@ -888,7 +888,7 @@ export function ZiweiStudio() {
                     <select
                       value={formA.clockHour}
                       onChange={(e) => setFormA({ ...formA, clockHour: e.target.value })}
-                      className="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-900"
+                      className="rounded-xl border border-stone-300 bg-[#111114] px-2.5 py-2 text-xs font-semibold text-stone-900"
                     >
                       {Array.from({ length: 24 }, (_, i) => i).map((h) => (
                         <option key={h} value={String(h)}>
@@ -899,7 +899,7 @@ export function ZiweiStudio() {
                     <select
                       value={formA.clockMinute}
                       onChange={(e) => setFormA({ ...formA, clockMinute: e.target.value })}
-                      className="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-900"
+                      className="rounded-xl border border-stone-300 bg-[#111114] px-2.5 py-2 text-xs font-semibold text-stone-900"
                     >
                       {Array.from({ length: 60 }, (_, i) => i).map((m) => (
                         <option key={m} value={String(m)}>
@@ -914,7 +914,7 @@ export function ZiweiStudio() {
               {/* 出生地经度（真太阳时） */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-stone-600 flex items-center gap-1">
-                  <MapPin className="h-3 w-3 text-amber-700" />
+                  <MapPin className="h-3 w-3 text-[#F59E0B]" />
                   <span>出生地（真太阳时）</span>
                 </label>
                 <div className="grid grid-cols-2 gap-1">
@@ -931,7 +931,7 @@ export function ZiweiStudio() {
                         longitude: firstCity?.longitude || 120,
                       });
                     }}
-                    className="rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs font-semibold text-stone-900"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2 py-2 text-xs font-semibold text-stone-900"
                   >
                     <option value="">标准120°E</option>
                     {PROVINCES.map((p) => (
@@ -954,7 +954,7 @@ export function ZiweiStudio() {
                         });
                       }
                     }}
-                    className="rounded-xl border border-stone-300 bg-white px-2 py-2 text-xs font-semibold text-stone-900 disabled:opacity-50"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2 py-2 text-xs font-semibold text-stone-900 disabled:opacity-50"
                   >
                     {!formA.province ? (
                       <option value="">不校正</option>
@@ -974,7 +974,7 @@ export function ZiweiStudio() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-stone-50 border border-stone-200/80 px-4 py-2.5 text-xs">
               <div className="flex flex-wrap items-center gap-3 text-stone-600">
                 <span className="inline-flex items-center gap-1 font-semibold text-stone-800">
-                  <Clock className="h-3.5 w-3.5 text-amber-700" />
+                  <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>排盘时辰核定：</span>
                 </span>
                 {formA.unknownTime ? (
@@ -994,7 +994,7 @@ export function ZiweiStudio() {
                         ).padStart(2, "0")}:${String(solarTimeDetailA.minute).padStart(2, "0")}`
                       : "（未选省市，按东八区 120°E 标准时）"}{" "}
                     → 核定【
-                    <strong className="text-amber-900">
+                    <strong className="text-[#F59E0B]">
                       {BRANCHES[solarTimeDetailA.branch]}时
                     </strong>
                     】
@@ -1004,8 +1004,8 @@ export function ZiweiStudio() {
 
               {/* 夏令时提醒与一键减1小时 */}
               {dstInfoA.active && !formA.unknownTime && (
-                <div className="flex items-center gap-2 rounded-xl bg-amber-100/90 border border-amber-300 px-3 py-1 text-amber-950">
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+                <div className="flex items-center gap-2 rounded-xl bg-[#F59E0B]/12 border border-amber-300 px-3 py-1 text-[#F59E0B]">
+                  <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
                   <span>
                     {dstInfoA.year}年{dstInfoA.range?.start}–{dstInfoA.range?.end}实行过
                     <strong>中国夏令时</strong>（钟表拨快1小时）
@@ -1039,7 +1039,7 @@ export function ZiweiStudio() {
             {/* 名人命盘一键研究案例栏 */}
             <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-1">
               <span className="text-xs font-bold text-stone-500 shrink-0">
-                🌟 名人命盘案例：
+                名人命盘案例：
               </span>
               {FAMOUS_PERSONS.map((fp) => (
                 <button
@@ -1050,7 +1050,7 @@ export function ZiweiStudio() {
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                     formA.name === fp.name
                       ? "border-amber-800 bg-amber-900 text-white"
-                      : "border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50"
+                      : "border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-[#F59E0B]/12"
                   }`}
                 >
                   {fp.name}
@@ -1062,8 +1062,8 @@ export function ZiweiStudio() {
 
           {/* 排盘错误提示或完整十二宫命盘 + 分析工作台 */}
           {chartAResult.error || !chart ? (
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-center text-sm font-semibold text-rose-800">
-              ⚠️ {chartAResult.error || "排盘计算失败，请检查输入的生辰参数"}
+            <div className="rounded-3xl border border-[#F43F5E]/30 bg-[#F43F5E]/12 p-6 text-center text-sm font-semibold text-[#F43F5E]">
+              {chartAResult.error || "排盘计算失败，请检查输入的生辰参数"}
             </div>
           ) : (
             <div className="space-y-6">
@@ -1083,22 +1083,22 @@ export function ZiweiStudio() {
               />
 
               {/* ─── 下方三大深度分析中心（AI 命理师精批 / 13 维确定性断语 / 古籍格局识别） ─── */}
-              <div className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 sm:p-6 shadow-xs space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
                   <div className="flex flex-wrap items-center gap-2">
                     {(
                       [
                         {
                           id: "ai",
-                          label: "✨ AI 宗师深度批断（倪师天纪体系）",
+                          label: "AI 宗师深度批断（倪师天纪体系）",
                         },
                         {
                           id: "dimensions",
-                          label: "📜 13 维全息确定性断语（零延迟秒出）",
+                          label: "13 维全息确定性断语（零延迟秒出）",
                         },
                         {
                           id: "patterns",
-                          label: `🏆 古籍格局识别（命中 ${patternsList.length} 格）`,
+                          label: `古籍格局识别（命中 ${patternsList.length} 格）`,
                         },
                       ] as const
                     ).map((t) => (
@@ -1121,13 +1121,13 @@ export function ZiweiStudio() {
                     <div className="text-xs text-stone-500 flex items-center gap-2">
                       <span>
                         AI 批断剩余免费体验：
-                        <strong className="text-amber-800">{quota.remaining}</strong> /{" "}
+                        <strong className="text-[#F59E0B]">{quota.remaining}</strong> /{" "}
                         {quota.total} 次
                       </span>
                       <button
                         type="button"
                         onClick={() => openAuthModal("login")}
-                        className="text-amber-800 font-bold hover:underline cursor-pointer"
+                        className="text-[#F59E0B] font-bold hover:underline cursor-pointer"
                       >
                         登录解锁无限次 →
                       </button>
@@ -1141,7 +1141,7 @@ export function ZiweiStudio() {
                     {/* 六大专题一键批断按钮 */}
                     <div className="space-y-2">
                       <div className="text-xs font-bold text-stone-600">
-                        👇 点击下方专题一键生成《天纪》深度命书，或在盘面点击任意宫位/星曜直接发问：
+                        点击下方专题一键生成《天纪》深度命书，或在盘面点击任意宫位/星曜直接发问：
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                         {QUICK_AI_TOPICS.map((topic) => (
@@ -1150,10 +1150,10 @@ export function ZiweiStudio() {
                             type="button"
                             disabled={aiStreaming}
                             onClick={() => void sendInterpretQuestion(topic.prompt)}
-                            className="flex items-center justify-between rounded-2xl border border-amber-900/15 bg-amber-50/50 hover:bg-amber-100/70 p-3 text-left text-xs font-bold text-amber-950 transition cursor-pointer disabled:opacity-50"
+                            className="flex items-center justify-between rounded-2xl border border-amber-900/15 bg-[#F59E0B]/12 hover:bg-[#F59E0B]/12 p-3 text-left text-xs font-bold text-[#F59E0B] transition cursor-pointer disabled:opacity-50"
                           >
                             <span>{topic.label}</span>
-                            <Sparkles className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+                            <Sparkles className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
                           </button>
                         ))}
                       </div>
@@ -1161,9 +1161,9 @@ export function ZiweiStudio() {
 
                     {/* 错误或登录拦截提示 */}
                     {aiError && (
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-[#F59E0B]/12 p-4 text-xs text-[#F59E0B]">
                         <div className="flex items-center gap-2 font-semibold">
-                          <Lock className="h-4 w-4 text-amber-800 shrink-0" />
+                          <Lock className="h-4 w-4 text-[#F59E0B] shrink-0" />
                           <span>{aiError}</span>
                         </div>
                         {!isAuthenticated && (
@@ -1187,7 +1187,7 @@ export function ZiweiStudio() {
                             className={`rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
                               msg.role === "user"
                                 ? "bg-amber-900 text-amber-50 ml-auto max-w-2xl font-medium whitespace-pre-wrap"
-                                : "bg-white border border-stone-200/90 text-stone-800 shadow-2xs"
+                                : "bg-[#111114] border border-stone-200/90 text-stone-800 shadow-2xs"
                             }`}
                           >
                             <div className="text-[10px] font-mono uppercase opacity-70 mb-1">
@@ -1218,15 +1218,15 @@ export function ZiweiStudio() {
                       </div>
                       <div className="flex items-center gap-2">
                         {quota.unlimited ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-xs font-mono">
-                            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-[#10B981] text-xs font-mono">
+                            <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
                             <span>站长特权 · 无限批断</span>
                           </span>
                         ) : (
                           <button
                             type="button"
                             onClick={() => !isAuthenticated && openAuthModal("login")}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 text-xs font-medium transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-[#F59E0B] text-xs font-medium transition cursor-pointer"
                             title="默认免费3次，登录账号后解锁无限畅享"
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
@@ -1249,7 +1249,7 @@ export function ZiweiStudio() {
                         value={aiInput}
                         onChange={(e) => setAiInput(e.target.value)}
                         placeholder="结合当前命盘自由追问（例如：我适合去南方发展吗？哪一年最适合买房或结婚？）..."
-                        className="flex-1 rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-xs sm:text-sm text-stone-900 focus:border-amber-700 focus:bg-white focus:outline-none"
+                        className="flex-1 rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-xs sm:text-sm text-stone-900 focus:border-amber-700 focus:bg-[#111114] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                       />
                       <button
                         type="submit"
@@ -1275,7 +1275,7 @@ export function ZiweiStudio() {
                           className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                             activeDimTopic === tk
                               ? "bg-amber-900 text-white"
-                              : "bg-stone-100 text-stone-700 hover:bg-amber-100/60"
+                              : "bg-stone-100 text-stone-700 hover:bg-[#F59E0B]/12"
                           }`}
                         >
                           {TOPIC_LABEL[tk]}
@@ -1290,7 +1290,7 @@ export function ZiweiStudio() {
                         <div className="rounded-2xl border border-amber-900/15 bg-gradient-to-br from-amber-50/40 via-white to-stone-50 p-5 space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/70 pb-3">
                             <div>
-                              <span className="text-xs font-mono text-amber-800 font-bold">
+                              <span className="text-xs font-mono text-[#F59E0B] font-bold">
                                 对应宫垣：{d.palaceName}
                               </span>
                               <h4 className="text-base sm:text-lg font-bold text-stone-900 mt-0.5">
@@ -1312,9 +1312,9 @@ export function ZiweiStudio() {
                           </div>
 
                           <div className="space-y-3 text-xs sm:text-sm text-stone-700 leading-relaxed">
-                            <div className="rounded-xl bg-white border border-stone-200/80 p-3.5">
-                              <strong className="text-amber-950 block mb-1">
-                                🔮 命理详论（三方四正合参）：
+                            <div className="rounded-xl bg-[#111114] border border-stone-200/80 p-3.5">
+                              <strong className="text-[#F59E0B] block mb-1">
+                                命理详论（三方四正合参）：
                               </strong>
                               {d.lundian}
                             </div>
@@ -1322,20 +1322,20 @@ export function ZiweiStudio() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               <div className="rounded-xl bg-stone-50 border border-stone-200/70 p-3.5">
                                 <strong className="text-stone-900 block mb-1">
-                                  📐 星盘数理依据：
+                                  星盘数理依据：
                                 </strong>
                                 {d.yiju}
                               </div>
-                              <div className="rounded-xl bg-amber-50/60 border border-amber-200/70 p-3.5">
-                                <strong className="text-amber-950 block mb-1">
-                                  📖 典籍与《天纪》出处：
+                              <div className="rounded-xl bg-[#F59E0B]/12 border border-[#F59E0B]/30 p-3.5">
+                                <strong className="text-[#F59E0B] block mb-1">
+                                  典籍与《天纪》出处：
                                 </strong>
                                 {d.chuchu}
                               </div>
                             </div>
 
-                            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 text-emerald-950">
-                              <strong className="block mb-0.5">💡 倪师趋吉避凶建议：</strong>
+                            <div className="rounded-xl bg-[#10B981]/12 border border-[#10B981]/30 p-3.5 text-[#10B981]">
+                              <strong className="block mb-0.5">倪师趋吉避凶建议：</strong>
                               {d.advice}
                             </div>
                           </div>
@@ -1361,17 +1361,17 @@ export function ZiweiStudio() {
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-sm font-bold text-stone-900 flex items-center gap-1.5">
-                                <Award className="h-4 w-4 text-amber-700" />
+                                <Award className="h-4 w-4 text-[#F59E0B]" />
                                 <span>【{pt.name}】</span>
                               </span>
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                   pt.level === "excellent"
-                                    ? "bg-amber-100 text-amber-900"
+                                    ? "bg-[#F59E0B]/12 text-[#F59E0B]"
                                     : pt.level === "good"
-                                    ? "bg-emerald-100 text-emerald-800"
+                                    ? "bg-[#10B981]/12 text-[#10B981]"
                                     : pt.level === "caution"
-                                    ? "bg-rose-100 text-rose-800"
+                                    ? "bg-[#F43F5E]/12 text-[#F43F5E]"
                                     : "bg-stone-200 text-stone-700"
                                 }`}
                               >
@@ -1393,19 +1393,19 @@ export function ZiweiStudio() {
                               <div className="space-y-1 pt-1 text-[11px] text-stone-600">
                                 {pt.conditions.required.length > 0 && (
                                   <div>
-                                    <strong className="text-emerald-800">✓ 成格条件：</strong>
+                                    <strong className="text-[#10B981]">✓ 成格条件：</strong>
                                     {pt.conditions.required.join("；")}
                                   </div>
                                 )}
                                 {pt.conditions.bonus && pt.conditions.bonus.length > 0 && (
                                   <div>
-                                    <strong className="text-amber-800">★ 格局加分：</strong>
+                                    <strong className="text-[#F59E0B]">★ 格局加分：</strong>
                                     {pt.conditions.bonus.join("；")}
                                   </div>
                                 )}
                                 {pt.conditions.breaking && pt.conditions.breaking.length > 0 && (
                                   <div>
-                                    <strong className="text-rose-700">⚠ 破格留意：</strong>
+                                    <strong className="text-[#F43F5E]">破格留意：</strong>
                                     {pt.conditions.breaking.join("；")}
                                   </div>
                                 )}
@@ -1443,14 +1443,14 @@ export function ZiweiStudio() {
                   badge: "甲方",
                   form: formA,
                   setForm: setFormA,
-                  accent: "border-amber-900/20 bg-amber-50/20",
+                  accent: "border-amber-900/20 bg-[#F59E0B]/12",
                 },
                 {
                   title: "乙方（伴侣 / 合伙人 B）生辰信息",
                   badge: "乙方",
                   form: formB,
                   setForm: setFormB,
-                  accent: "border-rose-900/20 bg-rose-50/20",
+                  accent: "border-rose-900/20 bg-[#F43F5E]/12",
                 },
               ] as const
             ).map((side) => (
@@ -1469,7 +1469,7 @@ export function ZiweiStudio() {
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer ${
                         side.form.gender === "male"
                           ? "bg-amber-900 text-white"
-                          : "bg-white text-stone-600"
+                          : "bg-[#111114] text-stone-600"
                       }`}
                     >
                       男命
@@ -1480,7 +1480,7 @@ export function ZiweiStudio() {
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer ${
                         side.form.gender === "female"
                           ? "bg-rose-700 text-white"
-                          : "bg-white text-stone-600"
+                          : "bg-[#111114] text-stone-600"
                       }`}
                     >
                       女命
@@ -1494,12 +1494,12 @@ export function ZiweiStudio() {
                     value={side.form.name}
                     onChange={(e) => side.setForm({ ...side.form, name: e.target.value })}
                     placeholder="姓名"
-                    className="rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-semibold"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2.5 py-2 font-semibold"
                   />
                   <select
                     value={side.form.year}
                     onChange={(e) => side.setForm({ ...side.form, year: e.target.value })}
-                    className="rounded-xl border border-stone-300 bg-white px-2 py-2 font-semibold"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2 py-2 font-semibold"
                   >
                     {Array.from({ length: 100 }, (_, i) => 1940 + i).map((y) => (
                       <option key={y} value={String(y)}>
@@ -1510,7 +1510,7 @@ export function ZiweiStudio() {
                   <select
                     value={side.form.month}
                     onChange={(e) => side.setForm({ ...side.form, month: e.target.value })}
-                    className="rounded-xl border border-stone-300 bg-white px-2 py-2 font-semibold"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2 py-2 font-semibold"
                   >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                       <option key={m} value={String(m)}>
@@ -1521,7 +1521,7 @@ export function ZiweiStudio() {
                   <select
                     value={side.form.day}
                     onChange={(e) => side.setForm({ ...side.form, day: e.target.value })}
-                    className="rounded-xl border border-stone-300 bg-white px-2 py-2 font-semibold"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2 py-2 font-semibold"
                   >
                     {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                       <option key={d} value={String(d)}>
@@ -1538,7 +1538,7 @@ export function ZiweiStudio() {
                         unknownTime: false,
                       })
                     }
-                    className="rounded-xl border border-stone-300 bg-white px-2 py-2 font-semibold"
+                    className="rounded-xl border border-stone-300 bg-[#111114] px-2 py-2 font-semibold"
                   >
                     {Array.from({ length: 24 }, (_, i) => i).map((h) => (
                       <option key={h} value={String(h)}>
@@ -1553,7 +1553,7 @@ export function ZiweiStudio() {
 
           {/* 本地五步合参即时报告 */}
           {localHeming && chart && chartB && (
-            <div className="rounded-3xl border border-amber-900/20 bg-white p-6 shadow-xs space-y-5">
+            <div className="rounded-3xl border border-amber-900/20 bg-[#111114] p-6 shadow-xs space-y-5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-4">
                 <div>
                   <div className="flex items-center gap-2.5">
@@ -1602,9 +1602,9 @@ export function ZiweiStudio() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           st.tag === "大吉"
-                            ? "bg-emerald-100 text-emerald-800"
+                            ? "bg-[#10B981]/12 text-[#10B981]"
                             : st.tag === "吉"
-                            ? "bg-amber-100 text-amber-900"
+                            ? "bg-[#F59E0B]/12 text-[#F59E0B]"
                             : "bg-stone-200 text-stone-700"
                         }`}
                       >
@@ -1618,9 +1618,9 @@ export function ZiweiStudio() {
 
               {/* 生年四化双向飞星落宫表 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/30 p-4 space-y-2">
-                  <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                    <Flame className="h-4 w-4 text-amber-700" />
+                <div className="rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/12 p-4 space-y-2">
+                  <div className="text-xs font-bold text-[#F59E0B] flex items-center gap-1.5">
+                    <Flame className="h-4 w-4 text-[#F59E0B]" />
                     <span>
                       {chart.birthInfo.name || "甲方"}（{STEMS[chart.lunarInfo.yearStem]}年）四化飞入{" "}
                       {chartB.birthInfo.name || "乙方"}命盘：
@@ -1641,9 +1641,9 @@ export function ZiweiStudio() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-rose-200/80 bg-rose-50/30 p-4 space-y-2">
-                  <div className="text-xs font-bold text-rose-950 flex items-center gap-1.5">
-                    <Flame className="h-4 w-4 text-rose-700" />
+                <div className="rounded-2xl border border-[#F43F5E]/30 bg-[#F43F5E]/12 p-4 space-y-2">
+                  <div className="text-xs font-bold text-[#F43F5E] flex items-center gap-1.5">
+                    <Flame className="h-4 w-4 text-[#F43F5E]" />
                     <span>
                       {chartB.birthInfo.name || "乙方"}（{STEMS[chartB.lunarInfo.yearStem]}年）四化飞入{" "}
                       {chart.birthInfo.name || "甲方"}命盘：
@@ -1667,8 +1667,8 @@ export function ZiweiStudio() {
 
               {/* AI 合盘流式对话区 */}
               {hemingError && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
-                  <span className="font-semibold">🔒 {hemingError}</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-[#F59E0B]/12 p-4 text-xs text-[#F59E0B]">
+                  <span className="font-semibold">{hemingError}</span>
                   {!isAuthenticated && (
                     <button
                       type="button"
@@ -1689,7 +1689,7 @@ export function ZiweiStudio() {
                       className={`rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
                         m.role === "user"
                           ? "bg-amber-900 text-white ml-auto max-w-2xl"
-                          : "bg-white border border-stone-200 text-stone-800 whitespace-pre-wrap"
+                          : "bg-[#111114] border border-stone-200 text-stone-800 whitespace-pre-wrap"
                       }`}
                     >
                       {m.content || (hemingStreaming ? "正在合参双方夫妻宫、福德宫与四化飞星..." : "")}
@@ -1706,15 +1706,15 @@ export function ZiweiStudio() {
                 </div>
                 <div className="flex items-center gap-2">
                   {quota.unlimited ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-xs font-mono">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-[#10B981] text-xs font-mono">
+                      <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
                       <span>站长特权 · 无限合盘</span>
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => !isAuthenticated && openAuthModal("login")}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 text-xs font-medium transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-[#F59E0B] text-xs font-medium transition cursor-pointer"
                       title="默认免费3次，登录账号后解锁无限畅享"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />

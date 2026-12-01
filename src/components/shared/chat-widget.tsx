@@ -7,13 +7,11 @@ import { MessageSquarePlus, Sparkles, X } from "lucide-react";
 import { RobotPet } from "@/components/shared/robot-pet";
 import { useChat } from "@/components/chat/chat-provider";
 
-// 性能优化：ChatExperience 依赖 react-markdown / remark-gfm 及多个选择器组件，体积较大。
-// 浮窗默认关闭，因此改为按需懒加载，不再计入每个页面的首屏 JS；悬停按钮时提前预加载，保证打开无感。
 const loadChatExperience = () => import("@/components/chat/chat-experience");
 const ChatExperience = dynamic(() => loadChatExperience().then((m) => m.ChatExperience), {
   ssr: false,
   loading: () => (
-    <div className="flex flex-1 items-center justify-center text-xs text-slate-400">正在连接 JARVIS…</div>
+    <div className="flex flex-1 items-center justify-center text-xs text-[#A1A1AA]">正在连接 JARVIS…</div>
   ),
 });
 
@@ -33,12 +31,11 @@ function buildProactiveGreeting(pathname: string, messages: { role: string; cont
       : "";
   const cleanTitle = pageHeading.slice(0, 26);
 
-  // 若用户有近期有效对话记录，随机有概率结合历史对话主动搭话
   const lastUserMsg = [...messages].reverse().find((m) => m.role === "user" && m.content.trim().length > 2);
   if (lastUserMsg && Math.random() < 0.45) {
     const snippet = lastUserMsg.content.trim().slice(0, 22);
     return {
-      text: `刚才我们聊到「${snippet}${lastUserMsg.content.trim().length > 22 ? "…" : ""}」，需要我继续帮你深入拆解或整理吗？`,
+      text: `刚才聊到「${snippet}${lastUserMsg.content.trim().length > 22 ? "…" : ""}」，需要继续拆解吗？`,
       prompt: `继续刚才的话题：${lastUserMsg.content.trim().slice(0, 120)}`,
     };
   }
@@ -135,7 +132,6 @@ export function ChatWidget() {
       return;
     }
 
-    // 仅在浮窗关闭期间，AI 流式真正返回了“新的有效内容”时才亮起蓝色未读点
     const wasLoading = prevLoadingRef.current;
     prevLoadingRef.current = chat.loading;
 
@@ -159,7 +155,6 @@ export function ChatWidget() {
     }
   }, [chat.loading, chat.messages, open]);
 
-  // 随机时间主动弹窗搭话（参考当前浏览网页与历史对话），带防打扰冷却
   useEffect(() => {
     if (open || pathname === "/chat" || pathname.startsWith("/dev/")) return;
 
@@ -169,7 +164,7 @@ export function ChatWidget() {
       cooldownLeft = Math.max(0, until - Date.now());
     } catch {}
 
-    const randomDelay = 18000 + Math.floor(Math.random() * 27000); // 18s ~ 45s 随机
+    const randomDelay = 18000 + Math.floor(Math.random() * 27000);
     const delay = Math.max(randomDelay, cooldownLeft);
 
     const timer = window.setTimeout(() => {
@@ -183,40 +178,36 @@ export function ChatWidget() {
     };
   }, [open, pathname, chat.loading, chat.messages]);
 
-  // 如果是在独立的 /chat 页面或 dev 路由，不渲染右下角小浮窗
   if (pathname === "/chat" || pathname.startsWith("/dev/")) {
     return null;
   }
 
   return (
     <>
-      {/* 主动搭话精致气泡卡片 */}
       {!open && proactiveBubble && (
         <div
           role="dialog"
           aria-label="JARVIS 主动对话邀请"
-          className="fixed bottom-[5.75rem] right-4 sm:bottom-[6.5rem] sm:right-6 z-40 w-[290px] sm:w-[320px] rounded-2xl border border-[#E0E7D9] bg-[#FFFFFF]/96 backdrop-blur-xl p-3.5 shadow-[0_18px_42px_-12px_rgba(4,35,40,0.18)] animate-in fade-in slide-in-from-bottom-3 duration-200"
+          className="fixed bottom-[5.5rem] right-4 sm:bottom-[6.25rem] sm:right-6 z-40 w-[290px] sm:w-[320px] rounded-[12px] border border-white/[0.14] bg-[#18181C] p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
         >
           <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-1.5">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-tr from-[#042328] to-[#184120] text-[#E1F209] shadow-2xs">
-                <Sparkles className="h-3 w-3" />
+            <div className="flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-[#111114] border border-white/10 text-[#38BDF8]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
               </span>
-              <span className="text-[11px] font-semibold text-[#042328]">JARVIS 主动搭话</span>
+              <span className="text-xs font-semibold text-[#F4F4F5]">JARVIS 副驾提示</span>
             </div>
             <button
               type="button"
               aria-label="关闭主动提示"
               onClick={dismissProactiveBubble}
-              className="rounded-full p-1 text-[#5C6873] hover:bg-[#E0E7D9]/45 hover:text-[#042328] transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[#A1A1AA] hover:bg-[#111114] hover:text-[#F4F4F5] cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#282828]">
-            {proactiveBubble.text}
-          </p>
+          <p className="text-xs leading-relaxed text-[#A1A1AA]">{proactiveBubble.text}</p>
 
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -230,15 +221,15 @@ export function ChatWidget() {
                 setDraft(prompt);
                 setOpen(true);
               }}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#042328] hover:bg-[#184120] px-3 py-1.5 text-xs font-semibold text-[#FFFFF2] shadow-xs transition-all cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[6px] bg-[#F4F4F5] hover:bg-white px-3 py-1.5 text-xs font-semibold text-[#09090B] cursor-pointer"
             >
-              <MessageSquarePlus className="h-3.5 w-3.5 text-[#E1F209]" />
+              <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>聊一聊</span>
             </button>
             <button
               type="button"
               onClick={dismissProactiveBubble}
-              className="rounded-xl border border-[#E4E4E8] bg-[#F8F8F4] hover:bg-[#E0E7D9]/45 px-3 py-1.5 text-xs text-[#263844] transition-colors cursor-pointer"
+              className="rounded-[6px] border border-white/10 bg-[#111114] hover:border-white/20 px-3 py-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer"
             >
               稍后再说
             </button>
@@ -246,13 +237,12 @@ export function ChatWidget() {
         </div>
       )}
 
-      {/* 右下角桌宠：小机器人悬浮在地面阴影上，有新回复/主动搭话时挥手；与左侧回到顶部按钮底部齐平 */}
       {!open && (
         <button
           ref={trigger}
           type="button"
           aria-label="打开 AI 助手"
-          title="戳一戳，和 JARVIS 聊聊"
+          title="和 JARVIS 聊聊"
           onPointerEnter={() => {
             chat.activateChat();
             void loadChatExperience();
@@ -268,26 +258,20 @@ export function ChatWidget() {
             setProactiveBubble(null);
             setOpen(true);
           }}
-          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 sm:h-16 sm:w-16 items-end justify-center cursor-pointer group select-none outline-none transition-transform duration-300 hover:-translate-y-1 hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#184120] rounded-3xl"
+          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 items-center justify-center cursor-pointer group select-none rounded-[12px] border border-white/[0.14] bg-[#18181C] hover:border-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
         >
-          {/* 地面柔影：随悬停收缩，增强悬浮感 */}
-          <span
-            aria-hidden="true"
-            className="absolute bottom-0 left-1/2 h-2 w-9 -translate-x-1/2 rounded-full bg-[#042328]/15 blur-[3px] transition-all duration-300 group-hover:w-6 group-hover:opacity-60"
-          />
-          <RobotPet waving={hasUnreadReply || Boolean(proactiveBubble)} size={64} className="relative h-full w-full drop-shadow-[0_8px_14px_rgba(4,35,40,0.22)]" />
+          <RobotPet waving={hasUnreadReply || Boolean(proactiveBubble)} size={48} className="relative h-12 w-12" />
           {hasUnreadReply && (
-            <span className="absolute top-0 right-0 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#33DD18] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#184120] border-2 border-[#FFFFFF]"></span>
+            <span className="absolute -top-1 -right-1 flex h-3 w-3">
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-[#22C55E] border-2 border-[#09090B]" />
             </span>
           )}
         </button>
       )}
-      {/* 弹窗打开时的全屏背景遮罩（点击即可顺滑关闭，彻底防止移动端无法退出） */}
+
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-[#042328]/35 backdrop-blur-[2px] animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs"
           onClick={() => {
             setOpen(false);
             setTimeout(() => trigger.current?.focus(), 0);
@@ -298,11 +282,11 @@ export function ChatWidget() {
         />
       )}
 
-      {/* AI 对话浮窗主体：移动端自适应为沉浸式 Bottom Sheet，桌面端为精致右下角悬浮窗 */}
       {open && (
         <div
           ref={panel}
           role="dialog"
+          aria-modal="true"
           aria-label="AI 助手"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
@@ -310,29 +294,24 @@ export function ChatWidget() {
               setTimeout(() => trigger.current?.focus(), 0);
             }
           }}
-          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[28px] border-t border-[#E0E7D9] bg-gradient-to-b from-[#F2F7F9]/85 via-[#FFFFFF] to-[#FFFFFF] shadow-[0_-20px_60px_-20px_rgba(4,35,40,0.26)] backdrop-blur-xl animate-in slide-in-from-bottom duration-200 sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[28px] sm:border sm:border-[#E0E7D9] sm:shadow-[0_30px_80px_-24px_rgba(4,35,40,0.3)]"
+          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[14px] border-t border-white/[0.14] bg-[#111114] shadow-[0_24px_64px_rgba(0,0,0,0.72)] sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[14px] sm:border sm:border-white/[0.14]"
         >
-          {/* 移动端顶部的拖拽/滑动手柄（直观呈现可滑动/可收起意图） */}
-          <div className="w-10 h-1 rounded-full bg-[#C8C8C8] mx-auto mt-2 shrink-0 sm:hidden" />
+          <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mt-2 shrink-0 sm:hidden" />
 
-          {/* 顶部标头：渐变光晕背景 + 桌宠头像 + 在线状态 + 关闭按钮 */}
-          <div className="relative flex items-center justify-between px-4 py-3 shrink-0 overflow-hidden border-b border-[#E4E4E8]/80">
-            <div aria-hidden="true" className="pointer-events-none absolute -top-10 -left-8 h-28 w-40 rounded-full bg-[#E0E7D9]/55 blur-2xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute -top-12 right-0 h-28 w-36 rounded-full bg-[#F2F7F9]/80 blur-2xl" />
-            <div className="relative flex items-center gap-2.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFFFFF]/95 shadow-[0_6px_16px_-6px_rgba(4,35,40,0.22)] ring-1 ring-[#E0E7D9]">
-                <RobotPet size={38} />
+          <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-white/[0.08] bg-[#18181C]">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#111114] border border-white/10">
+                <RobotPet size={34} />
               </div>
               <div className="leading-tight">
-                <div className="text-sm font-bold text-[#042328]">JARVIS 贾维斯</div>
-                <div className="mt-0.5 flex items-center gap-1 text-[11px] text-[#184120] font-medium">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#33DD18] animate-pulse" />
-                  在线 · 随时为你解答
+                <div className="text-sm font-semibold text-[#F4F4F5]">JARVIS 贾维斯</div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  <span>在线 · 全站 RAG 知识副驾</span>
                 </div>
               </div>
             </div>
 
-            {/* 右上角高对比度、大触控热区关闭按钮 */}
             <button
               type="button"
               aria-label="关闭 AI 助手"
@@ -341,13 +320,13 @@ export function ChatWidget() {
                 setOpen(false);
                 setTimeout(() => trigger.current?.focus(), 0);
               }}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#FFFFFF]/90 hover:bg-[#E0E7D9]/45 active:scale-95 text-[#263844] hover:text-[#042328] transition-all cursor-pointer shadow-sm ring-1 ring-[#E4E4E8]"
+              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-white/10 bg-[#111114] hover:border-white/20 text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          {/* 对话内容区域 */}
-          <div className="min-h-0 flex-1 p-2 sm:p-3 overflow-hidden flex flex-col">
+
+          <div className="min-h-0 flex-1 p-2.5 sm:p-3 overflow-hidden flex flex-col bg-[#09090B]">
             <ChatExperience compact initialDraft={draft} />
           </div>
         </div>

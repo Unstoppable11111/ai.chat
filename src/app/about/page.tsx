@@ -91,7 +91,7 @@ export default function AboutPage() {
               <span>LIVE PROFILE // ENGINEERING MATRIX</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-3 text-xs font-mono text-muted-foreground border border-slate-900/10 rounded-full px-3.5 py-1 bg-white/60 backdrop-blur-xs">
+            <div className="hidden sm:flex items-center gap-3 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
               <span className="flex items-center gap-1.5 text-foreground font-medium">
                 <Activity className="h-3.5 w-3.5 text-brand-cyan animate-pulse" />
                 <span>STATUS: ACTIVE BUILDING</span>
@@ -112,7 +112,7 @@ export default function AboutPage() {
         {/* 核心画像主体与联系卡片 */}
         <div className="grid items-stretch gap-6 xl:grid-cols-[1.2fr_0.8fr]">
           <Reveal once>
-            <section className="glass-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[32px] p-7 sm:p-9 border border-slate-900/10 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
+            <section className="glass-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[32px] p-7 sm:p-9 border border-white/10 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
               {/* 背景装饰微发光 */}
               <div className="absolute -top-24 -left-24 w-72 h-72 bg-[radial-gradient(closest-side,rgba(14,165,233,0.04),transparent)] pointer-events-none" />
 
@@ -144,7 +144,7 @@ export default function AboutPage() {
                   const Icon = item.icon;
                   return (
                     <Reveal key={item.title} delay={index * 0.05} once>
-                      <div className="group flex h-full flex-col justify-between rounded-2xl border border-slate-900/8 bg-white/70 hover:bg-white p-5 transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+                      <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#111114] hover:bg-[#111114] p-5 transition-all duration-300 hover:shadow-md ">
                         <div>
                           <div className="flex items-center justify-between mb-3">
                             <span className={`p-2 rounded-xl border ${item.accent}`}>
@@ -170,7 +170,7 @@ export default function AboutPage() {
           </Reveal>
 
           <Reveal delay={0.08} once>
-            <aside className="glass-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[32px] p-7 sm:p-9 border border-slate-900/10 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
+            <aside className="glass-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[32px] p-7 sm:p-9 border border-white/10 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
               {/* 背景微光 */}
               <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-[radial-gradient(closest-side,rgba(139,92,246,0.04),transparent)] pointer-events-none" />
 
@@ -179,7 +179,7 @@ export default function AboutPage() {
                   <span className="text-xs font-mono uppercase tracking-[0.24em] text-brand-cyan font-semibold">
                     GET IN TOUCH
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-[10px] font-mono font-medium">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10B981] text-[10px] font-mono font-medium">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     OPEN TO CONNECT
                   </span>
@@ -194,20 +194,20 @@ export default function AboutPage() {
 
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="mt-6 group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white px-5 py-3 text-xs sm:text-sm font-semibold shadow-lg shadow-slate-900/10 hover:scale-[1.02] transition-all"
+                  className="mt-6 group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white px-5 py-3 text-xs sm:text-sm font-semibold shadow-lg shadow-slate-900/10 ] transition-all"
                 >
                   <Mail className="h-4 w-4 text-brand-cyan" />
                   <span className="font-mono">{siteConfig.email}</span>
-                  <ArrowUpRight className="h-4 w-4 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="h-4 w-4 opacity-70 group-hover:translate-x-0.5 group- transition-transform" />
                 </a>
               </div>
 
-              <div className="relative z-10 mt-8 space-y-3 pt-6 border-t border-slate-900/5 text-xs text-muted-foreground">
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900/[0.03] border border-slate-900/5">
+              <div className="relative z-10 mt-8 space-y-3 pt-6 border-t border-white/10 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900/[0.03] border border-white/10">
                   <Cpu className="w-4 h-4 text-brand-cyan shrink-0" />
                   <span>偏好合作：短周期、快迭代、以运行代码与可用界面检验成效。</span>
                 </div>
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900/[0.03] border border-slate-900/5">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900/[0.03] border border-white/10">
                   <Layers className="w-4 h-4 text-brand-violet shrink-0" />
                   <span>适配方向：个人工程工作台、视觉实验室、自动化生产流。</span>
                 </div>
@@ -226,13 +226,13 @@ export default function AboutPage() {
           <div className="grid items-stretch gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
             {sections.map((section, index) => (
               <Reveal key={section.title} delay={index * 0.04} once>
-                <section className="glass-panel group relative flex h-full flex-col justify-between rounded-2xl sm:rounded-3xl p-6 border border-slate-900/8 hover:border-brand-cyan/30 hover:shadow-lg hover:shadow-brand-cyan/5 transition-all duration-300 hover:-translate-y-1 bg-white/70 hover:bg-white">
+                <section className="glass-panel group relative flex h-full flex-col justify-between rounded-2xl sm:rounded-3xl p-6 border border-white/10 hover:border-brand-cyan/30 hover:shadow-lg hover:shadow-brand-cyan/5 transition-all duration-300  bg-[#111114] hover:bg-[#111114]">
                   <div>
                     <div className="flex items-center justify-between mb-3 text-xs font-mono text-muted-foreground">
                       <span className="font-bold text-brand-cyan group-hover:text-brand-violet transition-colors">
                         {section.id}
                       </span>
-                      <span className="text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200">
+                      <span className="text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#18181C] border border-white/10">
                         {section.tag}
                       </span>
                     </div>
@@ -243,9 +243,9 @@ export default function AboutPage() {
                       {section.text}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-900/5 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-[#A1A1AA]">
                     <span>INDEXED</span>
-                    <span className="w-2 h-2 rounded-full border border-slate-300 group-hover:border-brand-cyan group-hover:bg-brand-cyan/20 transition-colors" />
+                    <span className="w-2 h-2 rounded-full border border-white/15 group-hover:border-brand-cyan group-hover:bg-brand-cyan/20 transition-colors" />
                   </div>
                 </section>
               </Reveal>

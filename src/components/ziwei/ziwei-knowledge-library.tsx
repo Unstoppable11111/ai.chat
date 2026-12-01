@@ -64,8 +64,8 @@ export function ZiweiKnowledgeView() {
             key={item.title}
             className="rounded-2xl border border-amber-900/15 bg-gradient-to-br from-amber-50/80 to-white p-4 shadow-xs"
           >
-            <h4 className="text-sm font-bold text-amber-950 flex items-center gap-1.5 mb-1.5">
-              <Sparkles className="h-4 w-4 text-amber-700" />
+            <h4 className="text-sm font-bold text-[#F59E0B] flex items-center gap-1.5 mb-1.5">
+              <Sparkles className="h-4 w-4 text-[#F59E0B]" />
               <span>{item.title}</span>
             </h4>
             <p className="text-xs text-stone-600 leading-relaxed">{item.desc}</p>
@@ -74,7 +74,7 @@ export function ZiweiKnowledgeView() {
       </div>
 
       {/* 十四主星百科全书 */}
-      <div className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+      <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
@@ -116,7 +116,7 @@ export function ZiweiKnowledgeView() {
                 className={`rounded-xl border px-3.5 py-2 text-left transition cursor-pointer ${
                   active
                     ? "border-amber-800 bg-amber-900 text-white shadow-sm"
-                    : "border-stone-200 bg-stone-50/70 text-stone-800 hover:border-amber-400 hover:bg-amber-50/40"
+                    : "border-stone-200 bg-stone-50/70 text-stone-800 hover:border-amber-400 hover:bg-[#F59E0B]/12"
                 }`}
               >
                 <div className="text-sm font-bold">{item.name}</div>
@@ -137,14 +137,14 @@ export function ZiweiKnowledgeView() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/70 pb-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="text-2xl font-bold text-amber-950">【{activeStar.name}星】</span>
-                <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-900">
+                <span className="text-2xl font-bold text-[#F59E0B]">【{activeStar.name}星】</span>
+                <span className="rounded-full bg-[#F59E0B]/12 px-3 py-0.5 text-xs font-bold text-[#F59E0B]">
                   {activeStar.group}
                 </span>
                 <span className="rounded-full bg-stone-200 px-3 py-0.5 text-xs font-semibold text-stone-800">
                   {activeStar.element}（{activeStar.yinYang}）
                 </span>
-                <span className="rounded-full bg-rose-50 border border-rose-200 px-3 py-0.5 text-xs font-semibold text-rose-900">
+                <span className="rounded-full bg-[#F43F5E]/12 border border-[#F43F5E]/30 px-3 py-0.5 text-xs font-semibold text-[#F43F5E]">
                   {activeStar.role}
                 </span>
               </div>
@@ -155,9 +155,9 @@ export function ZiweiKnowledgeView() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-4 space-y-1.5">
-              <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                <Flame className="h-4 w-4 text-amber-700" />
+            <div className="rounded-2xl bg-[#F59E0B]/12 border border-[#F59E0B]/30 p-4 space-y-1.5">
+              <div className="text-xs font-bold text-[#F59E0B] flex items-center gap-1.5">
+                <Flame className="h-4 w-4 text-[#F59E0B]" />
                 <span>倪海厦《天纪》讲义真传</span>
               </div>
               <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -177,20 +177,20 @@ export function ZiweiKnowledgeView() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-1">
-              <span className="font-bold text-amber-900 block">💼 官禄事业赛道</span>
+            <div className="rounded-xl border border-stone-200 bg-[#111114] p-3.5 space-y-1">
+              <span className="font-bold text-[#F59E0B] block">官禄事业赛道</span>
               <p className="text-stone-600 leading-relaxed">{activeStar.careerTrait}</p>
             </div>
-            <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-1">
-              <span className="font-bold text-emerald-900 block">💰 财帛理财属性</span>
+            <div className="rounded-xl border border-stone-200 bg-[#111114] p-3.5 space-y-1">
+              <span className="font-bold text-[#10B981] block">财帛理财属性</span>
               <p className="text-stone-600 leading-relaxed">{activeStar.wealthTrait}</p>
             </div>
-            <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-1">
-              <span className="font-bold text-rose-900 block">❤️ 夫妻婚恋特质</span>
+            <div className="rounded-xl border border-stone-200 bg-[#111114] p-3.5 space-y-1">
+              <span className="font-bold text-[#F43F5E] block">夫妻婚恋特质</span>
               <p className="text-stone-600 leading-relaxed">{activeStar.loveTrait}</p>
             </div>
-            <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-1">
-              <span className="font-bold text-indigo-900 block">🩺 中医脏腑对应</span>
+            <div className="rounded-xl border border-stone-200 bg-[#111114] p-3.5 space-y-1">
+              <span className="font-bold text-[#38BDF8] block">中医脏腑对应</span>
               <p className="text-stone-600 leading-relaxed">{activeStar.healthOrgan}</p>
             </div>
           </div>
@@ -199,9 +199,9 @@ export function ZiweiKnowledgeView() {
 
       {/* 十天干四化速查表 + 十二地支子午流注脏腑表 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-3">
+        <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-3">
           <h4 className="text-base font-bold text-stone-900 flex items-center gap-2">
-            <Compass className="h-4 w-4 text-amber-700" />
+            <Compass className="h-4 w-4 text-[#F59E0B]" />
             <span>十天干四化真诀表（《斗数全书》定本）</span>
           </h4>
           <div className="overflow-x-auto">
@@ -209,22 +209,22 @@ export function ZiweiKnowledgeView() {
               <thead>
                 <tr className="border-b border-stone-200 bg-stone-50 text-stone-600">
                   <th className="py-2 px-2.5 font-bold">天干</th>
-                  <th className="py-2 px-2.5 font-bold text-emerald-700">化禄（财源/顺遂）</th>
-                  <th className="py-2 px-2.5 font-bold text-amber-700">化权（执掌/突破）</th>
-                  <th className="py-2 px-2.5 font-bold text-sky-700">化科（声名/贵人）</th>
-                  <th className="py-2 px-2.5 font-bold text-rose-700">化忌（执念/功课）</th>
+                  <th className="py-2 px-2.5 font-bold text-[#10B981]">化禄（财源/顺遂）</th>
+                  <th className="py-2 px-2.5 font-bold text-[#F59E0B]">化权（执掌/突破）</th>
+                  <th className="py-2 px-2.5 font-bold text-[#38BDF8]">化科（声名/贵人）</th>
+                  <th className="py-2 px-2.5 font-bold text-[#F43F5E]">化忌（执念/功课）</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {STEMS.map((stem, idx) => {
                   const row = SI_HUA_TABLE[idx];
                   return (
-                    <tr key={stem} className="hover:bg-amber-50/40">
+                    <tr key={stem} className="hover:bg-[#F59E0B]/12">
                       <td className="py-2 px-2.5 font-bold text-stone-900">{stem}干</td>
-                      <td className="py-2 px-2.5 font-semibold text-emerald-800">{row[0]}</td>
-                      <td className="py-2 px-2.5 font-semibold text-amber-800">{row[1]}</td>
-                      <td className="py-2 px-2.5 font-semibold text-sky-800">{row[2]}</td>
-                      <td className="py-2 px-2.5 font-semibold text-rose-800">{row[3]}</td>
+                      <td className="py-2 px-2.5 font-semibold text-[#10B981]">{row[0]}</td>
+                      <td className="py-2 px-2.5 font-semibold text-[#F59E0B]">{row[1]}</td>
+                      <td className="py-2 px-2.5 font-semibold text-[#38BDF8]">{row[2]}</td>
+                      <td className="py-2 px-2.5 font-semibold text-[#F43F5E]">{row[3]}</td>
                     </tr>
                   );
                 })}
@@ -233,9 +233,9 @@ export function ZiweiKnowledgeView() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-3">
+        <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-3">
           <h4 className="text-base font-bold text-stone-900 flex items-center gap-2">
-            <HeartPulse className="h-4 w-4 text-rose-600" />
+            <HeartPulse className="h-4 w-4 text-[#F43F5E]" />
             <span>十二地支 · 倪师子午流注经络脏腑速查</span>
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto pr-1">
@@ -245,7 +245,7 @@ export function ZiweiKnowledgeView() {
                 className="rounded-xl border border-stone-200/80 bg-stone-50/60 p-2.5 text-xs space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-950">
+                  <span className="font-bold text-[#F59E0B]">
                     {item.branch}宫 · {item.organ}
                   </span>
                   <span className="font-mono text-[10px] text-stone-500">{item.time}</span>
@@ -280,11 +280,11 @@ export function ZiweiClassicsLibraryView() {
   return (
     <div className="space-y-6">
       {/* 顶部古籍概览与全文检索框 */}
-      <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
-              <ScrollText className="h-5 w-5 text-amber-700" />
+              <ScrollText className="h-5 w-5 text-[#F59E0B]" />
               <span>紫微斗数三大古籍原典全文库（共收录 {TOTAL_PARAGRAPHS} 条古赋原文）</span>
             </h3>
             <p className="text-xs text-stone-500 mt-0.5">
@@ -299,22 +299,22 @@ export function ZiweiClassicsLibraryView() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="搜古籍关键词：如 紫微、杀破狼、禄存、夫妻..."
-              className="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs text-stone-900 focus:border-amber-600 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs text-stone-900 focus:border-amber-600 focus:bg-[#111114] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
             />
           </div>
         </div>
 
         {/* 检索结果展示 */}
         {searchQuery.trim() && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-2.5">
+          <div className="rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/12 p-4 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-amber-950">
+              <span className="font-bold text-[#F59E0B]">
                 「{searchQuery}」全文检索结果（命中 {searchHits.length} 条）
               </span>
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-amber-800 hover:underline font-semibold cursor-pointer"
+                className="text-[#F59E0B] hover:underline font-semibold cursor-pointer"
               >
                 清除检索
               </button>
@@ -336,9 +336,9 @@ export function ZiweiClassicsLibraryView() {
                         setSearchQuery("");
                       }
                     }}
-                    className="rounded-xl border border-amber-200/80 bg-white p-3 text-left hover:border-amber-500 transition cursor-pointer space-y-1"
+                    className="rounded-xl border border-[#F59E0B]/30 bg-[#111114] p-3 text-left hover:border-amber-500 transition cursor-pointer space-y-1"
                   >
-                    <div className="text-[11px] font-bold text-amber-900">
+                    <div className="text-[11px] font-bold text-[#F59E0B]">
                       《{hit.bookTitle}》 · {hit.chapterTitle}
                     </div>
                     <p className="text-xs text-stone-700 leading-relaxed line-clamp-3">
@@ -395,7 +395,7 @@ export function ZiweiClassicsLibraryView() {
       {/* 章节目录与正文阅读器 */}
       {activeBook && (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
-          <div className="rounded-3xl border border-stone-200 bg-white p-4 shadow-xs space-y-2 max-h-[620px] overflow-y-auto">
+          <div className="rounded-3xl border border-stone-200 bg-[#111114] p-4 shadow-xs space-y-2 max-h-[620px] overflow-y-auto">
             <div className="text-xs font-bold text-stone-500 uppercase tracking-wider px-2 pb-1 border-b border-stone-100">
               《{activeBook.title}》目录
             </div>
@@ -422,7 +422,7 @@ export function ZiweiClassicsLibraryView() {
             {activeChapter && (
               <>
                 <div className="border-b border-amber-900/15 pb-3">
-                  <h4 className="text-lg font-bold text-amber-950">
+                  <h4 className="text-lg font-bold text-[#F59E0B]">
                     《{activeBook.title}》 · {activeChapter.title}
                   </h4>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -434,9 +434,9 @@ export function ZiweiClassicsLibraryView() {
                   {activeChapter.paragraphs.map((p, i) => (
                     <div
                       key={p.id}
-                      className="rounded-2xl border border-amber-900/10 bg-white/90 p-3.5 text-xs sm:text-sm text-stone-800 leading-relaxed shadow-2xs"
+                      className="rounded-2xl border border-amber-900/10 bg-[#111114] p-3.5 text-xs sm:text-sm text-stone-800 leading-relaxed shadow-2xs"
                     >
-                      <span className="inline-block font-mono text-[11px] font-bold text-amber-800 mr-2">
+                      <span className="inline-block font-mono text-[11px] font-bold text-[#F59E0B] mr-2">
                         [{i + 1}]
                       </span>
                       <span>{p.text}</span>
@@ -498,7 +498,7 @@ export function ZiweiSanjiSchoolView() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 rounded-2xl bg-white/10 p-1.5">
+          <div className="flex flex-wrap gap-1.5 rounded-2xl bg-[#111114] p-1.5">
             {(
               [
                 { id: "tianji", label: "天纪 · 命理堪舆" },
@@ -515,7 +515,7 @@ export function ZiweiSanjiSchoolView() {
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   subTab === t.id
                     ? "bg-amber-400 text-stone-950 shadow-xs"
-                    : "text-stone-200 hover:bg-white/10"
+                    : "text-stone-200 hover:bg-[#111114]"
                 }`}
               >
                 {t.label}
@@ -532,7 +532,7 @@ export function ZiweiSanjiSchoolView() {
             {TIANJI_MODULES.map((mod) => (
               <div
                 key={mod.id}
-                className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-3"
+                className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
@@ -545,7 +545,7 @@ export function ZiweiSanjiSchoolView() {
                     </div>
                   </div>
                   {mod.school && (
-                    <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                    <span className="rounded-full bg-[#F59E0B]/12 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[11px] font-semibold text-[#F59E0B]">
                       {mod.school}
                     </span>
                   )}
@@ -567,17 +567,17 @@ export function ZiweiSanjiSchoolView() {
           </div>
 
           {/* 阳宅风水核心法则 */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-4">
             <h4 className="text-base font-bold text-stone-900">
-              🧭 倪海厦《天纪·地脉道》阳宅堪舆九宫名位法则（三分命，七分运与地理改运）
+              倪海厦《天纪·地脉道》阳宅堪舆九宫名位法则（三分命，七分运与地理改运）
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {FENGSHUI_ENTRIES.map((fs) => (
                 <div
                   key={fs.id}
-                  className="rounded-2xl border border-amber-900/15 bg-amber-50/30 p-3.5 space-y-1.5"
+                  className="rounded-2xl border border-amber-900/15 bg-[#F59E0B]/12 p-3.5 space-y-1.5"
                 >
-                  <div className="text-xs font-bold text-amber-950">{fs.title}</div>
+                  <div className="text-xs font-bold text-[#F59E0B]">{fs.title}</div>
                   <p className="text-xs text-stone-600 leading-relaxed">{fs.description}</p>
                   <ul className="space-y-1 pt-1 text-[11px] text-stone-700">
                     {fs.keyPoints.slice(0, 3).map((kp) => (
@@ -593,7 +593,7 @@ export function ZiweiSanjiSchoolView() {
 
       {/* 2. 易经六十四卦速查 */}
       {subTab === "hexagrams" && (
-        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h4 className="text-base font-bold text-stone-900">
@@ -619,7 +619,7 @@ export function ZiweiSanjiSchoolView() {
                 className="rounded-2xl border border-stone-200 bg-stone-50/60 p-3.5 space-y-1.5 hover:border-amber-400 transition"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-amber-950">
+                  <span className="text-sm font-bold text-[#F59E0B]">
                     第{hex.number}卦 · {hex.composition}（{hex.name}卦）
                   </span>
                   <span className="rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-semibold text-stone-700">
@@ -631,7 +631,7 @@ export function ZiweiSanjiSchoolView() {
                   <strong>倪师心法：</strong>
                   {hex.niInterpretation}
                 </p>
-                <p className="text-[11px] text-amber-900 bg-amber-50 rounded-lg px-2 py-1">
+                <p className="text-[11px] text-[#F59E0B] bg-[#F59E0B]/12 rounded-lg px-2 py-1">
                   <strong>占断要诀：</strong>
                   {hex.divination}
                 </p>
@@ -648,14 +648,14 @@ export function ZiweiSanjiSchoolView() {
             {RENJI_MODULES.map((rm) => (
               <div
                 key={rm.id}
-                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs space-y-1.5"
+                className="rounded-2xl border border-stone-200 bg-[#111114] p-4 shadow-2xs space-y-1.5"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-stone-900">
                     {rm.icon} {rm.name}
                   </span>
                   {rm.lessons && (
-                    <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                    <span className="rounded bg-[#10B981]/12 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">
                       {rm.lessons}
                     </span>
                   )}
@@ -665,11 +665,11 @@ export function ZiweiSanjiSchoolView() {
             ))}
           </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h4 className="text-base font-bold text-stone-900">
-                  🌿 《人纪》汉唐百方与经方理论检索（共 {HANTANG_FORMULAS.length} 方）
+                  � 《人纪》汉唐百方与经方理论检索（共 {HANTANG_FORMULAS.length} 方）
                 </h4>
                 <p className="text-xs text-stone-500">
                   仅供中华传统医道学术研究参考，临床诊疗请遵医嘱
@@ -690,7 +690,7 @@ export function ZiweiSanjiSchoolView() {
                   key={f.id}
                   className="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5 space-y-1 text-xs"
                 >
-                  <div className="font-bold text-amber-950">
+                  <div className="font-bold text-[#F59E0B]">
                     汉唐-{f.id}号 · {f.name}
                   </div>
                   <p className="text-stone-700">
@@ -708,9 +708,9 @@ export function ZiweiSanjiSchoolView() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-3">
+          <div className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-3">
             <h4 className="text-base font-bold text-stone-900">
-              📍 《人纪·针灸大成》临床经验配穴精选（共收录 {ACU_EXPERIENCES.length} 组）
+              � 《人纪·针灸大成》临床经验配穴精选（共收录 {ACU_EXPERIENCES.length} 组）
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">
               {ACU_EXPERIENCES.slice(0, 30).map((acu) => (
@@ -720,11 +720,11 @@ export function ZiweiSanjiSchoolView() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-stone-900">{acu.condition}</span>
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
+                    <span className="rounded bg-[#F59E0B]/12 px-1.5 py-0.5 text-[10px] text-[#F59E0B]">
                       {acu.category}
                     </span>
                   </div>
-                  <p className="text-emerald-800 font-semibold">取穴：{acu.acupoints}</p>
+                  <p className="text-[#10B981] font-semibold">取穴：{acu.acupoints}</p>
                   {acu.note && <p className="text-[11px] text-stone-500">{acu.note}</p>}
                 </div>
               ))}
@@ -739,7 +739,7 @@ export function ZiweiSanjiSchoolView() {
           {DIJI_MODULES.map((mod) => (
             <div
               key={mod.id}
-              className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs space-y-3"
+              className="rounded-3xl border border-stone-200 bg-[#111114] p-5 shadow-xs space-y-3"
             >
               <h4 className="text-base font-bold text-stone-900">
                 {mod.icon} {mod.name} · {mod.subtitle}
@@ -764,7 +764,7 @@ export function ZiweiSanjiSchoolView() {
       {/* 5. 倪师传记与经典语录 */}
       {subTab === "bio" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 rounded-3xl border border-stone-200 bg-white p-5 space-y-4">
+          <div className="lg:col-span-2 rounded-3xl border border-stone-200 bg-[#111114] p-5 space-y-4">
             <h4 className="text-base font-bold text-stone-900">
               {NI_HAIXIA_BIO.name}（{NI_HAIXIA_BIO.birth} — {NI_HAIXIA_BIO.death}）·{" "}
               {NI_HAIXIA_BIO.title}
@@ -773,7 +773,7 @@ export function ZiweiSanjiSchoolView() {
               {NI_HAIXIA_BIO.titles.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900"
+                  className="rounded-full bg-[#F59E0B]/12 border border-[#F59E0B]/30 px-2.5 py-0.5 text-[11px] font-semibold text-[#F59E0B]"
                 >
                   {t}
                 </span>
@@ -787,7 +787,7 @@ export function ZiweiSanjiSchoolView() {
                     key={item.year + item.event}
                     className="rounded-xl bg-stone-50 border border-stone-200/60 p-2.5 text-xs"
                   >
-                    <span className="font-mono font-bold text-amber-800 mr-1.5">
+                    <span className="font-mono font-bold text-[#F59E0B] mr-1.5">
                       {item.year}
                     </span>
                     <span className="text-stone-700">{item.event}</span>
@@ -797,18 +797,18 @@ export function ZiweiSanjiSchoolView() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-amber-50/40 p-5 space-y-3">
-            <h4 className="text-base font-bold text-amber-950">《天纪》振聋发聩语录</h4>
+          <div className="rounded-3xl border border-stone-200 bg-[#F59E0B]/12 p-5 space-y-3">
+            <h4 className="text-base font-bold text-[#F59E0B]">《天纪》振聋发聩语录</h4>
             <div className="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
               {TIANJI_QUOTES.map((q) => (
                 <div
                   key={q.text}
-                  className="rounded-2xl bg-white border border-amber-200/70 p-3 text-xs space-y-1 shadow-2xs"
+                  className="rounded-2xl bg-[#111114] border border-[#F59E0B]/30 p-3 text-xs space-y-1 shadow-2xs"
                 >
                   <p className="font-semibold text-stone-800 leading-relaxed">
                     「{q.text}」
                   </p>
-                  <div className="text-[10px] text-amber-800">—— 专题：{q.topic}</div>
+                  <div className="text-[10px] text-[#F59E0B]">—— 专题：{q.topic}</div>
                 </div>
               ))}
             </div>

@@ -335,9 +335,9 @@ export function FluidLab() {
           <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 text-cyan-400 text-xs font-mono shadow-lg">
             <Sparkles className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
             <span className="font-semibold text-slate-200">FLUID PHYS-LAB</span>
-            <span className="text-slate-400">|</span>
+            <span className="text-[#A1A1AA]">|</span>
             <span>{fps} FPS</span>
-            <span className="text-slate-400">|</span>
+            <span className="text-[#A1A1AA]">|</span>
             <span>{activeParticles.toLocaleString()} 粒子</span>
           </div>
         </div>
@@ -395,7 +395,7 @@ export function FluidLab() {
 
       {/* 底部引导提示条 */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] font-mono text-slate-400 shadow-xl">
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] font-mono text-[#A1A1AA] shadow-xl">
           <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
           <span>在屏幕上长按并划动手指或鼠标即可激发流体波纹与丝绸光束</span>
         </div>
@@ -414,7 +414,7 @@ export function FluidLab() {
 
           {/* 预设配色方案 */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
               <span>着色光谱</span>
               <span className="text-cyan-400 font-mono">{PALETTES[paletteIndex].name}</span>
             </div>
@@ -438,7 +438,7 @@ export function FluidLab() {
 
           {/* 粘度/阻尼 */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
               <span>流体粘度阻尼</span>
               <span className="font-mono text-cyan-400">{viscosity.toFixed(2)}</span>
             </div>
@@ -455,7 +455,7 @@ export function FluidLab() {
 
           {/* 涡流扰动强度 */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
               <span>卷吸与涡流强度</span>
               <span className="font-mono text-cyan-400">{vorticityStrength.toFixed(1)}x</span>
             </div>
@@ -472,7 +472,7 @@ export function FluidLab() {
 
           {/* 粒子喷涌密度 */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
               <span>喷涌发射密度</span>
               <span className="font-mono text-cyan-400">{particleDensity}</span>
             </div>

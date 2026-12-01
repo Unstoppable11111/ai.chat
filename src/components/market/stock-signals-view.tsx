@@ -126,7 +126,7 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
               <Award className="w-5 h-5 text-cyan-400" />
               量化多因子选股策略战绩与历史胜率
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#A1A1AA] mt-0.5">
               严格执行“不买ST、不买科创板”选股纪律，跟踪入选后 T+1 至 T+5 真实走势与目标达标率
             </p>
           </div>
@@ -140,53 +140,53 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="p-4 rounded-2xl bg-[#0f1d35]/70 border border-cyan-500/20">
-              <div className="text-xs text-slate-400 flex items-center gap-1">
+              <div className="text-xs text-[#A1A1AA] flex items-center gap-1">
                 <Percent className="w-3.5 h-3.5 text-cyan-400" />
                 策略综合胜率
               </div>
               <div className="text-3xl font-black text-cyan-400 font-mono mt-1">
                 {stats.win_rate}%
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">
+              <div className="text-[10px] text-[#A1A1AA] mt-1">
                 已结项胜率 (目标止盈 / 总结项)
               </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#0f1d35]/70 border border-cyan-500/20">
-              <div className="text-xs text-slate-400 flex items-center gap-1">
+              <div className="text-xs text-[#A1A1AA] flex items-center gap-1">
                 <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
                 综合盈亏比
               </div>
               <div className="text-3xl font-black text-amber-400 font-mono mt-1">
                 {stats.profit_loss_ratio} : 1
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">
+              <div className="text-[10px] text-[#A1A1AA] mt-1">
                 平均盈利幅 / 平均止损幅
               </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#0f1d35]/70 border border-cyan-500/20">
-              <div className="text-xs text-slate-400 flex items-center gap-1">
+              <div className="text-xs text-[#A1A1AA] flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
                 平均持仓收益率
               </div>
               <div className="text-3xl font-black text-emerald-400 font-mono mt-1">
                 +{stats.avg_return_pct}%
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">
+              <div className="text-[10px] text-[#A1A1AA] mt-1">
                 单笔推荐最高收益: +{stats.max_return_pct}%
               </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#0f1d35]/70 border border-cyan-500/20">
-              <div className="text-xs text-slate-400 flex items-center gap-1">
+              <div className="text-xs text-[#A1A1AA] flex items-center gap-1">
                 <Target className="w-3.5 h-3.5 text-blue-400" />
                 样本跟踪规模
               </div>
               <div className="text-3xl font-black text-white font-mono mt-1">
-                {stats.total_signals} <span className="text-sm font-normal text-slate-400">只</span>
+                {stats.total_signals} <span className="text-sm font-normal text-[#A1A1AA]">只</span>
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">
+              <div className="text-[10px] text-[#A1A1AA] mt-1">
                 {stats.win_count} 胜出 ｜ {stats.loss_count} 止损 ｜ {stats.holding_count} 观察中
               </div>
             </div>
@@ -201,7 +201,7 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-cyan-400" />
               今日量化精选个股池
-              <span className="text-xs font-normal text-slate-400">
+              <span className="text-xs font-normal text-[#A1A1AA]">
                 ({todayPicks.length} 只主板/创业板标的入选)
               </span>
             </h3>
@@ -209,7 +209,7 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
               无ST · 无科创板
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-[#A1A1AA] font-mono">
             更新: 今日盘前 09:15 · 5分钟联动
           </span>
         </div>
@@ -233,11 +233,11 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
 
                 <div className="mt-3 flex items-baseline justify-between">
                   <div>
-                    <span className="text-[11px] text-slate-400">入选参考价</span>
+                    <span className="text-[11px] text-[#A1A1AA]">入选参考价</span>
                     <div className="text-xl font-black text-white font-mono">¥ {pick.entry_price.toFixed(2)}</div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[11px] text-slate-400">量化评分</span>
+                    <span className="text-[11px] text-[#A1A1AA]">量化评分</span>
                     <div className="text-xl font-black text-cyan-400 font-mono">{pick.score}</div>
                   </div>
                 </div>
@@ -245,11 +245,11 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
                 {/* 目标与止损防守 */}
                 <div className="grid grid-cols-2 gap-2 mt-3 p-2.5 rounded-xl bg-[#091220] border border-cyan-950 text-xs font-mono">
                   <div>
-                    <span className="text-slate-400 text-[10px]">预期第一目标:</span>
+                    <span className="text-[#A1A1AA] text-[10px]">预期第一目标:</span>
                     <div className="text-rose-400 font-bold">¥ {pick.target_price.toFixed(2)}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px]">动态防守线:</span>
+                    <span className="text-[#A1A1AA] text-[10px]">动态防守线:</span>
                     <div className="text-amber-400 font-bold">¥ {pick.stop_loss_price.toFixed(2)}</div>
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
               <button
                 onClick={() => handleQuickAdd(pick)}
                 disabled={addingCode === pick.stock_code}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white border border-cyan-400/40 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white border border-cyan-400/40 text-xs font-semibold transition-all flex items-center justify-center gap-1.5  cursor-pointer disabled:opacity-50 shadow-[0_0_15px_rgba(6,182,212,0.3)]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {addingCode === pick.stock_code ? "正在同步..." : "一键加入我的持仓"}
@@ -280,12 +280,12 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Target className="w-4 h-4 text-cyan-400" />
                 风格专属动态备选池 (Watchlist)
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-[#A1A1AA]">
                   (根据今日量价动能与题材异动动态更替)
                 </span>
               </h3>
             </div>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-[#A1A1AA] font-mono">
               盘中/盘后梯队盯盘 · 拒绝一成不变
             </span>
           </div>
@@ -307,30 +307,30 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
                         ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
                         : "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
                     }`}>
-                      {item.status === "TRIGGERED" ? "🎯 信号触发" : "👀 严密监控中"}
+                      {item.status === "TRIGGERED" ? "信号触发" : "� 严密监控中"}
                     </span>
                   </div>
 
                   <div className="mt-2.5 flex items-baseline justify-between text-xs font-mono">
-                    <span className="text-slate-400">跟踪参考现价</span>
+                    <span className="text-[#A1A1AA]">跟踪参考现价</span>
                     <span className="text-white font-bold">¥ {Number(item.current_price).toFixed(2)}</span>
                   </div>
 
                   <div className="mt-2 p-2.5 rounded-xl bg-[#091220] border border-cyan-950 text-xs space-y-1.5">
                     <div className="text-amber-300 font-semibold flex items-center gap-1 text-[11px]">
-                      <span>⚡ 触发买入条件:</span>
+                      <span>触发买入条件:</span>
                     </div>
                     <div className="text-slate-300 text-[11px] leading-relaxed">
                       {item.trigger_condition}
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-400 mt-2.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[#A1A1AA] mt-2.5 leading-relaxed line-clamp-2">
                     {item.reason}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-cyan-950/60 flex items-center justify-between text-[11px] text-slate-400">
+                <div className="pt-2 border-t border-cyan-950/60 flex items-center justify-between text-[11px] text-[#A1A1AA]">
                   <span>策略归属: {item.category}</span>
                   <span className="text-cyan-400 font-mono">量能异动筛选</span>
                 </div>
@@ -347,13 +347,13 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
             <Clock className="w-4 h-4 text-cyan-400" />
             历史推荐表现与真实收益核验
           </h3>
-          <span className="text-xs text-slate-400">全流程可回溯验证</span>
+          <span className="text-xs text-[#A1A1AA]">全流程可回溯验证</span>
         </div>
 
         {/* 桌面端表格 */}
         <div className="hidden md:block overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-xs text-slate-200 min-w-[800px] whitespace-nowrap">
-            <thead className="bg-[#0e1a2f]/80 text-slate-400 font-semibold border-b border-cyan-900/40">
+            <thead className="bg-[#0e1a2f]/80 text-[#A1A1AA] font-semibold border-b border-cyan-900/40">
               <tr>
                 <th className="py-3 px-4 rounded-l-xl whitespace-nowrap">推荐日期</th>
                 <th className="py-3 px-4 whitespace-nowrap">标的代码/名称</th>
@@ -369,7 +369,7 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
             <tbody className="divide-y divide-cyan-950/60">
               {history.map((rec) => (
                 <tr key={rec.id} className="hover:bg-cyan-950/20 transition-colors">
-                  <td className="py-3.5 px-4 font-mono text-slate-400 whitespace-nowrap">{rec.recommend_date}</td>
+                  <td className="py-3.5 px-4 font-mono text-[#A1A1AA] whitespace-nowrap">{rec.recommend_date}</td>
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-1.5 whitespace-nowrap">
                       <span className="font-mono text-cyan-400 font-semibold">{rec.stock_code}</span>
@@ -398,7 +398,7 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
                           : "bg-cyan-500/20 text-cyan-400 border-cyan-500/40"
                       }`}
                     >
-                      {rec.status === "win" ? "🎯 目标止盈" : rec.status === "stopped" ? "🛑 止损防守" : "⏳ 观察中"}
+                      {rec.status === "win" ? "目标止盈" : rec.status === "stopped" ? "� 止损防守" : "⏳ 观察中"}
                     </span>
                   </td>
                 </tr>
@@ -428,21 +428,21 @@ export function StockSignalsView({ onAddToPortfolio, showToast }: StockSignalsVi
                       : "bg-cyan-500/20 text-cyan-400 border-cyan-500/40"
                   }`}
                 >
-                  {rec.status === "win" ? "🎯 目标止盈" : rec.status === "stopped" ? "🛑 止损防守" : "⏳ 观察中"}
+                  {rec.status === "win" ? "目标止盈" : rec.status === "stopped" ? "� 止损防守" : "⏳ 观察中"}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-xs font-mono pt-1">
                 <div>
-                  <span className="text-slate-400 text-[10px]">入选价</span>
+                  <span className="text-[#A1A1AA] text-[10px]">入选价</span>
                   <div className="text-slate-200">¥ {rec.entry_price.toFixed(2)}</div>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px]">现价</span>
+                  <span className="text-[#A1A1AA] text-[10px]">现价</span>
                   <div className="text-white font-bold">¥ {rec.current_price.toFixed(2)}</div>
                 </div>
                 <div className="text-right">
-                  <span className="text-slate-400 text-[10px]">T+5最高</span>
+                  <span className="text-[#A1A1AA] text-[10px]">T+5最高</span>
                   <div className="text-rose-400 font-black">+{rec.t5_max_return}%</div>
                 </div>
               </div>

@@ -93,7 +93,7 @@ export function StrategyArenaCards({
         {/* 策略综合排名徽章 */}
         {rankings.length > 0 && (
           <div className="flex items-center gap-2 text-[11px] font-mono bg-[#070e1a]/90 px-3 py-1.5 rounded-xl border border-cyan-500/30">
-            <span className="text-slate-400">综合排名:</span>
+            <span className="text-[#A1A1AA]">综合排名:</span>
             {rankings.map((r) => (
               <span
                 key={r.strategy}
@@ -102,7 +102,7 @@ export function StrategyArenaCards({
                     ? "text-amber-400"
                     : r.rank === 2
                     ? "text-cyan-300"
-                    : "text-slate-400"
+                    : "text-[#A1A1AA]"
                 }`}
               >
                 <span>#{r.rank}</span>
@@ -148,7 +148,7 @@ export function StrategyArenaCards({
                     </span>
                     <div>
                       <div className="text-xs font-black text-white font-mono tracking-wide">{card.title}</div>
-                      <div className="text-[10px] text-slate-400 truncate max-w-[170px]">{card.sub}</div>
+                      <div className="text-[10px] text-[#A1A1AA] truncate max-w-[170px]">{card.sub}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -170,7 +170,7 @@ export function StrategyArenaCards({
                 {/* 净资产与累计盈亏 */}
                 <div className="mt-4 flex items-baseline justify-between border-b border-cyan-950/60 pb-3">
                   <div>
-                    <div className="text-[10px] text-slate-400 font-mono uppercase">Net Asset Value</div>
+                    <div className="text-[10px] text-[#A1A1AA] font-mono uppercase">Net Asset Value</div>
                     <div className="text-2xl font-black text-white font-mono tracking-tight">
                       ¥ {formatMoney(acc.total_equity)}
                     </div>
@@ -196,33 +196,33 @@ export function StrategyArenaCards({
               {/* 核心收益与仓位指标网格（通俗易懂，无晦涩量化术语） */}
               <div className="grid grid-cols-3 gap-2 text-xs font-mono">
                 <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">当日收益率</div>
+                  <div className="text-[10px] text-[#A1A1AA]">当日收益率</div>
                   <div className={`font-bold font-mono ${isTodayUp ? "text-rose-400" : "text-emerald-400"}`}>
                     {isTodayUp ? "+" : ""}{acc.today_pnl_pct}%
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">当日盈亏</div>
+                  <div className="text-[10px] text-[#A1A1AA]">当日盈亏</div>
                   <div className={`font-bold font-mono ${isTodayUp ? "text-rose-400" : "text-emerald-400"}`}>
                     {isTodayUp ? "+" : ""}¥{formatMoney(acc.today_pnl)}
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">历史最大回撤</div>
+                  <div className="text-[10px] text-[#A1A1AA]">历史最大回撤</div>
                   <div className="text-amber-300 font-bold font-mono">{acc.max_drawdown_pct}%</div>
                 </div>
                 <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">持仓胜率</div>
+                  <div className="text-[10px] text-[#A1A1AA]">持仓胜率</div>
                   <div className="text-slate-200 font-bold font-mono">
                     {acc.win_rate_pct.toFixed(1)}%
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">当前仓位</div>
+                  <div className="text-[10px] text-[#A1A1AA]">当前仓位</div>
                   <div className="text-white font-bold font-mono">{acc.current_exposure_pct}%</div>
                 </div>
                 <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-slate-400">持仓 / 现金</div>
+                  <div className="text-[10px] text-[#A1A1AA]">持仓 / 现金</div>
                   <div className="text-slate-300 font-mono">
                     {acc.position_count}只 / ¥{Math.round(acc.cash / 1000)}k
                   </div>
@@ -231,7 +231,7 @@ export function StrategyArenaCards({
 
               {/* 底部交互提示 */}
               <div className="pt-2 border-t border-cyan-950/60 flex items-center justify-between text-[11px]">
-                <span className="text-slate-400 font-mono">
+                <span className="text-[#A1A1AA] font-mono">
                   初始: ¥100k · 已记录 {acc.orders.length} 笔
                 </span>
                 <span className="text-cyan-400 flex items-center gap-0.5 font-medium group">

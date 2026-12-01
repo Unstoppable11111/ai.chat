@@ -61,11 +61,11 @@ const SIHUA_BADGE_STYLE: Record<SiHua, string> = {
 const BRIGHTNESS_COLOR: Record<string, string> = {
   庙: "text-amber-600 font-bold",
   旺: "text-orange-600 font-bold",
-  得: "text-emerald-600 font-semibold",
+  得: "text-[#10B981] font-semibold",
   利: "text-teal-600",
-  平: "text-slate-500",
-  不: "text-slate-400",
-  闲: "text-slate-400",
+  平: "text-[#A1A1AA]",
+  不: "text-[#A1A1AA]",
+  闲: "text-[#A1A1AA]",
   陷: "text-rose-500 font-semibold",
 };
 
@@ -212,7 +212,7 @@ export function ZiweiChartBoard({
             {(["禄", "权", "科", "忌"] as SiHua[]).map((sh) => (
               <span
                 key={sh}
-                className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 border border-stone-200 shadow-2xs"
+                className="inline-flex items-center gap-1 rounded-md bg-[#111114] px-2 py-0.5 text-[11px] font-medium text-stone-700 border border-stone-200 shadow-2xs"
               >
                 <span className={`px-1 rounded text-[10px] font-bold ${SIHUA_BADGE_STYLE[sh]}`}>
                   {sh}
@@ -226,7 +226,7 @@ export function ZiweiChartBoard({
         {/* 大限选择条 */}
         {viewMode === "daxian" && (
           <div className="mt-3 pt-3 border-t border-amber-900/10 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-semibold text-amber-900 mr-1">选择十年大限：</span>
+            <span className="text-xs font-semibold text-[#F59E0B] mr-1">选择十年大限：</span>
             {chart.daXians.map((dx, idx) => {
               const isSelected = idx === activeDaXianIdx;
               const isCurrent = idx === chart.currentDaXianIndex;
@@ -242,8 +242,8 @@ export function ZiweiChartBoard({
                     isSelected
                       ? "bg-amber-800 text-white border-amber-900 shadow-xs font-bold"
                       : isCurrent
-                      ? "bg-amber-100/90 text-amber-900 border-amber-400 font-semibold"
-                      : "bg-white/80 text-stone-700 border-stone-200 hover:border-amber-400"
+                      ? "bg-[#F59E0B]/12 text-[#F59E0B] border-amber-400 font-semibold"
+                      : "bg-[#111114] text-stone-700 border-stone-200 hover:border-amber-400"
                   }`}
                 >
                   {dx.startAge}–{dx.endAge}岁 · {dx.palaceName.replace("宫", "")}
@@ -252,7 +252,7 @@ export function ZiweiChartBoard({
               );
             })}
             {daXianSiHuaInfo && (
-              <div className="ml-auto flex items-center gap-1.5 text-[11px] text-amber-900 bg-amber-100/70 px-2.5 py-1 rounded-lg border border-amber-300/60">
+              <div className="ml-auto flex items-center gap-1.5 text-[11px] text-[#F59E0B] bg-[#F59E0B]/12 px-2.5 py-1 rounded-lg border border-amber-300/60">
                 <span className="font-bold">大限（{daXianSiHuaInfo.stemName}干）四化：</span>
                 <span>禄[{daXianSiHuaInfo.transforms["禄"]}]</span>
                 <span>权[{daXianSiHuaInfo.transforms["权"]}]</span>
@@ -267,7 +267,7 @@ export function ZiweiChartBoard({
         {viewMode === "liunian" && (
           <div className="mt-3 pt-3 border-t border-amber-900/10 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-amber-900">选择流年（太岁）：</span>
+              <span className="text-xs font-semibold text-[#F59E0B]">选择流年（太岁）：</span>
               <button
                 type="button"
                 onClick={() => {
@@ -275,7 +275,7 @@ export function ZiweiChartBoard({
                   setLiunianYear(next);
                   onSelectBranch(getYearBranchIndex(next));
                 }}
-                className="px-2 py-1 rounded-lg bg-white border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-[#111114] border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer"
               >
                 ← 上一年
               </button>
@@ -286,7 +286,7 @@ export function ZiweiChartBoard({
                   setLiunianYear(y);
                   onSelectBranch(getYearBranchIndex(y));
                 }}
-                className="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-bold text-amber-950"
+                className="rounded-lg border border-amber-400 bg-[#111114] px-2.5 py-1 text-xs font-bold text-[#F59E0B]"
               >
                 {Array.from({ length: 90 }, (_, i) => chart.birthInfo.year + i).map((yr) => {
                   const stem = STEMS[((yr - 4) % 10 + 10) % 10];
@@ -306,7 +306,7 @@ export function ZiweiChartBoard({
                   setLiunianYear(next);
                   onSelectBranch(getYearBranchIndex(next));
                 }}
-                className="px-2 py-1 rounded-lg bg-white border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-[#111114] border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer"
               >
                 下一年 →
               </button>
@@ -324,7 +324,7 @@ export function ZiweiChartBoard({
             </div>
 
             {liuNianInfo && (
-              <div className="flex items-center gap-1.5 text-[11px] text-indigo-950 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#38BDF8] bg-[#38BDF8]/12 px-2.5 py-1 rounded-lg border border-[#38BDF8]/30">
                 <span className="font-bold">
                   {liunianYear}流年（{liuNianInfo.stemName}
                   {BRANCHES[liuNianInfo.branch]}）四化：
@@ -396,7 +396,7 @@ export function ZiweiChartBoard({
                   <div>
                     <h3 className="text-sm sm:text-base font-bold text-stone-900 flex items-center gap-1.5">
                       <span>{chart.birthInfo.name || "命主"}</span>
-                      <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                      <span className="rounded-md bg-[#F59E0B]/12 px-1.5 py-0.5 text-[11px] font-semibold text-[#F59E0B]">
                         {chart.yinYangGender || (chart.birthInfo.gender === "male" ? "男命" : "女命")}
                       </span>
                       <span className="rounded-md bg-stone-900 px-1.5 py-0.5 text-[11px] font-semibold text-amber-200">
@@ -413,8 +413,8 @@ export function ZiweiChartBoard({
 
                 <div className="text-right text-[11px] text-stone-600">
                   <div>
-                    命主：<strong className="text-amber-900">{chart.mingZhu || "-"}</strong> · 身主：
-                    <strong className="text-amber-900">{chart.shenZhu || "-"}</strong>
+                    命主：<strong className="text-[#F59E0B]">{chart.mingZhu || "-"}</strong> · 身主：
+                    <strong className="text-[#F59E0B]">{chart.shenZhu || "-"}</strong>
                   </div>
                   <div>当前虚岁：{chart.currentAge} 岁</div>
                 </div>
@@ -433,17 +433,17 @@ export function ZiweiChartBoard({
                 </div>
                 <div>
                   <span className="text-[10px] text-stone-500 block">四柱八字（节气干支）</span>
-                  <span className="font-mono font-bold text-amber-900">
+                  <span className="font-mono font-bold text-[#F59E0B]">
                     {chart.lunarInfo.fourPillars?.join(" · ") || "-"}
                   </span>
                 </div>
               </div>
 
               {/* 当前选中宫位三方四正速览 */}
-              <div className="rounded-xl border border-amber-800/15 bg-amber-50/50 p-2.5 space-y-1.5">
+              <div className="rounded-xl border border-amber-800/15 bg-[#F59E0B]/12 p-2.5 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-950 flex items-center gap-1">
-                    <Eye className="h-3.5 w-3.5 text-amber-700" />
+                  <span className="text-xs font-bold text-[#F59E0B] flex items-center gap-1">
+                    <Eye className="h-3.5 w-3.5 text-[#F59E0B]" />
                     当前聚焦：【{selectedPalace.name}】（{STEMS[selectedPalace.stem]}
                     {BRANCHES[selectedPalace.branch]}宫）
                   </span>
@@ -466,7 +466,7 @@ export function ZiweiChartBoard({
             {/* 中央底部操作区 */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-900/10">
               <div className="text-[11px] text-stone-500">
-                💡 点击任意<strong>宫位</strong>切换三方四正，点击<strong>星曜名称</strong>查阅《天纪》星解
+                点击任意<strong>宫位</strong>切换三方四正，点击<strong>星曜名称</strong>查阅《天纪》星解
               </div>
               <button
                 type="button"
@@ -536,12 +536,12 @@ export function ZiweiChartBoard({
                 onClick={() => onSelectBranch(palace.branch)}
                 className={`${pos.gridClass} relative z-20 flex min-h-[155px] sm:min-h-[172px] flex-col justify-between rounded-2xl border p-2 sm:p-2.5 transition-all cursor-pointer select-none ${
                   isSelected
-                    ? "border-2 border-amber-700 bg-amber-50/95 shadow-md ring-2 ring-amber-500/20"
+                    ? "border-2 border-amber-700 bg-[#F59E0B]/12 shadow-md ring-2 ring-amber-500/20"
                     : isOpposite
-                    ? "border-rose-400/80 bg-rose-50/40"
+                    ? "border-rose-400/80 bg-[#F43F5E]/12"
                     : isTriad
-                    ? "border-amber-400/80 bg-amber-50/35"
-                    : "border-stone-200/90 bg-white/95 hover:border-amber-300"
+                    ? "border-amber-400/80 bg-[#F59E0B]/12"
+                    : "border-stone-200/90 bg-[#111114] hover:border-amber-300"
                 }`}
               >
                 {/* 宫位顶部：主星 + 辅煞星 */}
@@ -560,10 +560,10 @@ export function ZiweiChartBoard({
                                 e.stopPropagation();
                                 setInspectingStar({ star, palace });
                               }}
-                              className="group inline-flex items-center gap-0.5 rounded-md bg-stone-100/90 hover:bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-stone-900 transition cursor-pointer"
+                              className="group inline-flex items-center gap-0.5 rounded-md bg-stone-100/90 hover:bg-[#F59E0B]/12 px-1.5 py-0.5 text-xs font-bold text-stone-900 transition cursor-pointer"
                               title={`点击查看【${star.name}】《天纪》详解`}
                             >
-                              <span className="text-rose-950 group-hover:text-amber-900">
+                              <span className="text-[#F43F5E] group-hover:text-[#F59E0B]">
                                 {star.name}
                               </span>
                               {star.brightnessRaw && (
@@ -633,7 +633,7 @@ export function ZiweiChartBoard({
                               e.stopPropagation();
                               setInspectingStar({ star, palace });
                             }}
-                            className="inline-flex items-center gap-0.5 rounded bg-emerald-50 border border-emerald-200/70 px-1 py-0.2 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                            className="inline-flex items-center gap-0.5 rounded bg-[#10B981]/12 border border-[#10B981]/30 px-1 py-0.2 text-[10px] font-semibold text-[#10B981] hover:bg-[#10B981]/12 cursor-pointer"
                           >
                             <span>{star.name}</span>
                             {star.brightnessRaw && (
@@ -667,7 +667,7 @@ export function ZiweiChartBoard({
                             e.stopPropagation();
                             setInspectingStar({ star, palace });
                           }}
-                          className="inline-flex items-center gap-0.5 rounded bg-rose-50 border border-rose-200/70 px-1 py-0.2 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                          className="inline-flex items-center gap-0.5 rounded bg-[#F43F5E]/12 border border-[#F43F5E]/30 px-1 py-0.2 text-[10px] font-semibold text-[#F43F5E] hover:bg-[#F43F5E]/12 cursor-pointer"
                         >
                           <span>{star.name}</span>
                           {star.brightnessRaw && (
@@ -697,12 +697,12 @@ export function ZiweiChartBoard({
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
                       {overlayLabels.daxian && (
-                        <span className="rounded bg-amber-100 px-1 text-[9px] font-bold text-amber-900">
+                        <span className="rounded bg-[#F59E0B]/12 px-1 text-[9px] font-bold text-[#F59E0B]">
                           {overlayLabels.daxian}
                         </span>
                       )}
                       {overlayLabels.liunian && (
-                        <span className="rounded bg-indigo-100 px-1 text-[9px] font-bold text-indigo-800">
+                        <span className="rounded bg-[#38BDF8]/12 px-1 text-[9px] font-bold text-[#38BDF8]">
                           {overlayLabels.liunian}
                         </span>
                       )}
@@ -759,7 +759,7 @@ export function ZiweiChartBoard({
           onClick={() => setInspectingStar(null)}
         >
           <div
-            className="relative w-full max-w-lg rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl space-y-4"
+            className="relative w-full max-w-lg rounded-3xl border border-amber-900/20 bg-[#111114] p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 border-b border-stone-100 pb-3">
@@ -769,7 +769,7 @@ export function ZiweiChartBoard({
                     【{inspectingStar.star.name}】
                   </span>
                   {inspectingStar.star.brightnessRaw && (
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
+                    <span className="rounded-full bg-[#F59E0B]/12 px-2.5 py-0.5 text-xs font-bold text-[#F59E0B]">
                       亮度：{inspectingStar.star.brightnessRaw}
                     </span>
                   )}
@@ -808,14 +808,14 @@ export function ZiweiChartBoard({
                     五行：{STAR_MASTER_ARCHIVE[inspectingStar.star.name].element}（
                     {STAR_MASTER_ARCHIVE[inspectingStar.star.name].yinYang}）
                   </span>
-                  <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                  <span className="rounded-lg bg-[#F59E0B]/12 px-2.5 py-1 text-xs font-semibold text-[#F59E0B]">
                     司职：{STAR_MASTER_ARCHIVE[inspectingStar.star.name].role}
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-amber-50/70 border border-amber-200/70 p-3.5 space-y-1.5">
-                  <div className="font-bold text-amber-950 flex items-center gap-1.5">
-                    <Flame className="h-4 w-4 text-amber-700" />
+                <div className="rounded-2xl bg-[#F59E0B]/12 border border-[#F59E0B]/30 p-3.5 space-y-1.5">
+                  <div className="font-bold text-[#F59E0B] flex items-center gap-1.5">
+                    <Flame className="h-4 w-4 text-[#F59E0B]" />
                     <span>倪海厦《天纪》核心心法</span>
                   </div>
                   <p className="text-stone-800 text-xs leading-relaxed">

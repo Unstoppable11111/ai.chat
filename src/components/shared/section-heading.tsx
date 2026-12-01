@@ -19,21 +19,21 @@ export function SectionHeading({
   const Heading = level === 1 ? "h1" : "h2";
 
   return (
-    <Reveal className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between" distance={16}>
+    <Reveal className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between" distance={12}>
       <div className="max-w-2xl">
         {eyebrow ? (
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#184120]/20 bg-[#E0E7D9]/65 px-3 py-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#184120]" />
-            <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#184120]">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-[6px] border border-white/10 bg-[#111114] px-2.5 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+            <p className="text-xs font-mono font-medium uppercase tracking-[0.16em] text-[#A1A1AA]">
               {eyebrow}
             </p>
           </div>
         ) : null}
-        <Heading className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+        <Heading className="text-2xl font-semibold tracking-tight text-[#F4F4F5] md:text-3xl">
           {title}
         </Heading>
         {description ? (
-          <p className="mt-3 text-sm leading-7 text-muted-foreground md:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-[#A1A1AA] md:text-base">
             {description}
           </p>
         ) : null}

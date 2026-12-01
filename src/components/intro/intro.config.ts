@@ -16,7 +16,7 @@ export const CONFIG = {
     wood: "#3b3b3b",
     ember: "#ff7518",
     fire: "#ff4500",
-    digital: "#e0e0e0",
+    digital: "#E5E5E5",
   },
   // quality limits
   maxDPR: 2,

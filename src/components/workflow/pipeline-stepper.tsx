@@ -47,37 +47,33 @@ export function PipelineStepper({
   isRunning,
 }: PipelineStepperProps) {
   return (
-    <div className="rounded-3xl border border-[#E4E4E8] bg-[#FFFFFF]/95 p-5 shadow-xs">
-      <div className="flex items-center justify-between pb-3 border-b border-[#E4E4E8]">
+    <div className="rounded-[10px] border border-white/10 bg-[#111114] p-4 sm:p-5">
+      <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
         <div className="flex items-center gap-2">
           {isRunning && (
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#33DD18] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#184120]"></span>
-            </span>
+            <span className="inline-flex h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
           )}
           <div>
-            <h2 className="text-sm font-bold text-[#042328]">工业化流水线节点</h2>
-            <p className="text-[11px] text-[#5C6873]">五大标准生产环节自动化接力</p>
+            <h2 className="text-sm font-semibold text-[#F4F4F5]">工业化流水线节点</h2>
+            <p className="text-xs text-[#A1A1AA]">五大标准生产环节自动化接力</p>
           </div>
         </div>
         {steps.some((s) => s.status === "error") && (
           <button
             type="button"
             onClick={onRetry}
-            className="flex items-center gap-1 rounded-xl bg-[#D71018]/[0.07] px-2.5 py-1 text-xs font-medium text-[#D71018] hover:bg-[#D71018]/12 transition-colors"
+            className="flex items-center gap-1 rounded-[6px] bg-[#F43F5E]/12 border border-[#F43F5E]/30 px-2.5 py-1 text-xs font-medium text-[#F43F5E] hover:bg-[#F43F5E]/20 cursor-pointer"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
             <span>重试</span>
           </button>
         )}
       </div>
 
       <div className="relative mt-4 space-y-4">
-        {/* 连接竖线与动态进度填充 */}
-        <div className="absolute left-[17px] top-3 bottom-3 w-0.5 bg-[#E4E4E8] -z-0 overflow-hidden rounded-full">
+        <div className="absolute left-[17px] top-3 bottom-3 w-0.5 bg-white/10 -z-0 overflow-hidden rounded-full">
           <motion.div
-            className="w-full bg-gradient-to-b from-[#042328] via-[#184120] to-[#33DD18] origin-top"
+            className="w-full bg-[#38BDF8] origin-top"
             initial={{ height: "0%" }}
             animate={{
               height: `${Math.min(
@@ -87,7 +83,7 @@ export function PipelineStepper({
                 )
               )}%`,
             }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
 
@@ -96,77 +92,68 @@ export function PipelineStepper({
           const isCurrent = idx === currentStepIndex && step.status === "running";
 
           return (
-            <div
-              key={step.id}
-              className={`relative z-10 flex items-start gap-3 group transition-transform ${
-                isCurrent ? "scale-[1.01]" : ""
-              }`}
-            >
-              {/* 状态图标胶囊 */}
+            <div key={step.id} className="relative z-10 flex items-start gap-3">
               <div className="shrink-0 pt-0.5">
                 {step.status === "completed" ? (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#184120] text-[#FFFFF2] shadow-xs">
-                    <CheckCircle2 className="h-5 w-5 text-[#33DD18]" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#10B981]/15 border border-[#10B981]/35 text-[#10B981]">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   </div>
                 ) : step.status === "running" ? (
-                  <div className="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#042328] to-[#263844] text-[#E1F209] shadow-md">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-2xl bg-[#33DD18] opacity-25"></span>
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8]">
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   </div>
                 ) : step.status === "error" ? (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#D71018] text-[#FFFFFF] shadow-xs">
-                    <AlertCircle className="h-5 w-5" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#F43F5E]/15 border border-[#F43F5E]/40 text-[#F43F5E]">
+                    <AlertCircle className="h-4 w-4" aria-hidden="true" />
                   </div>
                 ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#E4E4E8] bg-[#F8F8F4] text-[#5C6873]">
-                    <Icon className="h-4 w-4" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/10 bg-[#0D0D10] text-[#A1A1AA]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                 )}
               </div>
 
-              {/* 步骤文本 */}
               <div className="min-w-0 flex-1 pt-0.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <p
-                    className={`text-xs font-bold transition-colors ${
+                    className={`text-xs font-semibold truncate ${
                       step.status === "running"
-                        ? "text-[#042328] font-extrabold"
+                        ? "text-[#38BDF8]"
                         : step.status === "completed"
-                        ? "text-[#184120]"
+                        ? "text-[#F4F4F5]"
                         : step.status === "error"
-                        ? "text-[#D71018]"
-                        : "text-[#5C6873]"
+                        ? "text-[#F43F5E]"
+                        : "text-[#A1A1AA]"
                     }`}
                   >
                     {step.name}
                   </p>
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
+                    className={`text-[11px] font-mono px-1.5 py-0.5 rounded-[4px] border shrink-0 ${
                       step.status === "completed"
-                        ? "bg-[#E0E7D9]/75 text-[#184120] font-semibold"
+                        ? "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30"
                         : step.status === "running"
-                        ? "bg-[#F2F7F9] text-[#263844] border border-[#263844]/20 animate-pulse font-semibold"
+                        ? "bg-[#38BDF8]/12 text-[#38BDF8] border-[#38BDF8]/30"
                         : step.status === "error"
-                        ? "bg-[#D71018]/[0.07] text-[#D71018] font-semibold"
-                        : "text-[#5C6873]"
+                        ? "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/30"
+                        : "bg-[#0D0D10] text-[#A1A1AA] border-white/[0.06]"
                     }`}
                   >
                     {step.status === "completed"
                       ? "DONE"
                       : step.status === "running"
-                      ? "RUNNING"
+                      ? "RUN"
                       : step.status === "error"
                       ? "FAIL"
+                      : isCurrent
+                      ? "NEXT"
                       : "WAIT"}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#5C6873] mt-0.5 line-clamp-1">
-                  {step.description}
-                </p>
+                <p className="text-xs text-[#A1A1AA] mt-0.5 line-clamp-1">{step.description}</p>
 
-                {/* 运行中的实时详细进度反馈 */}
                 {step.detail && step.status === "running" && (
-                  <div className="mt-1.5 rounded-xl border border-[#263844]/20 bg-[#F2F7F9] px-2.5 py-1 text-[11px] text-[#263844] animate-in fade-in duration-200">
+                  <div className="mt-1.5 rounded-[6px] border border-[#38BDF8]/30 bg-[#0D0D10] px-2.5 py-1 text-xs text-[#38BDF8]">
                     <p className="truncate font-mono">{step.detail}</p>
                   </div>
                 )}

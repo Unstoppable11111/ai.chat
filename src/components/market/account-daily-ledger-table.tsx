@@ -37,7 +37,7 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
           <h3 className="text-xs font-bold text-white font-mono uppercase tracking-wider">
             {account.name} · 每日收益公开账本 (DAILY LEDGER)
           </h3>
-          <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
+          <span className="text-[10px] text-[#A1A1AA] font-mono hidden sm:inline">
             (共记录 {candles.length} 个交易日 · 每日收益金额透明核算)
           </span>
         </div>
@@ -54,7 +54,7 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
       {/* 表格主体 */}
       <div className="overflow-x-auto no-scrollbar">
         <table className="w-full text-left text-xs font-mono text-slate-200 min-w-[700px]">
-          <thead className="bg-[#0c1626] text-slate-400 text-[11px] border-b border-cyan-900/40">
+          <thead className="bg-[#0c1626] text-[#A1A1AA] text-[11px] border-b border-cyan-900/40">
             <tr>
               <th className="py-2.5 px-4 whitespace-nowrap">交易日期</th>
               <th className="py-2.5 px-4 text-right whitespace-nowrap">当日收益率</th>
@@ -133,18 +133,18 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
                             }`}
                             title={ev.reason}
                           >
-                            {ev.type === "BUY" ? "🟢买入" : "🔴卖出"} {ev.stock_name} @¥{ev.price.toFixed(2)}
+                            {ev.type === "BUY" ? "买入" : "卖出"} {ev.stock_name} @¥{ev.price.toFixed(2)}
                             {ev.pnl_amount != null && ev.type !== "BUY" ? ` (盈亏${ev.pnl_amount >= 0 ? "+" : ""}¥${ev.pnl_amount})` : ""}
                           </span>
                         ))}
                       </div>
                     ) : c.close_pnl_pct !== 0 && c.equity > 100000 ? (
                       <span className="text-[11px] text-cyan-300/90 font-mono">
-                        🔥 强势就留 · 持股坐轿主升中
+                        强势就留 · 持股坐轿主升中
                       </span>
                     ) : (
-                      <span className="text-[11px] text-slate-500 font-mono">
-                        🛡️ 100%空仓观望避险
+                      <span className="text-[11px] text-[#A1A1AA] font-mono">
+                        100%空仓观望避险
                       </span>
                     )}
                   </td>

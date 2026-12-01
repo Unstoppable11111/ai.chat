@@ -116,15 +116,15 @@ export function PostInteractions({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/70 backdrop-blur-sm p-4 sm:p-5 text-sm shadow-xs transition-all">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#111114] backdrop-blur-sm p-4 sm:p-5 text-sm shadow-xs transition-all">
       {/* 浏览量与获赞统计 */}
-      <div className="flex items-center gap-4 text-xs sm:text-sm font-medium text-slate-700">
-        <span className="inline-flex items-center gap-1.5 text-slate-600">
-          <Eye className="h-4 w-4 text-slate-400" />
+      <div className="flex items-center gap-4 text-xs sm:text-sm font-medium text-[#D4D4D8]">
+        <span className="inline-flex items-center gap-1.5 text-[#A1A1AA]">
+          <Eye className="h-4 w-4 text-[#A1A1AA]" />
           <span>{stats.views} 次阅读</span>
         </span>
         <span className="text-slate-300">|</span>
-        <span className="inline-flex items-center gap-1.5 text-slate-600">
+        <span className="inline-flex items-center gap-1.5 text-[#A1A1AA]">
           <Sparkles className="h-3.5 w-3.5 text-brand-cyan" />
           <span>{stats.likes} 人赞过</span>
         </span>
@@ -139,18 +139,18 @@ export function PostInteractions({
           aria-pressed={stats.liked}
           onClick={toggle}
           className={cn(
-            "group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border shadow-2xs active:scale-95",
+            "group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border shadow-2xs ",
             stats.liked
-              ? "bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100/80 shadow-rose-500/5"
-              : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+              ? "bg-[#F43F5E]/12 border-[#F43F5E]/30 text-[#F43F5E] hover:bg-[#F43F5E]/12 shadow-rose-500/5"
+              : "bg-[#111114] border-white/10 text-[#D4D4D8] hover:border-white/15 hover:bg-[#0D0D10]"
           )}
         >
           <Heart
             className={cn(
-              "h-4 w-4 transition-transform duration-200 group-hover:scale-110",
+              "h-4 w-4 transition-transform duration-200 ",
               stats.liked
                 ? "fill-rose-500 text-rose-500 animate-in zoom-in-75 duration-150"
-                : "text-slate-400 group-hover:text-rose-500"
+                : "text-[#A1A1AA] group-hover:text-rose-500"
             )}
           />
           <span>{stats.liked ? "已点赞" : "点赞支持"}</span>
@@ -162,10 +162,10 @@ export function PostInteractions({
           title="复制文章链接"
           aria-label="复制文章链接"
           onClick={copyLink}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer shadow-2xs active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#111114] text-[#A1A1AA] hover:bg-[#0D0D10] hover:text-[#F4F4F5] transition-all cursor-pointer shadow-2xs "
         >
           {copied ? (
-            <Check className="h-4 w-4 text-emerald-600 animate-in zoom-in-75 duration-150" />
+            <Check className="h-4 w-4 text-[#10B981] animate-in zoom-in-75 duration-150" />
           ) : (
             <Share2 className="h-4 w-4" />
           )}
@@ -173,7 +173,7 @@ export function PostInteractions({
       </div>
 
       {error && (
-        <p role="status" className="w-full text-xs text-amber-600 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-1.5">
+        <p role="status" className="w-full text-xs text-amber-600 bg-[#F59E0B]/12 border border-[#F59E0B]/30 rounded-xl px-3 py-1.5">
           {error}
         </p>
       )}

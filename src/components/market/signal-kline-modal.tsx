@@ -158,22 +158,22 @@ function SignalKlineBody({
   const inspectBar = inspectIdx >= 0 ? bars[inspectIdx] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#042328]/45 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
-      <div className="w-full max-w-5xl rounded-2xl bg-[#FFFFFF] border border-[#E4E4E8] text-[#0F0F0F] shadow-[0_24px_72px_rgba(4,35,40,0.22)] overflow-hidden my-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#184120]/25 bg-gradient-to-r from-[#042328] via-[#0E262B] to-[#263844] text-[#FFFFF2]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181C] backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+      <div className="w-full max-w-5xl rounded-2xl bg-[#111114] border border-white/10 text-[#F4F4F5] shadow-[0_24px_72px_rgba(0,0,0,0.22)] overflow-hidden my-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-white/15 bg-gradient-to-r from-[#111114] via-[#111114] to-[#18181C] text-[#F4F4F5]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-base font-bold text-[#FFFFF2]">
-              {stockName} <span className="font-mono text-[#E1F209]">{stockCode}</span>
+            <span className="text-base font-bold text-[#F4F4F5]">
+              {stockName} <span className="font-mono text-[#F4F4F5]">{stockCode}</span>
             </span>
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-[#E0E7D9] border border-white/15 font-mono">
+            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#111114] text-[#D4D4D8] border border-white/15 font-mono">
               模拟账户日 K 线 &amp; 买卖点复盘 (MA5/10/20)
             </span>
             {activeTrade && (
               <span
                 className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-bold border ${
                   activeTrade.status === "OPEN" || activeTrade.pnl_pct >= 0
-                    ? "bg-[#D71018]/20 text-[#FFFFFF] border-[#D71018]/50"
-                    : "bg-[#33DD18]/15 text-[#E0E7D9] border-[#33DD18]/40"
+                    ? "bg-[#F43F5E]/20 text-[#F4F4F5] border-[#F43F5E]/50"
+                    : "bg-[#111114] text-[#D4D4D8] border-white/15"
                 }`}
               >
                 {activeTrade.status === "OPEN" ? "模拟持仓中" : "已结算"} ·{" "}
@@ -185,7 +185,7 @@ function SignalKlineBody({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#E0E7D9] hover:text-[#FFFFFF] hover:bg-white/10 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#D4D4D8] hover:text-[#F4F4F5] hover:bg-[#111114] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -193,36 +193,36 @@ function SignalKlineBody({
 
         <div className="p-4 sm:p-5 space-y-4">
           {loading ? (
-            <div className="h-[360px] flex items-center justify-center text-xs text-[#5C6873]">
+            <div className="h-[360px] flex items-center justify-center text-xs text-[#A1A1AA]">
               正在拉取真实前复权日 K 线与买卖点标记...
             </div>
           ) : error ? (
-            <div className="h-[260px] flex items-center justify-center text-xs text-[#D71018]">{error}</div>
+            <div className="h-[260px] flex items-center justify-center text-xs text-[#F43F5E]">{error}</div>
           ) : (
             <>
               {/* 顶部十字线 OHLCV 信息条 */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#F8F8F8] border border-[#E4E4E8] text-[11px] font-mono text-[#282828]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#0D0D10] border border-white/10 text-[11px] font-mono text-[#D4D4D8]">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-[#0F0F0F] font-bold">{inspectBar?.date || "--"}</span>
+                  <span className="text-[#F4F4F5] font-bold">{inspectBar?.date || "--"}</span>
                   <span>开 ¥{inspectBar?.open?.toFixed(2) ?? "--"}</span>
-                  <span className={inspectBar && inspectBar.close >= inspectBar.open ? "text-[#D71018] font-bold" : "text-[#184120] font-bold"}>
+                  <span className={inspectBar && inspectBar.close >= inspectBar.open ? "text-[#F43F5E] font-bold" : "text-[#10B981] font-bold"}>
                     收 ¥{inspectBar?.close?.toFixed(2) ?? "--"}
                   </span>
                   <span>高 ¥{inspectBar?.high?.toFixed(2) ?? "--"}</span>
                   <span>低 ¥{inspectBar?.low?.toFixed(2) ?? "--"}</span>
-                  <span className="text-[#5C6873]">
+                  <span className="text-[#A1A1AA]">
                     量 {inspectBar ? `${(inspectBar.volume / 10000).toFixed(1)}万手` : "--"}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[#263844] font-semibold">MA5 {inspectBar?.ma5?.toFixed(2) ?? "--"}</span>
+                  <span className="text-[#A1A1AA] font-semibold">MA5 {inspectBar?.ma5?.toFixed(2) ?? "--"}</span>
                   <span className="text-[#8A949E] font-semibold">MA10 {inspectBar?.ma10?.toFixed(2) ?? "--"}</span>
-                  <span className="text-[#0F0F0F] font-semibold">MA20 {inspectBar?.ma20?.toFixed(2) ?? "--"}</span>
+                  <span className="text-[#F4F4F5] font-semibold">MA20 {inspectBar?.ma20?.toFixed(2) ?? "--"}</span>
                 </div>
               </div>
 
               {/* SVG K线画布 */}
-              <div className="w-full overflow-x-auto rounded-xl border border-[#E4E4E8] bg-[#F8F8F8] p-2.5">
+              <div className="w-full overflow-x-auto rounded-xl border border-white/10 bg-[#0D0D10] p-2.5">
                 <svg
                   viewBox={`0 0 ${width} ${height}`}
                   className="w-full min-w-[660px] h-auto select-none"
@@ -234,8 +234,8 @@ function SignalKlineBody({
                     const pVal = maxP - pSpan * t;
                     return (
                       <g key={t}>
-                        <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#E4E4E8" strokeDasharray="3 3" />
-                        <text x={padL - 6} y={y + 4} textAnchor="end" fill="#5C6873" fontSize="10" fontFamily="monospace">
+                        <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+                        <text x={padL - 6} y={y + 4} textAnchor="end" fill="#A1A1AA" fontSize="10" fontFamily="monospace">
                           {pVal.toFixed(2)}
                         </text>
                       </g>
@@ -250,7 +250,7 @@ function SignalKlineBody({
                         y1={yOfPrice(activeTrade.stop_loss_price)}
                         x2={width - padR}
                         y2={yOfPrice(activeTrade.stop_loss_price)}
-                        stroke="#184120"
+                        stroke="#10B981"
                         strokeWidth="1.1"
                         strokeDasharray="5 4"
                       />
@@ -258,7 +258,7 @@ function SignalKlineBody({
                         x={width - padR - 4}
                         y={yOfPrice(activeTrade.stop_loss_price) - 4}
                         textAnchor="end"
-                        fill="#184120"
+                        fill="#10B981"
                         fontSize="10"
                         fontWeight="bold"
                         fontFamily="monospace"
@@ -274,7 +274,7 @@ function SignalKlineBody({
                         y1={yOfPrice(activeTrade.take_profit_2)}
                         x2={width - padR}
                         y2={yOfPrice(activeTrade.take_profit_2)}
-                        stroke="#D71018"
+                        stroke="#F43F5E"
                         strokeWidth="1.1"
                         strokeDasharray="5 4"
                       />
@@ -282,7 +282,7 @@ function SignalKlineBody({
                         x={width - padR - 4}
                         y={yOfPrice(activeTrade.take_profit_2) - 4}
                         textAnchor="end"
-                        fill="#D71018"
+                        fill="#F43F5E"
                         fontSize="10"
                         fontWeight="bold"
                         fontFamily="monospace"
@@ -296,7 +296,7 @@ function SignalKlineBody({
                   {bars.map((b, i) => {
                     const cx = xOfIdx(i);
                     const isUp = b.close >= b.open;
-                    const color = isUp ? "#D71018" : "#184120";
+                    const color = isUp ? "#F43F5E" : "#10B981";
                     const topBody = yOfPrice(Math.max(b.open, b.close));
                     const botBody = yOfPrice(Math.min(b.open, b.close));
                     const bodyH = Math.max(1.5, botBody - topBody);
@@ -335,9 +335,9 @@ function SignalKlineBody({
                   })}
 
                   {/* MA5 / MA10 / MA20 均线 */}
-                  <path d={buildMaPath("ma5")} fill="none" stroke="#263844" strokeWidth="1.35" />
-                  <path d={buildMaPath("ma10")} fill="none" stroke="#8A949E" strokeWidth="1.3" />
-                  <path d={buildMaPath("ma20")} fill="none" stroke="#0F0F0F" strokeWidth="1.3" strokeDasharray="2 2" />
+                  <path d={buildMaPath("ma5")} fill="none" stroke="#38BDF8" strokeWidth="1.35" />
+                  <path d={buildMaPath("ma10")} fill="none" stroke="#F59E0B" strokeWidth="1.3" />
+                  <path d={buildMaPath("ma20")} fill="none" stroke="#E4E4E7" strokeWidth="1.3" strokeDasharray="2 2" />
 
                   {/* B 买点 与 S 卖点 标记 */}
                   {trades.map((tr) => {
@@ -352,15 +352,15 @@ function SignalKlineBody({
                       <g key={tr.id}>
                         {bx >= 0 && (
                           <g>
-                            <line x1={bx} y1={by} x2={bx} y2={Math.min(volTop - 8, by + 24)} stroke="#D71018" strokeWidth="1.2" />
-                            <circle cx={bx} cy={by} r="4.5" fill="#D71018" stroke="#FFFFFF" strokeWidth="1.4" />
+                            <line x1={bx} y1={by} x2={bx} y2={Math.min(volTop - 8, by + 24)} stroke="#F43F5E" strokeWidth="1.2" />
+                            <circle cx={bx} cy={by} r="4.5" fill="#F43F5E" stroke="#FFFFFF" strokeWidth="1.4" />
                             <rect
                               x={bx - 38}
                               y={Math.min(volTop - 24, by + 18)}
                               width="76"
                               height="18"
                               rx="4"
-                              fill="#D71018"
+                              fill="#F43F5E"
                               stroke="#FFFFFF"
                               strokeWidth="1"
                             />
@@ -385,28 +385,28 @@ function SignalKlineBody({
                                 y1={by}
                                 x2={sx}
                                 y2={sy}
-                                stroke={tr.pnl_pct >= 0 ? "#D71018" : "#184120"}
+                                stroke={tr.pnl_pct >= 0 ? "#F43F5E" : "#10B981"}
                                 strokeWidth="1.3"
                                 strokeDasharray="3 3"
                               />
                             )}
-                            <line x1={sx} y1={sy} x2={sx} y2={Math.max(18, sy - 24)} stroke="#0F0F0F" strokeWidth="1.2" />
-                            <circle cx={sx} cy={sy} r="4.5" fill="#0F0F0F" stroke="#FFFFFF" strokeWidth="1.4" />
+                            <line x1={sx} y1={sy} x2={sx} y2={Math.max(18, sy - 24)} stroke="#38BDF8" strokeWidth="1.2" />
+                            <circle cx={sx} cy={sy} r="4.5" fill="#18181C" stroke="#38BDF8" strokeWidth="1.4" />
                             <rect
                               x={sx - 40}
                               y={Math.max(4, sy - 38)}
                               width="80"
                               height="18"
                               rx="4"
-                              fill="#0F0F0F"
-                              stroke="#FFFFFF"
+                              fill="#18181C"
+                              stroke="#38BDF8"
                               strokeWidth="1"
                             />
                             <text
                               x={sx}
                               y={Math.max(16, sy - 25)}
                               textAnchor="middle"
-                              fill="#FFFFFF"
+                              fill="#F4F4F5"
                               fontSize="10"
                               fontWeight="bold"
                               fontFamily="monospace"
@@ -426,7 +426,7 @@ function SignalKlineBody({
                       y1={padT}
                       x2={xOfIdx(hoverIdx)}
                       y2={volTop + volH}
-                      stroke="#263844"
+                      stroke="rgba(255,255,255,0.35)"
                       strokeDasharray="3 3"
                     />
                   )}
@@ -440,7 +440,7 @@ function SignalKlineBody({
                         x={xOfIdx(i)}
                         y={height - 6}
                         textAnchor="middle"
-                        fill="#5C6873"
+                        fill="#A1A1AA"
                         fontSize="10"
                         fontFamily="monospace"
                       >
@@ -452,41 +452,41 @@ function SignalKlineBody({
 
               {/* 该标的买卖点流水明细 */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-[#0F0F0F]">该标的模拟账户买卖记录（共 {trades.length} 笔）</h4>
+                <h4 className="text-xs font-bold text-[#F4F4F5]">该标的模拟账户买卖记录（共 {trades.length} 笔）</h4>
                 {!trades.length ? (
-                  <p className="text-xs text-[#5C6873]">该标的尚无已触发的模拟买卖信号。</p>
+                  <p className="text-xs text-[#A1A1AA]">该标的尚无已触发的模拟买卖信号。</p>
                 ) : (
                   <div className="space-y-2">
                     {trades.map((tr) => (
                       <div
                         key={tr.id}
-                        className="rounded-xl border border-[#E4E4E8] bg-[#F8F8F8] p-3 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs"
+                        className="rounded-xl border border-white/10 bg-[#0D0D10] p-3 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs"
                       >
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-[#D71018]/[0.06] text-[#D71018] border border-[#D71018]/20 font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded bg-[#F43F5E]/[0.06] text-[#F43F5E] border border-[#F43F5E]/20 font-mono font-bold">
                               买入 {tr.buy_signal}
                             </span>
-                            <span className="font-mono text-[#0F0F0F] font-semibold">
+                            <span className="font-mono text-[#F4F4F5] font-semibold">
                               {tr.buy_date} {tr.buy_time} · ¥{tr.buy_price.toFixed(2)}
                             </span>
                             {tr.status === "CLOSED" && tr.sell_price ? (
                               <>
-                                <span className="text-[#5C6873]">→</span>
-                                <span className="px-2 py-0.5 rounded bg-[#0F0F0F] text-[#FFFFFF] font-mono font-bold">
+                                <span className="text-[#A1A1AA]">→</span>
+                                <span className="px-2 py-0.5 rounded bg-[#18181C] text-[#F4F4F5] font-mono font-bold">
                                   {SELL_LABEL_MAP[tr.sell_signal || ""] || tr.sell_signal || "卖出"}
                                 </span>
-                                <span className="font-mono text-[#0F0F0F] font-semibold">
+                                <span className="font-mono text-[#F4F4F5] font-semibold">
                                   {tr.sell_date} {tr.sell_time} · ¥{tr.sell_price.toFixed(2)}
                                 </span>
                               </>
                             ) : (
-                              <span className="px-2 py-0.5 rounded bg-[#E0E7D9]/55 text-[#184120] border border-[#184120]/15 text-[10px] font-semibold">
+                              <span className="px-2 py-0.5 rounded bg-[#18181C] text-[#F4F4F5] border border-white/15 text-[10px] font-semibold">
                                 持仓监控中 · 已持有 {tr.hold_days} 个交易日
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#5C6873]">
+                          <div className="text-[11px] text-[#A1A1AA]">
                             买入触发：{tr.buy_reason}
                             {tr.sell_reason ? ` ｜ 卖出触发：${tr.sell_reason}` : ""}
                           </div>
@@ -496,18 +496,18 @@ function SignalKlineBody({
                           <div className="text-right">
                             <div
                               className={`text-sm font-extrabold flex items-center gap-1 ${
-                                tr.pnl_pct >= 0 ? "text-[#D71018]" : "text-[#184120]"
+                                tr.pnl_pct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"
                               }`}
                             >
                               {tr.pnl_pct >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                               {tr.pnl_pct >= 0 ? `+${tr.pnl_pct.toFixed(2)}%` : `${tr.pnl_pct.toFixed(2)}%`}
                             </div>
-                            <div className="text-[10px] text-[#5C6873] flex items-center gap-2 justify-end">
+                            <div className="text-[10px] text-[#A1A1AA] flex items-center gap-2 justify-end">
                               <span className="inline-flex items-center gap-0.5">
-                                <ShieldAlert className="w-3 h-3 text-[#263844]" /> 止损 ¥{tr.stop_loss_price?.toFixed(2) ?? "--"}
+                                <ShieldAlert className="w-3 h-3 text-[#A1A1AA]" /> 止损 ¥{tr.stop_loss_price?.toFixed(2) ?? "--"}
                               </span>
                               <span className="inline-flex items-center gap-0.5">
-                                <Target className="w-3 h-3 text-[#184120]" /> 止盈 ¥{tr.take_profit_2?.toFixed(2) ?? "--"}
+                                <Target className="w-3 h-3 text-[#F4F4F5]" /> 止盈 ¥{tr.take_profit_2?.toFixed(2) ?? "--"}
                               </span>
                             </div>
                           </div>

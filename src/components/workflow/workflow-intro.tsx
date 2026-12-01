@@ -20,7 +20,6 @@ function getRandomInspirations(count = 4): WorkflowInspiration[] {
 }
 
 export const WorkflowIntro = React.memo(function WorkflowIntro({ onSelectPreset }: WorkflowIntroProps) {
-  // 服务端与客户端初次渲染保持完全一致避免水合错误 (React error #418)，挂载后立即随机抽取 4 个赛道灵感，确保用户每次进入页面展示均不相同
   const [inspirations, setInspirations] = useState<WorkflowInspiration[]>(INITIAL_INSPIRATIONS);
   const [isRotating, setIsRotating] = useState(false);
 
@@ -34,96 +33,85 @@ export const WorkflowIntro = React.memo(function WorkflowIntro({ onSelectPreset 
   const handleRefresh = () => {
     setIsRotating(true);
     setInspirations(getRandomInspirations(4));
-    setTimeout(() => setIsRotating(false), 500);
+    setTimeout(() => setIsRotating(false), 400);
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[#E4E4E8] border-t-4 border-t-[#042328] bg-[#FFFFFF]/95 p-6 md:p-8 shadow-[0_8px_28px_-8px_rgba(4,35,40,0.08)]">
-      {/* 装饰光斑背景 */}
-
-      <div className="relative z-10 space-y-6">
-        {/* 顶部标签与标题 */}
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#184120]/20 bg-[#E0E7D9]/70 px-3.5 py-1 text-xs font-semibold text-[#184120]">
-            <Sparkles className="h-3.5 w-3.5 text-[#184120] animate-pulse" />
-            <span>工业级内容生产流水线 · 电影级视觉分镜与角色立绘</span>
+    <div className="rounded-[10px] border border-white/10 border-t-[3px] border-t-[#38BDF8] bg-[#111114] p-5 md:p-6">
+      <div className="space-y-5">
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-2 rounded-[6px] border border-white/10 bg-[#0D0D10] px-3 py-1 text-xs font-mono text-[#38BDF8]">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>工业级内容流水线 · 电影级视觉分镜与角色立绘</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#0F0F0F]">
-            自动化小说与{" "}
-            <span className="text-gradient">AI 视频分镜工业化工作流</span>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F4F4F5]">
+            自动化小说与 AI 视频分镜流式工作台
           </h1>
 
-          <p className="max-w-3xl text-sm sm:text-base text-[#282828] leading-relaxed">
-            将初始故事灵感无缝转化为高商业价值的网文全案与电影级视频分镜。
-            贯穿<strong>「世界观细纲 Bible」</strong>、<strong>「长文本连续正文」</strong>、
-            <strong>「主角立绘与电影海报」</strong>、<strong>「可灵/Runway 分镜提示词」</strong>、
-            <strong>「去 AI 味短句重构」</strong>与<strong>「云端书架资产绑定」</strong>工业节点。
+          <p className="max-w-3xl text-sm text-[#A1A1AA] leading-relaxed">
+            将初始灵感转化为网文全案与电影级分镜：涵盖世界观细纲 Bible、连续正文级联、主角立绘海报、可灵/Runway 分镜 Prompt、去 AI 味短句精修与云端书架绑定。
           </p>
         </div>
 
-        {/* 工业化核心特性微徽标 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E0E7D9] bg-[#F8F8F4] p-3 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E0E7D9] text-[#184120]">
-              <Layers className="h-4 w-4" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="flex items-center gap-2.5 rounded-[8px] border border-white/[0.08] bg-[#0D0D10] p-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#18181C] border border-white/10 text-[#38BDF8]">
+              <Layers className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-[#0F0F0F]">上下文接力</p>
-              <p className="text-[11px] text-[#5C6873]">事实滚动摘要记忆</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#D8D8E4] bg-[#F2F7F9]/60 p-3 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844]">
-              <Clapperboard className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#0F0F0F]">电影级分镜</p>
-              <p className="text-[11px] text-[#5C6873]">高精度中英视频Prompt</p>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#F4F4F5]">上下文接力</p>
+              <p className="text-xs text-[#A1A1AA] truncate">事实滚动记忆</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E0E7D9] bg-[#FFFFF2] p-3 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#042328] text-[#E1F209]">
-              <Zap className="h-4 w-4" />
+          <div className="flex items-center gap-2.5 rounded-[8px] border border-white/[0.08] bg-[#0D0D10] p-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#18181C] border border-white/10 text-[#38BDF8]">
+              <Clapperboard className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-[#0F0F0F]">去 AI 味短句</p>
-              <p className="text-[11px] text-[#5C6873]">15字短句+对白攻击性</p>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#F4F4F5]">电影级分镜</p>
+              <p className="text-xs text-[#A1A1AA] truncate">中英视频 Prompt</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF] p-3 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E0E7D9]/75 text-[#184120]">
-              <Cpu className="h-4 w-4" />
+          <div className="flex items-center gap-2.5 rounded-[8px] border border-white/[0.08] bg-[#0D0D10] p-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#18181C] border border-white/10 text-[#38BDF8]">
+              <Zap className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-[#0F0F0F]">云端书架绑定</p>
-              <p className="text-[11px] text-[#5C6873]">专属账户全资产持久化</p>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#F4F4F5]">去 AI 味短句</p>
+              <p className="text-xs text-[#A1A1AA] truncate">15字短句精修</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 rounded-[8px] border border-white/[0.08] bg-[#0D0D10] p-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#18181C] border border-white/10 text-[#38BDF8]">
+              <Cpu className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#F4F4F5]">云端书架绑定</p>
+              <p className="text-xs text-[#A1A1AA] truncate">多小说持久化</p>
             </div>
           </div>
         </div>
 
-        {/* 100+ 随机推荐赛道灵感（支持手动刷新） */}
-        <div className="pt-2">
-          <div className="flex items-center justify-between mb-2.5">
+        <div className="pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#042328]">
-                100+ 爆款赛道灵感库（点击一键载入设定）
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#F4F4F5]">
+                100+ 爆款赛道灵感库（点击载入设定）
               </span>
-              <span className="text-[10px] text-[#5C6873] font-mono">随机抽取中</span>
             </div>
             <button
               type="button"
               onClick={handleRefresh}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844] hover:text-[#042328] hover:border-[#184120]/40 text-xs font-medium shadow-2xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#18181C] border border-white/10 text-[#F4F4F5] hover:border-white/25 text-xs font-medium cursor-pointer"
               title="换一批爆款灵感"
             >
               <RotateCw
-                className={`w-3.5 h-3.5 transition-transform duration-500 ${
-                  isRotating ? "rotate-180 text-[#184120]" : ""
-                }`}
+                className={`w-3.5 h-3.5 transition-transform duration-300 ${isRotating ? "rotate-180 text-[#38BDF8]" : ""}`}
+                aria-hidden="true"
               />
               <span>换一批灵感</span>
             </button>
@@ -135,25 +123,21 @@ export const WorkflowIntro = React.memo(function WorkflowIntro({ onSelectPreset 
                 key={preset.id}
                 type="button"
                 onClick={() => onSelectPreset?.(preset.prompt, preset.genre, preset.style)}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[#E4E4E8] bg-[#F8F8F4] p-3.5 text-left transition-all hover:border-[#184120]/40 hover:bg-[#FFFFFF] hover:shadow-sm cursor-pointer"
+                className="group relative flex flex-col justify-between rounded-[8px] border border-white/[0.08] bg-[#0D0D10] p-3.5 text-left hover:border-white/20 hover:bg-[#18181C] cursor-pointer"
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-md bg-[#E0E7D9]/75 px-2 py-0.5 text-[10px] font-medium text-[#184120]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-[4px] bg-[#18181C] border border-white/10 px-2 py-0.5 text-[11px] font-medium text-[#38BDF8]">
                       {preset.genre}
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#5C6873] group-hover:text-[#184120] group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#A1A1AA] group-hover:text-[#38BDF8]" aria-hidden="true" />
                   </div>
-                  <h2 className="text-xs font-bold text-[#0F0F0F] group-hover:text-[#042328] transition-colors">
-                    {preset.title}
-                  </h2>
-                  <p className="line-clamp-2 text-[11px] text-[#5C6873] leading-relaxed">
-                    {preset.prompt}
-                  </p>
+                  <h2 className="text-xs font-semibold text-[#F4F4F5]">{preset.title}</h2>
+                  <p className="line-clamp-2 text-xs text-[#A1A1AA] leading-relaxed">{preset.prompt}</p>
                 </div>
-                <div className="mt-2 pt-2 border-t border-[#E4E4E8] flex items-center justify-between text-[10px] text-[#5C6873]">
+                <div className="mt-2.5 pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#A1A1AA]">
                   <span className="truncate max-w-[150px]">{preset.protagonist}</span>
-                  <span className="text-[#184120] font-semibold group-hover:underline">载入 &rarr;</span>
+                  <span className="text-[#38BDF8] font-medium">载入 →</span>
                 </div>
               </button>
             ))}

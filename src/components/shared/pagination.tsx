@@ -57,7 +57,7 @@ export function Pagination({
       <button
         onClick={() => handlePageClick(currentPage - 1)}
         disabled={currentPage === 1}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-900/10 bg-white/80 text-foreground transition shadow-sm hover:bg-white hover:border-slate-900/20 disabled:pointer-events-none disabled:opacity-30"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#111114] text-foreground transition shadow-sm hover:bg-[#111114] hover:border-white/10 disabled:pointer-events-none disabled:opacity-30"
         title="上一页"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -87,7 +87,7 @@ export function Pagination({
               className={`inline-flex h-10 min-w-[40px] px-3 items-center justify-center rounded-xl text-sm font-medium transition shadow-sm ${
                 isActive
                   ? "bg-slate-900 text-white shadow-slate-900/20 shadow-md font-semibold"
-                  : "border border-slate-900/8 bg-white/80 text-foreground hover:bg-white hover:border-slate-900/20"
+                  : "border border-white/10 bg-[#111114] text-foreground hover:bg-[#111114] hover:border-white/10"
               }`}
             >
               {pageNum}
@@ -100,7 +100,7 @@ export function Pagination({
       <button
         onClick={() => handlePageClick(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-900/10 bg-white/80 text-foreground transition shadow-sm hover:bg-white hover:border-slate-900/20 disabled:pointer-events-none disabled:opacity-30"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#111114] text-foreground transition shadow-sm hover:bg-[#111114] hover:border-white/10 disabled:pointer-events-none disabled:opacity-30"
         title="下一页"
       >
         <ChevronRight className="h-5 w-5" />

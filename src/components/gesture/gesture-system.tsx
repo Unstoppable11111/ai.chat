@@ -486,7 +486,7 @@ export function GestureSystem() {
             if (Math.abs(dx) > 35 && now - lastWaveTimeRef.current > 1200) {
               lastWaveTimeRef.current = now;
               touchStateRef.current.pulseStrength = 1.4;
-              setCurrentGestureText("👋 快速挥手 · 能量爆发脉冲");
+              setCurrentGestureText("快速挥手 · 能量爆发脉冲");
               // 自动轮换形状
               const currentIdx = SHAPES.findIndex((s) => s.id === currentShape);
               const nextShape = SHAPES[(currentIdx + 1) % SHAPES.length].id;
@@ -506,7 +506,7 @@ export function GestureSystem() {
               ctx.font = "bold 10px monospace";
               ctx.fillText("FIST PINCH [COMPRESS]", minX + 2, minY - 4);
             } else {
-              setCurrentGestureText("🎯 手掌导引中 · 粒子随动");
+              setCurrentGestureText("手掌导引中 · 粒子随动");
               ctx.fillStyle = "#00f0ff";
               ctx.font = "bold 10px monospace";
               ctx.fillText("TRACKING...", minX + 2, minY - 4);
@@ -935,7 +935,7 @@ export function GestureSystem() {
       {/* 错误提示浮层 */}
       {cameraError && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-200 text-xs shadow-xl backdrop-blur-md animate-fade-in">
-          ⚠️ {cameraError}，已自动平滑降级至「全触控手势模式」
+          {cameraError}，已自动平滑降级至「全触控手势模式」
         </div>
       )}
 
@@ -955,7 +955,7 @@ export function GestureSystem() {
                   className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/30 font-bold"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                      : "text-[#A1A1AA] hover:text-slate-200 hover:bg-slate-800/60"
                   }`}
                   title={item.description}
                 >
@@ -1005,7 +1005,7 @@ export function GestureSystem() {
             <button
               type="button"
               onClick={() => setIsUIPanelOpen(false)}
-              className="text-slate-400 hover:text-white p-1"
+              className="text-[#A1A1AA] hover:text-white p-1"
             >
               <ChevronUp className="w-4 h-4" />
             </button>
@@ -1013,7 +1013,7 @@ export function GestureSystem() {
 
           {/* 颜色主题预设选择 */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
               <span>粒子色彩主题</span>
               <span className="text-cyan-400 font-mono">{COLOR_PRESETS[colorIndex].name}</span>
             </div>
@@ -1037,7 +1037,7 @@ export function GestureSystem() {
 
           {/* 粒子粗细调节滑块 */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
               <span>粒子光晕半径</span>
               <span className="font-mono text-cyan-400">{particleSize.toFixed(1)}px</span>
             </div>
@@ -1055,26 +1055,26 @@ export function GestureSystem() {
           {/* 当前音乐信息与静音切换 */}
           <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-slate-400 truncate max-w-[170px]">
-                🎵 {MUSIC_PLAYLIST[currentTrackIndex].title}
+              <span className="text-[#A1A1AA] truncate max-w-[170px]">
+                {MUSIC_PLAYLIST[currentTrackIndex].title}
               </span>
               <button
                 type="button"
                 onClick={() => setIsMuted(!isMuted)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#A1A1AA] hover:text-white"
                 title={isMuted ? "解除静音" : "静音"}
               >
                 {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-cyan-400" />}
               </button>
             </div>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] text-[#A1A1AA]">
               实时提取音乐低频与高频能量，直接调制粒子膨胀与表面流体扰动。
             </p>
           </div>
 
           {/* 移动端与桌面端交互操作指南 */}
-          <div className="pt-2 border-t border-slate-800/80 space-y-1 text-[11px] text-slate-400 leading-relaxed">
-            <p className="font-semibold text-slate-300">💡 触控与操作技巧：</p>
+          <div className="pt-2 border-t border-slate-800/80 space-y-1 text-[11px] text-[#A1A1AA] leading-relaxed">
+            <p className="font-semibold text-slate-300">触控与操作技巧：</p>
             <p>• <strong>单指滑动</strong>：360° 旋转三维视角</p>
             <p>• <strong>双指捏合/鼠标滚轮</strong>：平滑缩放视距</p>
             <p>• <strong>点击/划动</strong>：指尖引力场粒子吸附</p>

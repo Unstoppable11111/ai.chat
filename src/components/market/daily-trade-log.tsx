@@ -46,7 +46,7 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
           <span className="text-xs font-bold text-white font-mono uppercase tracking-wider">
             DAILY LOG · 当日交易日志
           </span>
-          <span className="text-[10px] font-mono text-slate-400 bg-black/40 px-2 py-0.5 rounded border border-white/10">
+          <span className="text-[10px] font-mono text-[#A1A1AA] bg-black/40 px-2 py-0.5 rounded border border-white/10">
             {todayDate}
           </span>
         </div>
@@ -56,11 +56,11 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
             {isAcctUp ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
             当日收益 {fmt(dailyAcctChangePct)}
           </span>
-          <span className="text-slate-600">|</span>
+          <span className="text-[#A1A1AA]">|</span>
           <span className={`${isBenchUp ? "text-rose-300/80" : "text-emerald-300/80"}`}>
             沪深300 {fmt(benchPct)}
           </span>
-          <span className="text-slate-600">|</span>
+          <span className="text-[#A1A1AA]">|</span>
           <span className="text-cyan-300 font-bold">
             总资产 ¥{fmtMoney(account.total_equity)}
           </span>
@@ -83,17 +83,17 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
       {/* 当日净值摘要 */}
       <div className="grid grid-cols-3 gap-0 divide-x divide-cyan-900/30 px-0 border-b border-cyan-900/30">
         <div className="px-4 py-2 text-center">
-          <div className="text-[10px] text-slate-400 font-mono">当日盈亏（元）</div>
+          <div className="text-[10px] text-[#A1A1AA] font-mono">当日盈亏（元）</div>
           <div className={`text-sm font-black font-mono ${account.today_pnl >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
             {account.today_pnl >= 0 ? "+" : ""}{fmtMoney(account.today_pnl)}
           </div>
         </div>
         <div className="px-4 py-2 text-center">
-          <div className="text-[10px] text-slate-400 font-mono">当前净值</div>
+          <div className="text-[10px] text-[#A1A1AA] font-mono">当前净值</div>
           <div className="text-sm font-black text-white font-mono">¥{fmtMoney(account.total_equity)}</div>
         </div>
         <div className="px-4 py-2 text-center">
-          <div className="text-[10px] text-slate-400 font-mono">累计收益</div>
+          <div className="text-[10px] text-[#A1A1AA] font-mono">累计收益</div>
           <div className={`text-sm font-black font-mono ${account.total_return_pct >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
             {fmt(account.total_return_pct)}
           </div>
@@ -103,8 +103,8 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
       {/* 当日操作记录 */}
       <div className="p-3">
         {todayEvents.length === 0 ? (
-          <div className="py-3 text-center text-[11px] text-slate-500 font-mono">
-            {account.positions.length === 0 ? "🛡️ 今日空仓休息，无交易操作" : "今日无买卖记录，继续持仓观察"}
+          <div className="py-3 text-center text-[11px] text-[#A1A1AA] font-mono">
+            {account.positions.length === 0 ? "今日空仓休息，无交易操作" : "今日无买卖记录，继续持仓观察"}
           </div>
         ) : (
           <div className="space-y-1.5">
@@ -117,11 +117,11 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
                 <TrendingUp className="w-3 h-3 text-rose-400 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <span className="text-xs font-bold text-white">{ev.stock_name}</span>
-                  <span className="text-[10px] text-slate-400 ml-1 font-mono">{ev.stock_code}</span>
+                  <span className="text-[10px] text-[#A1A1AA] ml-1 font-mono">{ev.stock_code}</span>
                 </div>
                 <div className="flex items-center gap-3 text-[11px] font-mono text-slate-300 flex-shrink-0">
                   <span>¥{ev.price.toFixed(2)}</span>
-                  <span className="text-slate-500">×</span>
+                  <span className="text-[#A1A1AA]">×</span>
                   <span>{ev.shares}股</span>
                   <span className="text-rose-300 font-bold">¥{fmtMoney(ev.amount)}</span>
                 </div>
@@ -140,11 +140,11 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
                   <TrendingDown className="w-3 h-3 text-emerald-400 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <span className="text-xs font-bold text-white">{ev.stock_name}</span>
-                    <span className="text-[10px] text-slate-400 ml-1 font-mono">{ev.stock_code}</span>
+                    <span className="text-[10px] text-[#A1A1AA] ml-1 font-mono">{ev.stock_code}</span>
                   </div>
                   <div className="flex items-center gap-3 text-[11px] font-mono flex-shrink-0">
                     <span className="text-slate-300">¥{ev.price.toFixed(2)}</span>
-                    <span className="text-slate-500">×</span>
+                    <span className="text-[#A1A1AA]">×</span>
                     <span className="text-slate-300">{ev.shares}股</span>
                     {ev.pnl_amount !== undefined && (
                       <span className={`font-bold ${isWin ? "text-rose-400" : "text-emerald-400"}`}>
@@ -170,8 +170,8 @@ export function DailyTradeLog({ account, benchmarkPct }: DailyTradeLogProps) {
                 <div key={pos.code} className="flex items-center justify-between px-3 py-1.5 text-[11px] font-mono">
                   <div className="flex items-center gap-1.5">
                     <span className="text-white font-bold">{pos.name}</span>
-                    <span className="text-slate-500">{pos.code}</span>
-                    <span className="text-slate-400 text-[10px]">×{pos.shares}股</span>
+                    <span className="text-[#A1A1AA]">{pos.code}</span>
+                    <span className="text-[#A1A1AA] text-[10px]">×{pos.shares}股</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-slate-300">¥{(pos.current_price ?? pos.cost_price).toFixed(2)}</span>

@@ -31,8 +31,8 @@ export function ProjectsExplorer({ items }: ProjectsExplorerProps) {
   return (
     <div className="space-y-8">
       {/* 科技感项目控制台状态栏 */}
-      <div className="glass-panel p-5 sm:p-6 rounded-[28px] border border-slate-900/10 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-900/5">
+      <div className="glass-panel p-5 sm:p-6 rounded-[28px] border border-white/10 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-2 font-mono text-xs text-brand-cyan font-semibold uppercase tracking-wider">
             <FolderGit2 className="w-4 h-4 text-brand-cyan" />
             <span>PROJECT REPOSITORY // ARCHIVE MATRIX</span>
@@ -57,7 +57,7 @@ export function ProjectsExplorer({ items }: ProjectsExplorerProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜索项目名称、技术栈、架构关键词..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-900/10 bg-white/80 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-cyan/30 focus:border-brand-cyan transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-white/10 bg-[#111114] text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:ring-2 focus:ring-brand-cyan/30 focus:border-brand-cyan transition-all"
             />
           </div>
 
@@ -72,7 +72,7 @@ export function ProjectsExplorer({ items }: ProjectsExplorerProps) {
                   className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer ${
                     isSelected
                       ? "text-white font-semibold"
-                      : "bg-white/70 border border-slate-900/8 text-muted-foreground hover:bg-white hover:text-foreground"
+                      : "bg-[#111114] border border-white/10 text-muted-foreground hover:bg-[#111114] hover:text-foreground"
                   }`}
                 >
                   {isSelected && (
@@ -100,10 +100,10 @@ export function ProjectsExplorer({ items }: ProjectsExplorerProps) {
           ))}
         </div>
       ) : (
-        <div className="py-16 text-center rounded-3xl border border-dashed border-slate-200 bg-white/40">
-          <Layers className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-600">未找到符合条件的精选项目</p>
-          <p className="text-xs text-slate-400 mt-1">请尝试更换检索关键词或重置筛选类别</p>
+        <div className="py-16 text-center rounded-3xl border border-dashed border-white/10 bg-[#111114]">
+          <Layers className="w-8 h-8 text-[#A1A1AA] mx-auto mb-2" />
+          <p className="text-sm font-medium text-[#A1A1AA]">未找到符合条件的精选项目</p>
+          <p className="text-xs text-[#A1A1AA] mt-1">请尝试更换检索关键词或重置筛选类别</p>
           <button
             type="button"
             onClick={() => {

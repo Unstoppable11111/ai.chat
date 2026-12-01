@@ -320,7 +320,7 @@ export function CyberHackTerminal() {
 
           <div className="hidden md:flex items-center gap-2 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-800">
             <ShieldAlert className={`w-3.5 h-3.5 ${traceLevel > 50 ? "text-rose-500 animate-pulse" : "text-emerald-400"}`} />
-            <span className="text-slate-400">TRACE:</span>
+            <span className="text-[#A1A1AA]">TRACE:</span>
             <span className={traceLevel > 50 ? "text-rose-400 font-bold" : "text-slate-200"}>{traceLevel}%</span>
           </div>
         </div>
@@ -343,7 +343,7 @@ export function CyberHackTerminal() {
             className="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition"
             title={isAudioEnabled ? "静音音效" : "开启键盘打字与渗透蜂鸣声"}
           >
-            {isAudioEnabled ? <Volume2 className="w-3.5 h-3.5 text-cyan-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" />}
+            {isAudioEnabled ? <Volume2 className="w-3.5 h-3.5 text-cyan-400" /> : <VolumeX className="w-3.5 h-3.5 text-[#A1A1AA]" />}
           </button>
 
           {/* 全屏切换 */}
@@ -391,7 +391,7 @@ export function CyberHackTerminal() {
 
       {/* 快捷命令按键栏 (针对移动端及快速上手) */}
       <div className="relative z-10 px-3 py-1.5 bg-slate-900/80 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <span className="text-[10px] text-slate-500 font-bold uppercase shrink-0">快捷指令:</span>
+        <span className="text-[10px] text-[#A1A1AA] font-bold uppercase shrink-0">快捷指令:</span>
         <button
           type="button"
           onClick={() => executeCommand("scan")}
@@ -447,7 +447,7 @@ export function CyberHackTerminal() {
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           placeholder="输入渗透指令 (输入 help 获取指南)..."
-          className="flex-1 bg-transparent text-slate-100 outline-none font-mono text-xs placeholder:text-slate-600"
+          className="flex-1 bg-transparent text-slate-100 focus-visible:outline-2 focus-visible:outline-[#38BDF8] font-mono text-xs placeholder:text-[#A1A1AA]"
           autoFocus
           spellCheck={false}
           autoComplete="off"

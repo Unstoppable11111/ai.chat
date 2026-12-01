@@ -563,9 +563,9 @@ export default function IntroExperience() {
 
       {/* Completion placeholder */}
       {complete && (
-        <div className="fixed inset-0 flex items-center justify-center z-20 bg-white/95">
+        <div className="fixed inset-0 flex items-center justify-center z-20 bg-[#111114]">
           <h1
-            className="text-4xl md:text-6xl font-extralight tracking-[0.2em] text-neutral-900"
+            className="text-4xl md:text-6xl font-extralight tracking-[0.2em] text-[#F4F4F5]"
             style={{ fontFamily: "var(--font-geist-sans)" }}
           >
             THE NEXT WORLD

@@ -816,24 +816,24 @@ export default function WorkflowPage() {
       />
 
       {saveError && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/12 p-4 text-sm text-[#F59E0B]">
           <span>{saveError}</span>
           <button type="button" onClick={() => void retrySaves()} className="inline-flex items-center gap-1 font-semibold"><RefreshCw className="h-4 w-4" />重试保存</button>
         </div>
       )}
-      {projectLoading && <p role="status" className="text-sm text-slate-600">正在加载小说正文...</p>}
+      {projectLoading && <p role="status" className="text-sm text-[#A1A1AA]">正在加载小说正文...</p>}
 
       {/* 错误提示横幅 */}
       {errorMessage && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-800 shadow-2xs animate-in fade-in">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#F43F5E]/30 bg-[#F43F5E]/12 p-4 text-xs sm:text-sm text-[#F43F5E] shadow-2xs animate-in fade-in">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#F43F5E]" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            className="rounded-lg px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+            className="rounded-lg px-2 py-1 text-xs font-semibold text-[#F43F5E] hover:bg-[#F43F5E]/12 cursor-pointer"
           >
             关闭
           </button>
@@ -845,14 +845,14 @@ export default function WorkflowPage() {
         {/* 左栏：小说专属创作参数面板 (占 4 列) */}
         <div className="lg:col-span-4 space-y-5">
           {/* 输入控制台卡片 */}
-          <div className="rounded-3xl border border-slate-900/10 bg-white/80 p-5 shadow-xs  space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
+          <div className="rounded-3xl border border-white/10 bg-[#111114] p-5 shadow-xs  space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-700">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/10 text-[#38BDF8]">
                   <Compass className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-[#F4F4F5]">
                     {bible?.title ? `《${bible.title}》参数绑定` : "小说专属创作参数"}
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
@@ -872,7 +872,7 @@ export default function WorkflowPage() {
                   setIsConfigOpen(true);
                 }}
                 disabled={isRunning}
-                className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-cyan-500/40 hover:text-cyan-700 transition-all shadow-2xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#111114] px-2.5 py-1.5 text-xs font-medium text-[#D4D4D8] hover:border-cyan-500/40 hover:text-[#38BDF8] transition-all shadow-2xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Sliders className="h-3.5 w-3.5" />
                 <span>配置参数</span>
@@ -882,24 +882,24 @@ export default function WorkflowPage() {
             {/* 灵感输入框 */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700">核心灵感与设定</label>
+                <label className="text-xs font-semibold text-[#D4D4D8]">核心灵感与设定</label>
                 {currentProjectId ? (
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-cyan-700 bg-cyan-50 px-1.5 py-0.2 rounded font-mono">
+                    <span className="text-[10px] text-[#38BDF8] bg-[#38BDF8]/12 px-1.5 py-0.2 rounded font-mono">
                       已绑定当前书目
                     </span>
                     <button
                       type="button"
                       onClick={handleCreateNew}
                       disabled={isRunning}
-                      className="text-[10px] text-blue-600 hover:text-blue-800 underline cursor-pointer disabled:opacity-50"
+                      className="text-[10px] text-[#38BDF8] hover:text-[#38BDF8] underline cursor-pointer disabled:opacity-50"
                       title="清空当前书籍，创作一本全新的独立小说"
                     >
                       [新建新书]
                     </button>
                   </div>
                 ) : (
-                  <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded font-medium">
+                  <span className="text-[10px] text-[#10B981] bg-[#10B981]/12 px-1.5 py-0.2 rounded font-medium">
                     全新小说草稿
                   </span>
                 )}
@@ -913,7 +913,7 @@ export default function WorkflowPage() {
                 onBlur={handlePromptBlur}
                 disabled={isRunning}
                 placeholder="在此输入故事初始构思、核心悬念或反转设定...（例如：外科医生获得三秒时空回溯能力，在救女过程中卷入跨国活体长生阴谋）"
-                className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-cyan-500 focus:outline-hidden disabled:bg-slate-50 transition-all resize-none shadow-2xs leading-relaxed"
+                className="w-full rounded-2xl border border-white/10 bg-[#111114] p-3.5 text-xs sm:text-sm text-[#E4E4E7] placeholder:text-[#A1A1AA] focus:border-cyan-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8] disabled:bg-[#0D0D10] transition-all resize-none shadow-2xs leading-relaxed"
               />
             </div>
 
@@ -945,7 +945,7 @@ export default function WorkflowPage() {
                         <button
                           type="button"
                           onClick={() => handleStartPipeline({ isNew: true })}
-                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-cyan-500 hover:text-cyan-700 shadow-2xs transition-all cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs font-semibold text-[#D4D4D8] hover:border-cyan-500 hover:text-[#38BDF8] shadow-2xs transition-all cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           <span>创作全新小说</span>
@@ -953,7 +953,7 @@ export default function WorkflowPage() {
                         <button
                           type="button"
                           onClick={() => handleStartPipeline({ isNew: true })}
-                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-amber-500 hover:text-amber-700 shadow-2xs transition-all cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs font-semibold text-[#D4D4D8] hover:border-amber-500 hover:text-[#F59E0B] shadow-2xs transition-all cursor-pointer"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                           <span>重写新版本</span>
@@ -962,7 +962,7 @@ export default function WorkflowPage() {
                           <button
                             type="button"
                             onClick={handleExportJson}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 shadow-2xs cursor-pointer shrink-0"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#111114] text-[#A1A1AA] hover:text-[#F4F4F5] shadow-2xs cursor-pointer shrink-0"
                             title="导出全套工程 JSON"
                           >
                             <Download className="h-4 w-4" />
@@ -986,7 +986,7 @@ export default function WorkflowPage() {
                           <button
                             type="button"
                             onClick={() => handleStartPipeline({ isNew: true })}
-                            className="flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-semibold text-slate-700 hover:border-amber-500 hover:text-amber-700 shadow-2xs transition-all cursor-pointer"
+                            className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-[#111114] px-3.5 py-3 text-xs font-semibold text-[#D4D4D8] hover:border-amber-500 hover:text-[#F59E0B] shadow-2xs transition-all cursor-pointer"
                             title="创建独立的新版本并重新生成，保留原小说"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
@@ -1009,7 +1009,7 @@ export default function WorkflowPage() {
                         <button
                           type="button"
                           onClick={handleExportJson}
-                          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-all shadow-2xs cursor-pointer shrink-0"
+                          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-[#111114] text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-white/15 transition-all shadow-2xs cursor-pointer shrink-0"
                           title="导出全套工程 JSON"
                         >
                           <Download className="h-4 w-4" />
@@ -1034,7 +1034,7 @@ export default function WorkflowPage() {
         {/* 右栏：章节信息与多维视窗看板 (占 8 列) */}
         <div className="lg:col-span-8 min-w-0 flex flex-col space-y-4">
           {/* 右栏顶部 Tab 切换胶囊 */}
-          <div className="max-w-full min-w-0 border-b border-slate-200/80 pb-2.5 overflow-x-auto hide-scrollbar">
+          <div className="max-w-full min-w-0 border-b border-white/10 pb-2.5 overflow-x-auto hide-scrollbar">
             <div className="flex w-max min-w-max items-center gap-2">
               <button
                 type="button"
@@ -1042,7 +1042,7 @@ export default function WorkflowPage() {
                 className={`relative flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "novel"
                     ? "text-white"
-                    : "text-slate-600 hover:bg-white"
+                    : "text-[#A1A1AA] hover:bg-[#111114]"
                 }`}
               >
                 {activeTab === "novel" && (
@@ -1067,7 +1067,7 @@ export default function WorkflowPage() {
                 className={`relative flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "video"
                     ? "text-white"
-                    : "text-slate-600 hover:bg-white"
+                    : "text-[#A1A1AA] hover:bg-[#111114]"
                 }`}
               >
                 {activeTab === "video" && (
@@ -1092,7 +1092,7 @@ export default function WorkflowPage() {
                 className={`relative flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "assets"
                     ? "text-white"
-                    : "text-slate-600 hover:bg-white"
+                    : "text-[#A1A1AA] hover:bg-[#111114]"
                 }`}
               >
                 {activeTab === "assets" && (
@@ -1117,7 +1117,7 @@ export default function WorkflowPage() {
                 className={`relative flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "pitch"
                     ? "text-white"
-                    : "text-slate-600 hover:bg-white"
+                    : "text-[#A1A1AA] hover:bg-[#111114]"
                 }`}
               >
                 {activeTab === "pitch" && (
@@ -1140,7 +1140,7 @@ export default function WorkflowPage() {
                 className={`relative flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === "bible"
                     ? "text-white"
-                    : "text-slate-600 hover:bg-white"
+                    : "text-[#A1A1AA] hover:bg-[#111114]"
                 }`}
               >
                 {activeTab === "bible" && (
@@ -1212,10 +1212,10 @@ export default function WorkflowPage() {
             {activeTab === "pitch" && <PitchCard pitch={pitch} />}
 
             {activeTab === "bible" && (
-              <div className="rounded-3xl border border-slate-900/10 bg-white/90 p-5 shadow-xs  space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
+              <div className="rounded-3xl border border-white/10 bg-[#111114] p-5 shadow-xs  space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-[#F4F4F5]">
                       作品设定集与人物卡 (Bible)
                     </h2>
                     <p className="text-[11px] text-muted-foreground">
@@ -1223,7 +1223,7 @@ export default function WorkflowPage() {
                     </p>
                   </div>
                   {bible && (
-                    <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-xl border border-cyan-200">
+                    <span className="text-xs font-bold text-[#38BDF8] bg-[#38BDF8]/12 px-2.5 py-1 rounded-xl border border-[#38BDF8]/30">
                       《{bible.title}》
                     </span>
                   )}
@@ -1232,40 +1232,40 @@ export default function WorkflowPage() {
                 {bible ? (
                   <div className="space-y-4 text-xs">
                     {/* 一句话核心梗概 */}
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 space-y-1">
-                      <p className="font-bold text-slate-800">一句话核心钩子</p>
-                      <p className="text-slate-600">{bible.logline}</p>
+                    <div className="rounded-2xl border border-slate-100 bg-[#0D0D10] p-3.5 space-y-1">
+                      <p className="font-bold text-[#E4E4E7]">一句话核心钩子</p>
+                      <p className="text-[#A1A1AA]">{bible.logline}</p>
                     </div>
 
                     {/* 世界观 */}
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 space-y-1">
-                      <p className="font-bold text-slate-800">底层世界观与规则体系</p>
-                      <p className="text-slate-600 leading-relaxed">{bible.worldview}</p>
+                    <div className="rounded-2xl border border-slate-100 bg-[#0D0D10] p-3.5 space-y-1">
+                      <p className="font-bold text-[#E4E4E7]">底层世界观与规则体系</p>
+                      <p className="text-[#A1A1AA] leading-relaxed">{bible.worldview}</p>
                     </div>
 
                     {/* 人物卡 */}
                     <div className="space-y-2">
-                      <p className="font-bold text-slate-800">主要人物卡 ({bible.characters.length})</p>
+                      <p className="font-bold text-[#E4E4E7]">主要人物卡 ({bible.characters.length})</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {bible.characters.map((char, idx) => (
                           <div
                             key={idx}
-                            className="rounded-xl border border-slate-100 bg-white p-3 space-y-1"
+                            className="rounded-xl border border-slate-100 bg-[#111114] p-3 space-y-1"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-bold text-slate-900">{char.name}</span>
-                              <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
+                              <span className="font-bold text-[#F4F4F5]">{char.name}</span>
+                              <span className="text-[10px] bg-[#18181C] px-1.5 py-0.5 rounded text-[#A1A1AA]">
                                 {char.role}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-600">
+                            <p className="text-[11px] text-[#A1A1AA]">
                               <strong>性格：</strong>{char.personality}
                             </p>
-                            <p className="text-[11px] text-slate-600">
+                            <p className="text-[11px] text-[#A1A1AA]">
                               <strong>动机：</strong>{char.motivation}
                             </p>
                             {char.visual_traits && (
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-[11px] text-[#A1A1AA]">
                                 <strong>视觉：</strong>{char.visual_traits}
                               </p>
                             )}
@@ -1276,25 +1276,25 @@ export default function WorkflowPage() {
 
                     {/* 章节细纲 */}
                     <div className="space-y-2">
-                      <p className="font-bold text-slate-800">分章细纲 ({bible.outlines.length})</p>
+                      <p className="font-bold text-[#E4E4E7]">分章细纲 ({bible.outlines.length})</p>
                       <div className="space-y-2">
                         {bible.outlines.map((ot) => (
                           <div
                             key={ot.chapter_number}
-                            className="rounded-xl border border-slate-100 bg-white p-3 space-y-1"
+                            className="rounded-xl border border-slate-100 bg-[#111114] p-3 space-y-1"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-bold text-slate-900">
+                              <span className="font-bold text-[#F4F4F5]">
                                 第 {ot.chapter_number} 章：{ot.title}
                               </span>
                             </div>
-                            <p className="text-slate-600">
+                            <p className="text-[#A1A1AA]">
                               <strong>目标：</strong>{ot.goal}
                             </p>
-                            <p className="text-slate-600">
+                            <p className="text-[#A1A1AA]">
                               <strong>冲突：</strong>{ot.conflict}
                             </p>
-                            <p className="text-cyan-700">
+                            <p className="text-[#38BDF8]">
                               <strong>章末悬念：</strong>{ot.hook}
                             </p>
                           </div>
@@ -1303,7 +1303,7 @@ export default function WorkflowPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center p-8 text-center text-slate-400">
+                  <div className="flex flex-col items-center justify-center p-8 text-center text-[#A1A1AA]">
                     <BookOpen className="h-8 w-8 mb-2 opacity-50" />
                     <p className="text-xs">等待流水线 Step 1 生成作品设定集...</p>
                   </div>

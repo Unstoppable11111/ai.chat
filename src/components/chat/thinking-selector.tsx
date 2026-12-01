@@ -42,32 +42,32 @@ export function ThinkingSelector({
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "flex items-center gap-1.5 text-xs font-mono font-medium px-3 py-1.5 rounded-full border transition-all cursor-pointer select-none shadow-2xs outline-none",
+          "flex items-center gap-1.5 text-xs font-mono font-medium px-3 py-1.5 rounded-full border transition-all cursor-pointer select-none shadow-2xs focus-visible:outline-2 focus-visible:outline-[#38BDF8]",
           isOpen
-            ? "bg-[#042328] text-[#FFFFF2] border-[#042328] shadow-xs"
+            ? "bg-[#18181C] text-[#F4F4F5] border-white/20 shadow-xs"
             : current.id === "off"
-            ? "bg-[#FFFFFF]/95 text-[#5C6873] border-[#E4E4E8] hover:bg-[#F2F7F9] hover:text-[#263844]"
-            : "bg-[#F2F7F9] text-[#263844] border-[#263844]/25 hover:bg-[#E0E7D9]/55 hover:text-[#042328] font-semibold"
+            ? "bg-[#111114] text-[#A1A1AA] border-white/10 hover:bg-[#0D0D10] hover:text-[#A1A1AA]"
+            : "bg-[#0D0D10] text-[#A1A1AA] border-white/15 hover:bg-[#18181C] hover:text-[#F4F4F5] font-semibold"
         )}
         title="设置模型的思考推导深度 (Thinking Level)"
       >
-        <Cpu className={cn("h-3.5 w-3.5 shrink-0", isOpen ? "text-[#E1F209]" : current.id !== "off" ? "text-[#184120]" : "text-[#5C6873]")} />
+        <Cpu className={cn("h-3.5 w-3.5 shrink-0", isOpen ? "text-[#F4F4F5]" : current.id !== "off" ? "text-[#F4F4F5]" : "text-[#A1A1AA]")} />
         <span className="tracking-tight">{current.name}</span>
         <ChevronDown
           className={cn(
-            "h-3 w-3 text-[#5C6873] transition-transform duration-200 shrink-0",
-            isOpen && "rotate-180 text-[#FFFFF2]"
+            "h-3 w-3 text-[#A1A1AA] transition-transform duration-200 shrink-0",
+            isOpen && "rotate-180 text-[#F4F4F5]"
           )}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute bottom-full mb-2 left-0 z-50 w-64 rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF]/96 backdrop-blur-xl p-1.5 shadow-xl transition-all animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-2.5 py-1.5 border-b border-[#E4E4E8] flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#5C6873]">
+        <div className="absolute bottom-full mb-2 left-0 z-50 w-64 rounded-2xl border border-white/10 bg-[#111114] backdrop-blur-xl p-1.5 shadow-xl transition-all animate-in fade-in zoom-in-95 duration-150">
+          <div className="px-2.5 py-1.5 border-b border-white/10 flex items-center justify-between">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#A1A1AA]">
               THINKING LEVEL // 思考档位
             </span>
-            <span className="text-[10px] font-mono text-[#184120] font-semibold">原生支持</span>
+            <span className="text-[10px] font-mono text-[#F4F4F5] font-semibold">原生支持</span>
           </div>
 
           <div className="mt-1 space-y-1">
@@ -85,15 +85,15 @@ export function ThinkingSelector({
                   className={cn(
                     "w-full text-left p-2 rounded-xl transition-all flex items-center justify-between cursor-pointer",
                     isSelected
-                      ? "bg-[#E0E7D9]/65 text-[#042328] font-medium"
-                      : "hover:bg-[#F2F7F9] text-[#282828]"
+                      ? "bg-[#18181C] text-[#F4F4F5] font-medium"
+                      : "hover:bg-[#0D0D10] text-[#D4D4D8]"
                   )}
                 >
                   <div>
                     <div className="text-xs font-semibold">{level.name}</div>
-                    <div className="text-[10px] text-[#5C6873]">{level.desc}</div>
+                    <div className="text-[10px] text-[#A1A1AA]">{level.desc}</div>
                   </div>
-                  {isSelected && <Check className="h-3.5 w-3.5 text-[#184120] shrink-0" />}
+                  {isSelected && <Check className="h-3.5 w-3.5 text-[#F4F4F5] shrink-0" />}
                 </button>
               );
             })}

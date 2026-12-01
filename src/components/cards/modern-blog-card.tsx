@@ -29,7 +29,7 @@ export function ModernBlogCard({
       whileHover={reduceMotion ? undefined : { y: -6 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
     >
-      <SpotlightCard className="glass-panel flex flex-col h-full overflow-hidden rounded-[24px] border border-slate-900/8 bg-white/75 transition-all duration-300 hover:border-brand-cyan/30 hover:shadow-xl hover:shadow-brand-cyan/[0.06]">
+      <SpotlightCard className="glass-panel flex flex-col h-full overflow-hidden rounded-[24px] border border-white/10 bg-[#111114] transition-all duration-300 hover:border-brand-cyan/30 hover:shadow-xl hover:shadow-brand-cyan/[0.06]">
         <Link
           href={`${basePath}/${item.slug}`}
           className="flex flex-col h-full"
@@ -41,7 +41,7 @@ export function ModernBlogCard({
               alt={item.title}
               fill
               unoptimized
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              className="object-cover transition-transform duration-700 ease-out group-]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-transparent pointer-events-none" />
@@ -79,7 +79,7 @@ export function ModernBlogCard({
             </p>
 
             {/* 底部动态真实互动指标 */}
-            <div className="mt-auto pt-5 flex items-center justify-between border-t border-slate-900/6 text-xs text-muted-foreground font-mono">
+            <div className="mt-auto pt-5 flex items-center justify-between border-t border-white/10 text-xs text-muted-foreground font-mono">
               <div className="flex items-center gap-4">
                 <span className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
                   <Eye className="h-3.5 w-3.5 text-brand-cyan" />
@@ -91,8 +91,8 @@ export function ModernBlogCard({
                 </span>
               </div>
 
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-900/8 bg-white/80 text-muted-foreground shadow-sm transition-all duration-300 group-hover:bg-brand-cyan group-hover:border-brand-cyan group-hover:text-white group-hover:scale-110">
-                <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#111114] text-muted-foreground shadow-sm transition-all duration-300 group-hover:bg-brand-cyan group-hover:border-brand-cyan group-hover:text-white ">
+                <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group- transition-transform" />
               </span>
             </div>
           </div>

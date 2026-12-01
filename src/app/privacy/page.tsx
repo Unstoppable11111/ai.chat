@@ -56,7 +56,7 @@ export default function PrivacyPage() {
         {/* 顶部安全合规雷达 */}
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-xs font-mono font-medium">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10B981] text-xs font-mono font-medium">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -64,13 +64,13 @@ export default function PrivacyPage() {
               <span>DATA GOVERNANCE // ZERO-LEAK COMPLIANCE</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-slate-900/10 rounded-full px-3.5 py-1 bg-white/60 backdrop-blur-xs">
+            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
               <span className="flex items-center gap-1.5 text-foreground font-semibold">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                 <span>STORAGE: SALTED HASH ENCRYPTED</span>
               </span>
               <span className="text-slate-300">|</span>
-              <span className="text-emerald-600 font-semibold">SESSION: 8H AUTO-EXPIRE</span>
+              <span className="text-[#10B981] font-semibold">SESSION: 8H AUTO-EXPIRE</span>
             </div>
           </div>
 
@@ -89,18 +89,18 @@ export default function PrivacyPage() {
             return (
               <section
                 key={sec.title}
-                className="glass-panel rounded-[28px] p-6 sm:p-7 border border-slate-900/8 bg-white/75 hover:bg-white transition-all shadow-[0_4px_20px_rgba(15,23,42,0.02)]"
+                className="glass-panel rounded-[28px] p-6 sm:p-7 border border-white/10 bg-[#111114] hover:bg-[#111114] transition-all shadow-[0_4px_20px_rgba(15,23,42,0.02)]"
               >
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <span className="p-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-200">
+                    <span className="p-2 rounded-xl bg-[#18181C] text-[#E4E4E7] border border-white/10">
                       <Icon className="w-4 h-4 text-brand-cyan" />
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
                       {sec.title}
                     </h2>
                   </div>
-                  <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+                  <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#18181C] text-[#A1A1AA] border border-white/10">
                     {sec.tag}
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
             </div>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-slate-950 font-bold text-xs hover:bg-slate-100 transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111114] text-[#F4F4F5] font-bold text-xs hover:bg-[#18181C] transition-colors shrink-0"
             >
               <Mail className="w-3.5 h-3.5 text-brand-cyan" />
               <span>发送技术支持邮件</span>

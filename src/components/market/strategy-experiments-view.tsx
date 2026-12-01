@@ -67,19 +67,19 @@ export function StrategyExperimentsView({ experiment, accounts }: StrategyExperi
         {/* 实验参数元数据网格 */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
           <div className="p-3 rounded-xl bg-black/30 border border-white/5 space-y-1">
-            <span className="text-[10px] text-slate-400">实验周期</span>
+            <span className="text-[10px] text-[#A1A1AA]">实验周期</span>
             <div className="text-white font-bold">{experiment.period}</div>
           </div>
           <div className="p-3 rounded-xl bg-black/30 border border-white/5 space-y-1">
-            <span className="text-[10px] text-slate-400">初始资金 / 账户</span>
+            <span className="text-[10px] text-[#A1A1AA]">初始资金 / 账户</span>
             <div className="text-cyan-300 font-bold">¥ {experiment.initial_capital_per_account.toLocaleString()}</div>
           </div>
           <div className="p-3 rounded-xl bg-black/30 border border-white/5 space-y-1">
-            <span className="text-[10px] text-slate-400">统一交易成本模型</span>
+            <span className="text-[10px] text-[#A1A1AA]">统一交易成本模型</span>
             <div className="text-slate-200">佣万2.5 · 卖印千0.5 · 滑点万2</div>
           </div>
           <div className="p-3 rounded-xl bg-black/30 border border-white/5 space-y-1">
-            <span className="text-[10px] text-slate-400">股票池规则纪律</span>
+            <span className="text-[10px] text-[#A1A1AA]">股票池规则纪律</span>
             <div className="text-amber-300">非ST / 非科创板 / 严格T+1</div>
           </div>
         </div>
@@ -91,12 +91,12 @@ export function StrategyExperimentsView({ experiment, accounts }: StrategyExperi
               <Award className="w-4 h-4" />
               当前阶段领先者 (CURRENT WINNER)
             </span>
-            <span className="text-xs font-mono text-slate-400">综合多因子量化评估</span>
+            <span className="text-xs font-mono text-[#A1A1AA]">综合多因子量化评估</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
             <div className="p-3 rounded-xl bg-black/40 border border-amber-500/40 space-y-1">
-              <span className="text-[10px] text-amber-400 font-bold">🥇 冠军 WINNER</span>
+              <span className="text-[10px] text-amber-400 font-bold">� 冠军 WINNER</span>
               <div className="text-white font-bold text-sm">{getStrategyName(winner)}</div>
               <div className="text-amber-300 text-[11px]">
                 累计收益 {fmt(accounts[winner].total_return_pct)} · 当日 {fmt(accounts[winner].today_pnl_pct)} · 胜率 {accounts[winner].win_rate_pct}%
@@ -104,7 +104,7 @@ export function StrategyExperimentsView({ experiment, accounts }: StrategyExperi
             </div>
 
             <div className="p-3 rounded-xl bg-black/40 border border-cyan-500/30 space-y-1">
-              <span className="text-[10px] text-cyan-300 font-bold">🥈 亚军 RUNNER UP</span>
+              <span className="text-[10px] text-cyan-300 font-bold">亚军 RUNNER UP</span>
               <div className="text-white font-bold text-sm">{getStrategyName(runnerUp)}</div>
               <div className="text-cyan-300 text-[11px]">
                 累计收益 {fmt(accounts[runnerUp].total_return_pct)} · 最大回撤 {accounts[runnerUp].max_drawdown_pct}%
@@ -112,7 +112,7 @@ export function StrategyExperimentsView({ experiment, accounts }: StrategyExperi
             </div>
 
             <div className="p-3 rounded-xl bg-black/40 border border-slate-700 space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold">🥉 季军 THIRD</span>
+              <span className="text-[10px] text-[#A1A1AA] font-bold">� 季军 THIRD</span>
               <div className="text-white font-bold text-sm">{getStrategyName(third)}</div>
               <div className="text-slate-300 text-[11px]">
                 累计收益 {fmt(accounts[third].total_return_pct)} · 回撤 {accounts[third].max_drawdown_pct}% (极稳)
@@ -140,32 +140,32 @@ export function StrategyExperimentsView({ experiment, accounts }: StrategyExperi
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
           <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-            <span className="text-[10px] text-slate-400">哪个策略总收益最高？</span>
+            <span className="text-[10px] text-[#A1A1AA]">哪个策略总收益最高？</span>
             <div className="text-amber-400 font-bold">
               {bestReturn === "aggressive" ? "激进" : bestReturn === "balanced" ? "均衡" : "保守"}策略 ({fmt(accounts[bestReturn].total_return_pct)})
             </div>
           </div>
           <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-            <span className="text-[10px] text-slate-400">哪个策略回撤最低？</span>
+            <span className="text-[10px] text-[#A1A1AA]">哪个策略回撤最低？</span>
             <div className="text-emerald-400 font-bold">
               {lowestDD === "aggressive" ? "激进" : lowestDD === "balanced" ? "均衡" : "保守"}策略 ({accounts[lowestDD].max_drawdown_pct}%)
             </div>
           </div>
           <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-            <span className="text-[10px] text-slate-400">哪个策略今日表现最强？</span>
+            <span className="text-[10px] text-[#A1A1AA]">哪个策略今日表现最强？</span>
             <div className="text-cyan-300 font-bold">
               {bestToday === "aggressive" ? "激进" : bestToday === "balanced" ? "均衡" : "保守"}策略 ({fmt(accounts[bestToday].today_pnl_pct)})
             </div>
           </div>
           <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-            <span className="text-[10px] text-slate-400">哪个策略胜率最高？</span>
+            <span className="text-[10px] text-[#A1A1AA]">哪个策略胜率最高？</span>
             <div className="text-white font-bold">
               {bestWinRate === "aggressive" ? "激进" : bestWinRate === "balanced" ? "均衡" : "保守"}策略 ({accounts[bestWinRate].win_rate_pct}%)
             </div>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#070e18] border border-cyan-950 text-xs text-slate-400 space-y-1">
+        <div className="p-3 rounded-xl bg-[#070e18] border border-cyan-950 text-xs text-[#A1A1AA] space-y-1">
           <div className="text-slate-300 font-bold">【量化实验室严正免责声明】</div>
           <p>
             本月度实验所有回测、Paper Trading 与量化多因子评分结果均基于特定历史行情周期与公开客观数据撮合产生，

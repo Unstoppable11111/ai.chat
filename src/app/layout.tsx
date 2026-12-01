@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AnimatedBackground } from "@/components/shared/animated-background";
@@ -13,8 +14,17 @@ import { ChatProvider } from "@/components/chat/chat-provider";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { AuthModal } from "@/components/auth/auth-modal";
 
-const geistSans = { variable: "--font-geist-sans" };
-const geistMono = { variable: "--font-geist-mono" };
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -60,10 +70,10 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full bg-[#09090B] text-[#F4F4F5] selection:bg-[#38BDF8]/25 selection:text-[#F4F4F5]">
         <AuthProvider>
           <ChatProvider>
             <NavigationProgress />
@@ -71,7 +81,7 @@ export default function RootLayout({
             <InteractiveEffects />
             <div className="relative z-10 flex min-h-screen flex-col">
               <SiteHeader />
-              <main className="flex-1 pt-24">{children}</main>
+              <main className="flex-1 pt-16 sm:pt-20">{children}</main>
               <SiteFooter />
             </div>
             <ChatWidget />

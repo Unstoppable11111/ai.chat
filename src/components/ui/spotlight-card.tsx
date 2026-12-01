@@ -17,7 +17,7 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = "rgba(24, 65, 32, 0.06)",
+  spotlightColor = "rgba(56, 189, 248, 0.06)",
   enableTilt,
   tiltEnabled,
   ...props
@@ -49,14 +49,14 @@ export function SpotlightCard({
     rafRef.current = requestAnimationFrame(() => {
       if (spotRef.current) {
         spotRef.current.style.opacity = "1";
-        spotRef.current.style.background = `radial-gradient(560px circle at ${x}px ${y}px, ${spotlightColor}, transparent 42%)`;
+        spotRef.current.style.background = `radial-gradient(480px circle at ${x}px ${y}px, ${spotlightColor}, transparent 42%)`;
       }
       if (shouldTilt && cardRef.current) {
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
-        const rotateX = ((y - centerY) / centerY) * -3.5;
-        const rotateY = ((x - centerX) / centerX) * 3.5;
-        cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(0, -2px, 0)`;
+        const rotateX = ((y - centerY) / centerY) * -2.5;
+        const rotateY = ((x - centerX) / centerX) * 2.5;
+        cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
       }
     });
   };

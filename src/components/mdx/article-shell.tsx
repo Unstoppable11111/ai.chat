@@ -51,7 +51,7 @@ export function ArticleShell({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-slate-900/8 bg-white/70 px-3 py-1 text-xs text-muted-foreground shadow-sm"
+              className="rounded-full border border-white/10 bg-[#111114] px-3 py-1 text-xs text-muted-foreground shadow-sm"
             >
               {tag}
             </span>
@@ -65,7 +65,7 @@ export function ArticleShell({
           
           {/* 底部唯一的互动与点赞区域 */}
           {slug && (
-            <div className="mt-14 pt-8 border-t border-slate-900/8">
+            <div className="mt-14 pt-8 border-t border-white/10">
               <div className="mb-4">
                 <p className="text-sm font-medium text-foreground">感谢阅读本文</p>
                 <p className="text-xs text-muted-foreground mt-1">如果你觉得内容有帮助，欢迎点赞支持或分享给同行开发者。</p>

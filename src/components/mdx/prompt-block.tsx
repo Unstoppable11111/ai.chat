@@ -39,7 +39,7 @@ export function PromptBlock({
         </p>
         <CopyButton value={content} />
       </div>
-      <pre className="overflow-x-auto whitespace-pre-wrap rounded-[18px] border border-slate-900/8 bg-white/78 p-4 text-sm leading-7 text-foreground/84">
+      <pre className="overflow-x-auto whitespace-pre-wrap rounded-[18px] border border-white/10 bg-[#111114] p-4 text-sm leading-7 text-foreground/84">
         {content}
       </pre>
     </div>

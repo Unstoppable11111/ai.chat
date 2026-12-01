@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import {
   Command,
@@ -29,10 +29,79 @@ import { navigation, siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/auth/auth-provider";
 
+const PRIMARY_NAV_HREFS = ["/", "/market", "/workflow", "/chat", "/build-log", "/projects"];
+const MOBILE_NAV_HREFS = ["/", "/market", "/workflow", "/chat", "/build-log", "/projects", "/news", "/about"];
+
+const EXPERIMENT_ITEMS = [
+  {
+    href: "/experiments/ziwei",
+    title: "天纪 · 紫微斗数",
+    badge: "AI 命盘/合盘",
+    desc: "倪海厦《天纪》排盘、双人合盘与古籍库",
+    icon: Compass,
+  },
+  {
+    href: "/experiments/image-studio",
+    title: "AI 生图工坊",
+    badge: "FLUX 极速",
+    desc: "Cloudflare & Pollinations 智能双通道",
+    icon: Sparkles,
+  },
+  {
+    href: "/experiments/gods-eye",
+    title: "上帝之眼",
+    badge: "3D 遥感",
+    desc: "Cesium 4K 全球遥感与态势感知",
+    icon: Globe2,
+  },
+  {
+    href: "/experiments/fluid",
+    title: "霓虹流体",
+    badge: "物理动力学",
+    desc: "触控丝绸光束与流体涡流画布",
+    icon: Droplets,
+  },
+  {
+    href: "/experiments/cyber-hack",
+    title: "赛博黑客终端",
+    badge: "攻防渗透",
+    desc: "拟真命令行节点漏洞爆破与数字雨",
+    icon: Terminal,
+  },
+  {
+    href: "/experiments/ai-town",
+    title: "AI 智能小镇",
+    badge: "像素沙盒",
+    desc: "NPC 居民自主漫游八卦与全镇广播",
+    icon: Users,
+  },
+  {
+    href: "/experiments/geo-detective",
+    title: "地理大侦探",
+    badge: "街景探案",
+    desc: "实景环境勘查与世界地图插旗竞猜",
+    icon: Compass,
+  },
+  {
+    href: "/gesture",
+    title: "手势互动",
+    badge: "视觉跟踪",
+    desc: "摄像头手掌张开与拳头力场粒子",
+    icon: Hand,
+  },
+  {
+    href: "/experiments/pelican",
+    title: "鹈鹕盲测",
+    badge: "ARENA",
+    desc: "大语言模型性能双盲对抗竞技",
+    icon: Trophy,
+  },
+] as const;
+
 export function SiteHeader() {
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
   const { user, isLoading, openAuthModal, logout } = useAuth();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -41,7 +110,6 @@ export function SiteHeader() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const experimentsMenuRef = useRef<HTMLDivElement>(null);
 
-  // 监听点击外部关闭所有下拉菜单
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
@@ -57,20 +125,16 @@ export function SiteHeader() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [userMenuOpen, experimentsOpen]);
 
-  // 滚动时智能隐藏/展示 Header
   useEffect(() => {
     let lastScrollY = window.scrollY;
     let frame = 0;
     const update = () => {
       frame = 0;
       const currentScrollY = window.scrollY;
-      setIsScrolled(currentScrollY > 20);
-
-      // 向下滚动超过 60px 时隐藏，向上滚动时滑出恢复
-      if (currentScrollY > 60) {
-        if (currentScrollY - lastScrollY > 6) {
+      if (currentScrollY > 72) {
+        if (currentScrollY - lastScrollY > 8) {
           setIsVisible(false);
-        } else if (lastScrollY - currentScrollY > 6) {
+        } else if (lastScrollY - currentScrollY > 8) {
           setIsVisible(true);
         }
       } else {
@@ -78,7 +142,6 @@ export function SiteHeader() {
       }
       lastScrollY = currentScrollY;
     };
-    // 性能优化：requestAnimationFrame 节流，每帧最多计算一次，避免高频 scroll 事件反复触发 setState
     const handleScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
@@ -89,7 +152,6 @@ export function SiteHeader() {
     };
   }, []);
 
-  // 路由跳转时自动收起所有浮层
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setMobileMenuOpen(false);
@@ -99,51 +161,40 @@ export function SiteHeader() {
     return () => window.clearTimeout(timeoutId);
   }, [pathname]);
 
-  const isHome = pathname === "/";
-  const showGlass = !isHome || isScrolled || mobileMenuOpen;
-
-  // 判断是否处于特色实验路由下
   const isExperimentActive = pathname.startsWith("/experiments") || pathname.startsWith("/gesture");
 
   return (
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 max-w-full transition-transform duration-300 ease-in-out",
+          "fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#09090B]/88 backdrop-blur-md transition-transform duration-200",
           !isVisible && !mobileMenuOpen ? "-translate-y-full" : "translate-y-0"
         )}
       >
-        <div className="container-shell pt-3 sm:pt-4">
-          <div
-            className={cn(
-              "flex min-w-0 items-center justify-between gap-2 sm:gap-3 rounded-[22px] px-2.5 py-2 sm:px-4 sm:py-2.5 md:rounded-[24px] transition-all duration-500",
-              showGlass ? "glass-chrome" : "bg-transparent border-transparent shadow-none"
-            )}
-          >
-            {/* 左侧 Brand Logo 与站点名称 */}
-            <HoverPrefetchLink href="/" className="flex min-w-0 shrink items-center gap-2 md:gap-3 group">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#042328] bg-gradient-to-br from-[#042328] to-[#184120] text-[#E1F209] shadow-2xs group-hover:scale-105 transition-all sm:h-9 sm:w-9">
-                <Sparkles className="h-4 w-4 text-[#E1F209]" />
+        <div className="container-shell">
+          <div className="flex h-14 min-w-0 items-center justify-between gap-2 sm:gap-3">
+            {/* Brand */}
+            <HoverPrefetchLink href="/" className="flex min-w-0 shrink items-center gap-2.5 group">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-white/10 bg-[#111114] text-[#F4F4F5] group-hover:border-white/20">
+                <Terminal className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="whitespace-nowrap text-xs font-bold tracking-[0.14em] text-[#042328] sm:text-sm sm:tracking-[0.18em]">
-                  {siteConfig.title}
-                </p>
-                <p className="hidden text-[11px] text-[#5C6873] md:flex md:items-center md:gap-1.5 truncate">
-                  <span>个人技术展示与项目记录</span>
-                  <span className="rounded-full bg-[#E0E7D9]/75 border border-[#184120]/20 px-1.5 py-0 font-mono text-[9px] font-semibold text-[#184120]">
-                    v4.0
+                <div className="flex items-center gap-2">
+                  <p className="whitespace-nowrap text-xs font-semibold tracking-[0.14em] text-[#F4F4F5] sm:text-sm">
+                    {siteConfig.title}
+                  </p>
+                  <span className="hidden sm:inline-flex items-center gap-1 rounded-[4px] border border-white/10 bg-[#111114] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#A1A1AA]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                    v6.0
                   </span>
-                </p>
+                </div>
               </div>
             </HoverPrefetchLink>
 
-            {/* 桌面端居中主导航体系（>= xl 屏幕展示，呼吸感充裕） */}
-            <nav className="hidden shrink-0 items-center gap-0.5 xl:flex" aria-label="主导航">
+            {/* Desktop Primary Navigation (6 Core Items + Lab Dropdown) */}
+            <nav className="hidden shrink-0 items-center gap-1 xl:flex" aria-label="主导航">
               {navigation
-                .filter((item) =>
-                  ["/", "/chat", "/workflow", "/market", "/projects", "/build-log", "/news"].includes(item.href)
-                )
+                .filter((item) => PRIMARY_NAV_HREFS.includes(item.href))
                 .map((item) => {
                   const active =
                     item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -153,406 +204,204 @@ export function SiteHeader() {
                       key={item.href}
                       href={item.href}
                       className={cn(
-                        "relative inline-flex shrink-0 whitespace-nowrap justify-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                        "relative inline-flex shrink-0 whitespace-nowrap items-center justify-center rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors",
                         active
-                          ? "text-[#042328] font-semibold"
-                          : "text-[#5C6873] hover:bg-[#F2F7F9] hover:text-[#042328]"
+                          ? "bg-[#18181C] text-[#F4F4F5] border border-white/[0.14]"
+                          : "text-[#A1A1AA] border border-transparent hover:bg-[#111114] hover:text-[#F4F4F5]"
                       )}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="header-nav-pill"
-                          className="absolute inset-0 rounded-full bg-[#E0E7D9]/75 border border-[#184120]/20"
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        />
-                      )}
-                      <span className="relative z-10">{item.label}</span>
+                      <span>{item.label}</span>
                     </HoverPrefetchLink>
                   );
                 })}
 
-              {/* 前沿极客实验室下拉胶囊 */}
+              {/* 极客工坊下拉菜单 */}
               <div className="relative" ref={experimentsMenuRef}>
                 <button
                   type="button"
                   onClick={() => setExperimentsOpen(!experimentsOpen)}
                   className={cn(
-                    "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all cursor-pointer",
+                    "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer border",
                     experimentsOpen || isExperimentActive
-                      ? "bg-[#E0E7D9]/75 text-[#042328] border border-[#184120]/20 font-semibold"
-                      : "text-[#5C6873] hover:bg-[#F2F7F9] hover:text-[#042328]"
+                      ? "bg-[#18181C] text-[#F4F4F5] border-white/[0.14]"
+                      : "text-[#A1A1AA] border-transparent hover:bg-[#111114] hover:text-[#F4F4F5]"
                   )}
                   aria-expanded={experimentsOpen}
-                  aria-label="前沿极客实验室"
+                  aria-label="极客工坊实验导航"
                 >
-                  <span className="inline-flex rounded-full h-1.5 w-1.5 bg-[#33DD18]" />
+                  <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
                   <span>极客工坊</span>
                   <ChevronDown
                     className={cn(
-                      "h-3 w-3 text-[#5C6873] transition-transform duration-200",
+                      "h-3.5 w-3.5 text-[#A1A1AA] transition-transform duration-150",
                       experimentsOpen && "rotate-180"
                     )}
+                    aria-hidden="true"
                   />
                 </button>
 
                 <AnimatePresence>
-                {experimentsOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-1/2 -translate-x-1/2 mt-2 w-80 rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF]/96 backdrop-blur-2xl p-2.5 shadow-[0_24px_60px_-16px_rgba(4,35,40,0.18)] z-50"
-                  >
-                    <div className="px-2.5 py-1.5 border-b border-[#E4E4E8] mb-1.5 flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-[#5C6873] uppercase tracking-wider">
-                        高可用工坊与交互空间 (9款)
-                      </span>
-                      <HoverPrefetchLink
-                        href="/experiments"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="text-[10px] font-semibold text-[#184120] hover:text-[#042328] hover:underline flex items-center gap-0.5"
-                      >
-                        <span>门户大厅</span>
-                        <ArrowRight className="w-2.5 h-2.5" />
-                      </HoverPrefetchLink>
-                    </div>
+                  {experimentsOpen && (
+                    <motion.div
+                      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                      animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                      exit={reduceMotion ? undefined : { opacity: 0, y: 4 }}
+                      transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute left-1/2 -translate-x-1/2 mt-2 w-80 rounded-[12px] border border-white/[0.14] bg-[#18181C] p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] z-50"
+                    >
+                      <div className="px-2.5 py-1.5 border-b border-white/[0.06] mb-1.5 flex items-center justify-between">
+                        <span className="text-xs font-mono text-[#A1A1AA] uppercase tracking-wider">
+                          极客工坊 (9款交互实验)
+                        </span>
+                        <HoverPrefetchLink
+                          href="/experiments"
+                          onClick={() => setExperimentsOpen(false)}
+                          className="text-xs font-medium text-[#38BDF8] hover:underline flex items-center gap-0.5"
+                        >
+                          <span>全部</span>
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </HoverPrefetchLink>
+                      </div>
 
-                    <div className="space-y-1 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">
-                      <HoverPrefetchLink
-                        href="/experiments/ziwei"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#FFFFF2] border border-transparent hover:border-[#E0E7D9] transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#FFFFF2] border border-[#E0E7D9] text-[#282828] group-hover:scale-105 transition-transform">
-                          <Compass className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              天纪 · 紫微斗数
-                            </span>
-                            <span className="text-[9px] font-mono text-[#184120] bg-[#E0E7D9]/70 px-1.5 rounded font-bold">
-                              AI 命盘/合盘
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            倪海厦《天纪》排盘、双人合盘与古籍库
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/image-studio"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 border border-transparent hover:border-[#184120]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#042328] text-[#E1F209] group-hover:scale-105 transition-transform">
-                          <Sparkles className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              AI 生图工坊
-                            </span>
-                            <span className="text-[9px] font-mono text-[#042328] bg-[#E0E7D9]/75 px-1.5 rounded font-bold">
-                              FLUX 极速
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            Cloudflare & Pollinations 智能双通道
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/gods-eye"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#F2F7F9] border border-transparent hover:border-[#263844]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844] group-hover:scale-105 transition-transform">
-                          <Globe2 className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              上帝之眼
-                            </span>
-                            <span className="text-[9px] font-mono text-[#263844] bg-[#F2F7F9] border border-[#D8D8E4] px-1.5 rounded">
-                              3D 遥感
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            Cesium 4K 全球遥感与态势感知
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/fluid"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 border border-transparent hover:border-[#184120]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#E0E7D9]/75 text-[#184120] group-hover:scale-105 transition-transform">
-                          <Droplets className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              霓虹流体
-                            </span>
-                            <span className="text-[9px] font-mono text-[#184120] bg-[#E0E7D9]/70 px-1.5 rounded">
-                              物理动力学
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            触控丝绸光束与流体涡流画布
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/cyber-hack"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 border border-transparent hover:border-[#184120]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#E0E7D9]/75 text-[#184120] group-hover:scale-105 transition-transform">
-                          <Terminal className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              赛博黑客终端
-                            </span>
-                            <span className="text-[9px] font-mono text-[#184120] bg-[#E0E7D9]/70 px-1.5 rounded">
-                              攻防渗透
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            拟真命令行节点漏洞爆破与数字雨
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/ai-town"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#FFFFF2] border border-transparent hover:border-[#E0E7D9] transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#FFFFF2] border border-[#E0E7D9] text-[#282828] group-hover:scale-105 transition-transform">
-                          <Users className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              AI 智能小镇
-                            </span>
-                            <span className="text-[9px] font-mono text-[#263844] bg-[#F2F7F9] px-1.5 rounded">
-                              像素沙盒
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            NPC 居民自主漫游八卦与全镇广播
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/geo-detective"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#F2F7F9] border border-transparent hover:border-[#263844]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844] group-hover:scale-105 transition-transform">
-                          <Compass className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              地理大侦探
-                            </span>
-                            <span className="text-[9px] font-mono text-[#263844] bg-[#F2F7F9] border border-[#D8D8E4] px-1.5 rounded">
-                              街景探案
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            实景环境勘查与世界地图插旗竞猜
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/gesture"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 border border-transparent hover:border-[#184120]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#042328] text-[#E1F209] group-hover:scale-105 transition-transform">
-                          <Hand className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              手势互动
-                            </span>
-                            <span className="text-[9px] font-mono text-[#042328] bg-[#E0E7D9]/75 px-1.5 rounded">
-                              视觉跟踪
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            摄像头手掌张开与拳头力场粒子
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-
-                      <HoverPrefetchLink
-                        href="/experiments/pelican"
-                        onClick={() => setExperimentsOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#282828] hover:bg-[#F2F7F9] border border-transparent hover:border-[#263844]/15 transition-colors group"
-                      >
-                        <div className="p-1.5 rounded-lg bg-[#F2F7F9] border border-[#D8D8E4] text-[#263844] group-hover:scale-105 transition-transform">
-                          <Trophy className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#0F0F0F]">
-                              鹈鹕盲测
-                            </span>
-                            <span className="text-[9px] font-mono text-[#263844] bg-[#F2F7F9] border border-[#D8D8E4] px-1.5 rounded">
-                              ARENA
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#5C6873] truncate">
-                            大语言模型性能双盲对抗竞技
-                          </p>
-                        </div>
-                      </HoverPrefetchLink>
-                    </div>
-                  </motion.div>
-                )}
+                      <div className="space-y-1 max-h-[380px] overflow-y-auto no-scrollbar">
+                        {EXPERIMENT_ITEMS.map((exp) => {
+                          const Icon = exp.icon;
+                          return (
+                            <HoverPrefetchLink
+                              key={exp.href}
+                              href={exp.href}
+                              onClick={() => setExperimentsOpen(false)}
+                              className="flex items-center gap-2.5 px-2.5 py-2 rounded-[8px] border border-transparent hover:bg-[#111114] hover:border-white/10 transition-colors group"
+                            >
+                              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[#0D0D10] border border-white/10 text-[#A1A1AA] group-hover:text-[#F4F4F5]">
+                                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-semibold text-[#F4F4F5] truncate">
+                                    {exp.title}
+                                  </span>
+                                  <span className="text-[11px] font-mono text-[#A1A1AA] bg-[#0D0D10] border border-white/[0.06] px-1.5 py-0.5 rounded-[4px] shrink-0">
+                                    {exp.badge}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-[#A1A1AA] truncate mt-0.5">{exp.desc}</p>
+                              </div>
+                            </HoverPrefetchLink>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
                 </AnimatePresence>
               </div>
             </nav>
 
-            {/* 右侧操作区：全站统一控制（移动端小巧紧凑防爆边，桌面端舒展大方） */}
+            {/* Right Utility Cluster */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              {/* 全局账户登录 / 用户状态胶囊 */}
               {user ? (
                 <div className="relative" ref={userMenuRef}>
                   <button
                     type="button"
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#E4E4E8] bg-[#FFFFFF] p-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium text-[#042328] shadow-2xs hover:bg-[#F2F7F9] hover:border-[#184120]/30 transition-all cursor-pointer"
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-[6px] border border-white/10 bg-[#111114] px-2 sm:px-3 text-xs font-medium text-[#F4F4F5] hover:border-white/20 hover:bg-[#18181C] cursor-pointer"
                     aria-label={`用户菜单: ${user.username}`}
+                    aria-expanded={userMenuOpen}
                     title={user.username}
                   >
-                    <span className="flex h-6 w-6 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-gradient-to-br from-[#042328] to-[#184120] text-[10px] font-bold text-[#E1F209] uppercase shadow-2xs">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-[#F4F4F5] text-[11px] font-bold text-[#09090B] uppercase">
                       {user.username.slice(0, 1)}
                     </span>
-                    <span className="hidden sm:inline max-w-[80px] md:max-w-[110px] truncate font-mono text-xs">
+                    <span className="hidden sm:inline max-w-[96px] truncate font-mono text-xs text-[#F4F4F5]">
                       {user.username}
                     </span>
                     <ChevronDown
                       className={cn(
-                        "hidden sm:inline h-3.5 w-3.5 text-[#5C6873] transition-transform duration-200",
+                        "hidden sm:inline h-3.5 w-3.5 text-[#A1A1AA] transition-transform duration-150",
                         userMenuOpen && "rotate-180"
                       )}
+                      aria-hidden="true"
                     />
                   </button>
 
                   {userMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-[#E4E4E8] bg-[#FFFFFF]/96 backdrop-blur-2xl p-2.5 shadow-[0_24px_60px_-16px_rgba(4,35,40,0.2)] z-50 animate-in fade-in zoom-in-95 duration-150 text-xs">
-                      {/* 用户头部信息卡片 */}
-                      <div className="px-3 py-2.5 rounded-xl bg-gradient-to-br from-[#F8F8F4] to-[#E0E7D9]/45 border border-[#E0E7D9] mb-2">
+                    <div className="absolute right-0 mt-2 w-64 rounded-[12px] border border-white/[0.14] bg-[#18181C] p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] z-50 text-xs">
+                      <div className="px-3 py-2.5 rounded-[8px] bg-[#111114] border border-white/[0.06] mb-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#042328] text-xs font-bold text-[#E1F209] uppercase shadow-2xs">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#F4F4F5] text-xs font-bold text-[#09090B] uppercase">
                             {user.username.slice(0, 1)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="font-bold text-[#042328] truncate font-mono text-sm leading-tight">
+                            <p className="font-semibold text-[#F4F4F5] truncate font-mono text-sm leading-tight">
                               {user.username}
                             </p>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#33DD18]" />
-                              <span className="text-[10px] text-[#184120] font-medium">全站专属资产已绑定</span>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                              <span className="text-xs text-[#A1A1AA]">专属工作台资产已同步</span>
                             </div>
                           </div>
                         </div>
                       </div>
 
-                      {/* 核心工作流与功能矩阵 */}
                       <div className="py-1 space-y-0.5">
-                        <p className="px-2.5 py-1 text-[10px] font-bold text-[#5C6873] uppercase tracking-wider">
-                          核心工作台与资产
-                        </p>
                         <HoverPrefetchLink
                           href="/workflow"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[#282828] hover:bg-[#F2F7F9] hover:text-[#042328] transition-colors group"
+                          className="flex items-center justify-between px-2.5 py-2 rounded-[6px] text-[#F4F4F5] hover:bg-[#111114] transition-colors"
                         >
-                          <div className="flex items-center gap-2">
-                            <BookOpen className="h-3.5 w-3.5 text-[#263844] group-hover:scale-110 transition-transform" />
-                            <span className="font-medium">自动化小说与分镜工作流</span>
-                          </div>
-                          <span className="text-[10px] text-[#263844] bg-[#F2F7F9] px-1.5 py-0.5 rounded">书架</span>
-                        </HoverPrefetchLink>
-                        <HoverPrefetchLink
-                          href="/experiments/ziwei"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[#282828] hover:bg-[#FFFFF2] hover:text-[#042328] transition-colors group"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Compass className="h-3.5 w-3.5 text-[#184120] group-hover:scale-110 transition-transform" />
-                            <span className="font-medium">天纪 · 紫微斗数与双人合盘</span>
-                          </div>
-                          <span className="text-[10px] text-[#184120] bg-[#E0E7D9]/75 px-1.5 py-0.5 rounded font-bold">无限次</span>
-                        </HoverPrefetchLink>
-                        <HoverPrefetchLink
-                          href="/experiments/image-studio"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 hover:text-[#042328] transition-colors group"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Sparkles className="h-3.5 w-3.5 text-[#042328] group-hover:scale-110 transition-transform" />
-                            <span className="font-medium">AI 创意视觉与生图工坊</span>
-                          </div>
-                          <span className="text-[10px] text-[#E1F209] bg-[#042328] px-1.5 py-0.5 rounded font-bold">FLUX</span>
-                        </HoverPrefetchLink>
-                        <HoverPrefetchLink
-                          href="/chat"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 hover:text-[#042328] transition-colors group"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Bot className="h-3.5 w-3.5 text-[#184120] group-hover:scale-110 transition-transform" />
-                            <span className="font-medium">贾维斯专属 AI 对话记忆</span>
-                          </div>
-                          <span className="text-[10px] text-[#184120] bg-[#E0E7D9]/65 px-1.5 py-0.5 rounded">记忆</span>
+                          <span className="flex items-center gap-2">
+                            <BookOpen className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                            <span>小说与分镜工作流</span>
+                          </span>
+                          <span className="text-[11px] font-mono text-[#A1A1AA]">书架</span>
                         </HoverPrefetchLink>
                         <HoverPrefetchLink
                           href="/market"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[#282828] hover:bg-[#E0E7D9]/40 hover:text-[#042328] transition-colors group"
+                          className="flex items-center justify-between px-2.5 py-2 rounded-[6px] text-[#F4F4F5] hover:bg-[#111114] transition-colors"
                         >
-                          <div className="flex items-center gap-2">
-                            <TrendingUp className="h-3.5 w-3.5 text-[#D71018] group-hover:scale-110 transition-transform" />
-                            <span className="font-medium">量化投研与策略中心</span>
-                          </div>
-                          <span className="text-[10px] text-[#D71018] bg-[#D71018]/[0.07] px-1.5 py-0.5 rounded">多空</span>
+                          <span className="flex items-center gap-2">
+                            <TrendingUp className="h-3.5 w-3.5 text-[#F43F5E]" aria-hidden="true" />
+                            <span>量化投研与风控看板</span>
+                          </span>
+                          <span className="text-[11px] font-mono text-[#F43F5E]">实盘</span>
                         </HoverPrefetchLink>
                         <HoverPrefetchLink
-                          href="/gesture"
+                          href="/chat"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-xl text-[#282828] hover:bg-[#F2F7F9] hover:text-[#042328] transition-colors group"
+                          className="flex items-center justify-between px-2.5 py-2 rounded-[6px] text-[#F4F4F5] hover:bg-[#111114] transition-colors"
                         >
-                          <div className="flex items-center gap-2">
-                            <Hand className="h-3.5 w-3.5 text-[#263844] group-hover:scale-110 transition-transform" />
-                            <span className="font-medium">3D 手势视效空间</span>
-                          </div>
-                          <span className="text-[10px] text-[#263844] bg-[#F2F7F9] px-1.5 py-0.5 rounded">交互</span>
+                          <span className="flex items-center gap-2">
+                            <Bot className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                            <span>贾维斯 AI 记忆对话</span>
+                          </span>
+                          <span className="text-[11px] font-mono text-[#A1A1AA]">记忆</span>
+                        </HoverPrefetchLink>
+                        <HoverPrefetchLink
+                          href="/experiments/ziwei"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-[6px] text-[#F4F4F5] hover:bg-[#111114] transition-colors"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Compass className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                            <span>天纪 · 紫微斗数</span>
+                          </span>
+                          <span className="text-[11px] font-mono text-[#A1A1AA]">命盘</span>
+                        </HoverPrefetchLink>
+                        <HoverPrefetchLink
+                          href="/experiments/image-studio"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-[6px] text-[#F4F4F5] hover:bg-[#111114] transition-colors"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Sparkles className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                            <span>AI 生图工坊</span>
+                          </span>
+                          <span className="text-[11px] font-mono text-[#A1A1AA]">FLUX</span>
                         </HoverPrefetchLink>
                       </div>
 
-                      {/* 退出登录操作区 */}
-                      <div className="mt-1.5 pt-1.5 border-t border-[#E4E4E8]">
+                      <div className="mt-1.5 pt-1.5 border-t border-white/[0.06]">
                         <button
                           type="button"
                           onClick={async (e) => {
@@ -565,80 +414,75 @@ export function SiteHeader() {
                               window.location.reload();
                             }
                           }}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[#D71018] hover:bg-[#D71018]/[0.06] transition-colors cursor-pointer group"
+                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-[6px] text-[#F43F5E] hover:bg-[#F43F5E]/10 transition-colors cursor-pointer"
                         >
-                          <div className="flex items-center gap-2 font-medium">
-                            <LogOut className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" />
+                          <span className="flex items-center gap-2 font-medium">
+                            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>退出登录</span>
-                          </div>
-                          <span className="text-[10px] text-[#D71018]/70 group-hover:text-[#D71018]">注销会话</span>
+                          </span>
+                          <span className="text-[11px] font-mono text-[#F43F5E]">注销</span>
                         </button>
                       </div>
                     </div>
                   )}
                 </div>
               ) : isLoading ? (
-                <div className="h-8 w-8 sm:w-20 rounded-full bg-[#E0E7D9]/50 animate-pulse border border-[#E0E7D9] shrink-0" />
+                <div className="h-9 w-9 sm:w-24 rounded-[6px] bg-[#111114] animate-pulse border border-white/10 shrink-0" />
               ) : (
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#042328] bg-[#042328] h-8 w-8 sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5 text-xs sm:text-sm font-medium text-[#FFFFF2] shadow-2xs hover:bg-[#184120] transition-all cursor-pointer"
+                  className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-[#F4F4F5] px-2.5 sm:px-3 text-xs font-semibold text-[#09090B] hover:bg-white cursor-pointer"
                   title="登录 / 注册"
                   aria-label="登录或注册"
                 >
-                  <User className="h-3.5 w-3.5 text-[#E1F209]" />
+                  <User className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">登录 / 注册</span>
                 </button>
               )}
 
-              {/* 搜索命令面板按钮：移动端纯圆形图标，桌面端展开快捷键 */}
+              {/* Ctrl+K Search Trigger */}
               <button
                 type="button"
-                className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E4E4E8] bg-[#FFFFFF] h-8 w-8 sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 text-sm text-[#263844] shadow-2xs hover:text-[#042328] hover:border-[#184120]/35 hover:bg-[#F2F7F9]"
+                className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[6px] border border-white/10 bg-[#0D0D10] px-2.5 sm:px-3 text-xs text-[#A1A1AA] hover:border-white/20 hover:text-[#F4F4F5] cursor-pointer"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-command-menu"))}
                 aria-label="打开搜索菜单"
-                title="搜索与快捷指令"
+                title="搜索与快捷指令 (Ctrl+K)"
               >
-                <Command className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline text-xs font-medium">菜单</span>
-                <span className="hidden rounded-full border border-[#D8D8E4] bg-[#F8F8F4] px-1.5 py-0.2 text-[10px] text-[#5C6873] sm:inline">
+                <Command className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline font-medium">检索</span>
+                <kbd className="hidden rounded-[4px] border border-white/10 bg-[#18181C] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#A1A1AA] sm:inline">
                   Ctrl K
-                </span>
+                </kbd>
               </button>
 
-              {/* 移动端/平板端汉堡抽屉菜单按钮（仅在 < xl 时出现，彻底释放桌面端空间） */}
+              {/* Mobile Drawer Toggle */}
               <button
                 type="button"
-                className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-[#E4E4E8] bg-[#FFFFFF] text-[#263844] shadow-2xs hover:text-[#042328] hover:border-[#184120]/35 xl:hidden"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] border border-white/10 bg-[#111114] text-[#F4F4F5] hover:border-white/20 xl:hidden cursor-pointer"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label={mobileMenuOpen ? "关闭导航" : "展开导航"}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="site-navigation"
               >
-                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
 
-          {/* 移动端全站导航下拉抽屉 */}
+          {/* Mobile Drawer */}
           {mobileMenuOpen && (
             <div
               id="site-navigation"
-              className="glass-chrome mt-2 max-h-[75dvh] overflow-y-auto rounded-[22px] p-3 shadow-xl transition-all duration-300 xl:hidden"
+              className="mb-3 max-h-[78dvh] overflow-y-auto rounded-[12px] border border-white/[0.12] bg-[#111114] p-3 shadow-[0_12px_32px_rgba(0,0,0,0.55)] xl:hidden"
             >
-              {/* 核心主页面 */}
-              <div className="mb-2">
-                <p className="px-2 py-1 text-[10px] font-bold text-[#5C6873] uppercase tracking-wider">
+              <div className="mb-3">
+                <p className="px-2 py-1 text-xs font-mono text-[#A1A1AA] uppercase tracking-wider">
                   全站主导航
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {navigation
-                    .filter((item) =>
-                      ["/", "/chat", "/workflow", "/market", "/projects", "/build-log", "/news", "/about"].includes(
-                        item.href
-                      )
-                    )
+                    .filter((item) => MOBILE_NAV_HREFS.includes(item.href))
                     .map((item) => {
                       const active = pathname === item.href;
                       return (
@@ -647,10 +491,10 @@ export function SiteHeader() {
                           href={item.href}
                           onClick={() => setMobileMenuOpen(false)}
                           className={cn(
-                            "flex items-center rounded-xl px-3 py-2 text-xs font-medium transition-colors",
+                            "flex items-center min-h-[40px] rounded-[6px] px-3 py-2 text-xs font-medium transition-colors border",
                             active
-                              ? "bg-[#E0E7D9]/75 text-[#042328] border border-[#184120]/20 font-semibold"
-                              : "text-[#5C6873] hover:bg-[#F2F7F9] hover:text-[#042328]"
+                              ? "bg-[#18181C] text-[#F4F4F5] border-white/20 font-semibold"
+                              : "bg-[#0D0D10] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]"
                           )}
                         >
                           {item.label}
@@ -660,144 +504,54 @@ export function SiteHeader() {
                 </div>
               </div>
 
-              {/* 前沿极客工坊 */}
-              <div className="mb-2 pt-2 border-t border-[#E4E4E8]">
-                <div className="flex items-center justify-between px-2 py-1 mb-1">
+              <div className="mb-3 pt-2.5 border-t border-white/[0.06]">
+                <div className="flex items-center justify-between px-2 py-1 mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <FlaskConical className="h-3 w-3 text-[#184120]" />
-                    <p className="text-[10px] font-bold text-[#5C6873] uppercase tracking-wider">
-                      极客工坊 (9款高互动实验)
+                    <FlaskConical className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <p className="text-xs font-mono text-[#A1A1AA] uppercase tracking-wider">
+                      极客工坊 (9款实验)
                     </p>
                   </div>
                   <HoverPrefetchLink
                     href="/experiments"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-[10px] text-[#184120] font-semibold hover:underline flex items-center gap-0.5"
+                    className="text-xs text-[#38BDF8] font-medium hover:underline flex items-center gap-0.5"
                   >
                     <span>全部</span>
-                    <ArrowRight className="w-2.5 h-2.5" />
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </HoverPrefetchLink>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  <HoverPrefetchLink
-                    href="/experiments/ziwei"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#FFFFF2] text-[#282828] hover:bg-[#E0E7D9]/45 border border-[#E0E7D9] sm:col-span-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Compass className="h-3.5 w-3.5 text-[#184120] shrink-0" />
-                      <span className="truncate">天纪 · 紫微斗数 (AI 命盘精批与双人合盘)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1.5 rounded bg-[#E0E7D9]/75 text-[#184120] font-bold shrink-0">天纪</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/image-studio"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#E0E7D9]/45 text-[#042328] hover:bg-[#E0E7D9]/75 border border-[#184120]/20 sm:col-span-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-[#042328] shrink-0" />
-                      <span className="truncate">AI 生图工坊 (FLUX.1 智能双通道)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1.5 rounded bg-[#042328] text-[#E1F209] font-bold shrink-0">STUDIO</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/gods-eye"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#F2F7F9] text-[#263844] hover:bg-[#D8D8E4]/45 border border-[#D8D8E4]"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Globe2 className="h-3.5 w-3.5 text-[#263844] shrink-0" />
-                      <span className="truncate">上帝之眼 (3D 遥感)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#FFFFFF] text-[#263844] border border-[#D8D8E4] shrink-0">3D</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/fluid"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#E0E7D9]/45 text-[#184120] hover:bg-[#E0E7D9]/70 border border-[#184120]/15"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Droplets className="h-3.5 w-3.5 text-[#184120] shrink-0" />
-                      <span className="truncate">霓虹流体 (物理粒子)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#FFFFFF] text-[#184120] shrink-0">PHYS</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/cyber-hack"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#E0E7D9]/45 text-[#184120] hover:bg-[#E0E7D9]/70 border border-[#184120]/15"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Terminal className="h-3.5 w-3.5 text-[#184120] shrink-0" />
-                      <span className="truncate">赛博黑客 (渗透终端)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#FFFFFF] text-[#184120] shrink-0">HACK</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/ai-town"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#FFFFF2] text-[#282828] hover:bg-[#E0E7D9]/40 border border-[#E0E7D9]"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5 text-[#263844] shrink-0" />
-                      <span className="truncate">AI 智能小镇 (像素沙盒)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#F2F7F9] text-[#263844] shrink-0">AGENT</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/geo-detective"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#F2F7F9] text-[#263844] hover:bg-[#D8D8E4]/45 border border-[#D8D8E4]"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Compass className="h-3.5 w-3.5 text-[#263844] shrink-0" />
-                      <span className="truncate">地理大侦探 (街景寻踪)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#FFFFFF] text-[#263844] shrink-0">GEO</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/gesture"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#E0E7D9]/45 text-[#042328] hover:bg-[#E0E7D9]/70 border border-[#184120]/15"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Hand className="h-3.5 w-3.5 text-[#042328] shrink-0" />
-                      <span className="truncate">手势互动 (视效空间)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#042328] text-[#E1F209] shrink-0">VISION</span>
-                  </HoverPrefetchLink>
-
-                  <HoverPrefetchLink
-                    href="/experiments/pelican"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium bg-[#F2F7F9] text-[#263844] hover:bg-[#D8D8E4]/45 border border-[#D8D8E4] sm:col-span-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Trophy className="h-3.5 w-3.5 text-[#263844] shrink-0" />
-                      <span className="truncate">鹈鹕盲测 (大模型对抗竞技)</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#FFFFFF] text-[#263844] shrink-0">ARENA</span>
-                  </HoverPrefetchLink>
+                  {EXPERIMENT_ITEMS.map((exp) => {
+                    const Icon = exp.icon;
+                    return (
+                      <HoverPrefetchLink
+                        key={exp.href}
+                        href={exp.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-between min-h-[40px] rounded-[6px] px-2.5 py-2 text-xs font-medium bg-[#0D0D10] text-[#F4F4F5] border border-white/[0.06] hover:border-white/15"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Icon className="h-3.5 w-3.5 text-[#A1A1AA] shrink-0" aria-hidden="true" />
+                          <span className="truncate">{exp.title}</span>
+                        </div>
+                        <span className="text-[11px] font-mono text-[#A1A1AA] shrink-0 ml-2">
+                          {exp.badge}
+                        </span>
+                      </HoverPrefetchLink>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* 移动端账户快捷面板 */}
-              <div className="pt-2 border-t border-[#E4E4E8] px-0.5">
+              <div className="pt-2.5 border-t border-white/[0.06]">
                 {user ? (
-                  <div className="flex items-center justify-between px-3 py-2 bg-[#E0E7D9]/55 rounded-xl border border-[#184120]/20">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#042328] text-[#E1F209] text-[11px] font-bold">
+                  <div className="flex items-center justify-between px-3 py-2 bg-[#0D0D10] rounded-[6px] border border-white/10">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F4F4F5] text-[#09090B] text-xs font-bold shrink-0">
                         {user.username.slice(0, 1)}
                       </span>
-                      <span className="font-mono text-xs text-[#042328] truncate max-w-[140px]">
+                      <span className="font-mono text-xs text-[#F4F4F5] truncate">
                         {user.username}
                       </span>
                     </div>
@@ -813,14 +567,14 @@ export function SiteHeader() {
                           window.location.reload();
                         }
                       }}
-                      className="text-xs text-[#D71018] flex items-center gap-1 hover:underline cursor-pointer"
+                      className="text-xs text-[#F43F5E] flex items-center gap-1 px-2 py-1 hover:underline cursor-pointer"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>退出</span>
                     </button>
                   </div>
                 ) : isLoading ? (
-                  <div className="h-9 w-full rounded-xl bg-[#E0E7D9]/45 animate-pulse" />
+                  <div className="h-10 w-full rounded-[6px] bg-[#0D0D10] animate-pulse" />
                 ) : (
                   <button
                     type="button"
@@ -828,9 +582,9 @@ export function SiteHeader() {
                       setMobileMenuOpen(false);
                       openAuthModal("login");
                     }}
-                    className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#042328] hover:bg-[#184120] text-[#FFFFF2] font-medium text-xs shadow-sm cursor-pointer"
+                    className="w-full min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 rounded-[6px] bg-[#F4F4F5] hover:bg-white text-[#09090B] font-semibold text-xs cursor-pointer"
                   >
-                    <User className="w-3.5 h-3.5 text-[#E1F209]" />
+                    <User className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>登录 / 注册账号</span>
                   </button>
                 )}
@@ -840,10 +594,9 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* 移动端抽屉打开时的全屏背景遮罩（点击即可顺滑关闭） */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-xs xl:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs xl:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
