@@ -33,7 +33,7 @@ function ShelfCoverImage({ coverUrl, title }: { coverUrl?: string; title: string
   return (
     <>
       {!loaded && (
-        <div className="absolute inset-0 bg-slate-800 animate-pulse flex items-center justify-center text-[#A1A1AA]">
+        <div className="absolute inset-0 bg-slate-800 animate-pulse flex items-center justify-center text-[var(--text-secondary)]">
           <BookOpen className="h-5 w-5 opacity-40" />
         </div>
       )}
@@ -82,14 +82,14 @@ export const NovelShelf = React.memo(function NovelShelf({
   };
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#111114] p-5 shadow-xs space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+    <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 shadow-xs space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-default)]">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/10 text-[#38BDF8]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/10 text-[var(--accent-tech)]">
             <BookOpen className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[#F4F4F5]">我的小说书架库</h2>
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">我的小说书架库</h2>
             <p className="text-[11px] text-muted-foreground">
               已加载 {projects.length} 部小说
             </p>
@@ -122,8 +122,8 @@ export const NovelShelf = React.memo(function NovelShelf({
                 onClick={() => handleSelect(proj.id)}
                 className={`group relative flex flex-col justify-between rounded-2xl border p-2.5 transition-all cursor-pointer overflow-hidden ${
                   isSelected
-                    ? "border-cyan-500 bg-[#38BDF8]/12 shadow-md ring-2 ring-cyan-500/20"
-                    : "border-white/10 bg-[#111114] hover:border-cyan-400 hover:shadow-xs"
+                    ? "border-cyan-500 bg-[var(--accent-tech)]/12 shadow-md ring-2 ring-cyan-500/20"
+                    : "border-[var(--border-default)] bg-[var(--surface-card)] hover:border-cyan-400 hover:shadow-xs"
                 } ${isRunning ? "hover:border-amber-400" : ""}`}
               >
                 {/* 封面图区域 (添加异步解码、原生懒加载与网络异常平滑降级，彻底杜绝慢速外链与大图卡顿) */}
@@ -157,12 +157,12 @@ export const NovelShelf = React.memo(function NovelShelf({
                 {/* 底部信息 */}
                 <div className="pt-2 px-1 space-y-1">
                   <div className="flex items-center justify-between">
-                    <h3 className="truncate text-xs font-bold text-[#F4F4F5] group-hover:text-[#38BDF8] transition-colors">
+                    <h3 className="truncate text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors">
                       {proj.title}
                     </h3>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-[#A1A1AA]">
-                    <span className="rounded bg-[#18181C] px-1 py-0.2">
+                  <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
+                    <span className="rounded bg-[var(--surface-elevated)] px-1 py-0.2">
                       {proj.config.genre?.slice(0, 4) || "通用"}
                     </span>
                     <span className="flex items-center gap-0.5 text-muted-foreground">
@@ -176,19 +176,19 @@ export const NovelShelf = React.memo(function NovelShelf({
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-10 text-center space-y-3 border-2 border-dashed border-white/10 rounded-2xl bg-[#0D0D10]">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#38BDF8]/12 text-[#38BDF8]">
+        <div className="flex flex-col items-center justify-center py-10 text-center space-y-3 border-2 border-dashed border-[var(--border-default)] rounded-2xl bg-[var(--surface-recessed)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-tech)]/12 text-[var(--accent-tech)]">
             <Layers className="h-5 w-5" />
           </div>
           <div className="space-y-1 max-w-md">
-            <p className="text-xs font-bold text-[#E4E4E7]">暂无已归档小说</p>
+            <p className="text-xs font-bold text-[var(--text-primary)]">暂无已归档小说</p>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               在下方输入您的初始灵感并点击「启动工业化流水线」，流水线将全自动推演世界观细纲、逐章撰写正文与视频分镜，全部完成后将自动生成电影海报并入库书架。
             </p>
           </div>
         </div>
       )}
-      {hasMore && <button type="button" disabled={loading} onClick={onLoadMore} className="flex items-center gap-2 mx-auto text-xs font-semibold text-[#38BDF8] disabled:opacity-50"><Plus className="h-4 w-4" />{loading ? "加载中..." : "加载更多"}</button>}
+      {hasMore && <button type="button" disabled={loading} onClick={onLoadMore} className="flex items-center gap-2 mx-auto text-xs font-semibold text-[var(--accent-tech)] disabled:opacity-50"><Plus className="h-4 w-4" />{loading ? "加载中..." : "加载更多"}</button>}
     </div>
   );
 }, (previous, next) => previous.projects === next.projects && previous.currentProjectId === next.currentProjectId && previous.isRunning === next.isRunning && previous.hasMore === next.hasMore && previous.loading === next.loading);

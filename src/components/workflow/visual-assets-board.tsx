@@ -153,10 +153,10 @@ export function VisualAssetsBoard({
 
   if (!bible) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center text-[#A1A1AA] rounded-3xl border border-dashed border-white/15 bg-[#111114]">
-        <ImageIcon className="w-10 h-10 text-[#A1A1AA] mb-3" />
-        <h3 className="text-sm font-bold text-[#E4E4E7]">暂无小说资产</h3>
-        <p className="text-xs text-[#A1A1AA] mt-1 max-w-sm">
+      <div className="flex flex-col items-center justify-center p-12 text-center text-[var(--text-secondary)] rounded-3xl border border-dashed border-[var(--border-hover)] bg-[var(--surface-card)]">
+        <ImageIcon className="w-10 h-10 text-[var(--text-secondary)] mb-3" />
+        <h3 className="text-sm font-bold text-[var(--text-primary)]">暂无小说资产</h3>
+        <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-sm">
           在左侧启动工业化工作流生成小说大纲后，此处将解锁主人公立绘画像与核心场景概念图生成功能。
         </p>
       </div>
@@ -250,9 +250,9 @@ export function VisualAssetsBoard({
     const state = generationStates[assetId];
     return (
       <>
-        {state?.status === "loading" && <button type="button" onClick={() => controllersRef.current.get(assetId)?.abort()} className="inline-flex items-center gap-1 text-xs text-[#F43F5E]"><X className="h-3.5 w-3.5" />取消生成</button>}
-        {state?.message && <p role="status" className={state.status === "error" ? "text-xs text-[#F43F5E]" : "text-xs text-[#F59E0B]"}>{state.message}</p>}
-        {!!asset?.previous_versions?.length && <div className="flex flex-wrap gap-2 pt-1">{asset.previous_versions.map((version, index) => <button key={version.created_at + index} type="button" title={`查看候选图 ${index + 1}`} onClick={() => setPreviewImage(version.image_url)} className="relative h-12 w-12 shrink-0 overflow-hidden rounded border border-white/10"><Image src={version.image_url} alt={`候选图 ${index + 1}`} fill unoptimized sizes="48px" className="object-cover" /></button>)}</div>}
+        {state?.status === "loading" && <button type="button" onClick={() => controllersRef.current.get(assetId)?.abort()} className="inline-flex items-center gap-1 text-xs text-[var(--quant-up)]"><X className="h-3.5 w-3.5" />取消生成</button>}
+        {state?.message && <p role="status" className={state.status === "error" ? "text-xs text-[var(--quant-up)]" : "text-xs text-[var(--quant-warn)]"}>{state.message}</p>}
+        {!!asset?.previous_versions?.length && <div className="flex flex-wrap gap-2 pt-1">{asset.previous_versions.map((version, index) => <button key={version.created_at + index} type="button" title={`查看候选图 ${index + 1}`} onClick={() => setPreviewImage(version.image_url)} className="relative h-12 w-12 shrink-0 overflow-hidden rounded border border-[var(--border-default)]"><Image src={version.image_url} alt={`候选图 ${index + 1}`} fill unoptimized sizes="48px" className="object-cover" /></button>)}</div>}
       </>
     );
   };
@@ -264,19 +264,19 @@ export function VisualAssetsBoard({
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* 冷却警告通知条 */}
       {cooldownRemaining > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-[#F59E0B] animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-[var(--quant-warn)] animate-in fade-in">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/20 text-[#F59E0B] shrink-0">
+            <div className="p-2 rounded-xl bg-amber-500/20 text-[var(--quant-warn)] shrink-0">
               <Clock className="w-4 h-4 animate-spin" />
             </div>
             <div>
               <h4 className="text-xs font-bold">生图并发/超时冷却保护生效中</h4>
-              <p className="text-[11px] text-[#F59E0B]/80">
+              <p className="text-[11px] text-[var(--quant-warn)]/80">
                 由于检测到上游并发上限或超时，系统已启用指数退避保护，期间暂停提交视觉资产生成。
               </p>
             </div>
           </div>
-          <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-[#F59E0B] font-mono text-xs font-bold shrink-0">
+          <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-[var(--quant-warn)] font-mono text-xs font-bold shrink-0">
             剩余 {formatSeconds(cooldownRemaining)}
           </div>
         </div>
@@ -286,19 +286,19 @@ export function VisualAssetsBoard({
       <div className="p-4 rounded-3xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-cyan-500/10 border border-purple-500/20 flex flex-col gap-3.5 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-purple-500/20 text-[#38BDF8] shrink-0">
+            <div className="p-2 rounded-xl bg-purple-500/20 text-[var(--accent-tech)] shrink-0">
               <Sparkles className="w-4 h-4 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="text-xs font-bold text-[#F4F4F5]">
+                <h4 className="text-xs font-bold text-[var(--text-primary)]">
                   小说视觉资产库 & 生图引擎中枢
                 </h4>
-                <span className="text-[10px] font-mono text-[#38BDF8] bg-[#38BDF8]/12 border border-purple-300/60 px-1.5 py-0.2 rounded-full font-semibold">
+                <span className="text-[10px] font-mono text-[var(--accent-tech)] bg-[var(--accent-tech)]/12 border border-purple-300/60 px-1.5 py-0.2 rounded-full font-semibold">
                   FLUX.1 级联优化
                 </span>
               </div>
-              <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                 人物立绘与场景概念图生成服务。支持自由切换底层出图引擎，优先推荐使用 Cloudflare 极速通道。
               </p>
             </div>
@@ -316,8 +316,8 @@ export function VisualAssetsBoard({
 
         {/* 模型/引擎选择器 */}
         <div className="pt-2 border-t border-purple-500/10 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold text-[#A1A1AA] flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-[#38BDF8]" />
+          <span className="text-[11px] font-semibold text-[var(--text-secondary)] flex items-center gap-1">
+            <Zap className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
             <span>出图通道：</span>
           </span>
           <button
@@ -326,7 +326,7 @@ export function VisualAssetsBoard({
             className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedProvider === "gemini"
                 ? "bg-purple-600 text-white shadow-xs"
-                : "bg-[#111114] hover:bg-[#111114] text-[#D4D4D8] border border-white/10"
+                : "bg-[var(--surface-card)] hover:bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
@@ -338,7 +338,7 @@ export function VisualAssetsBoard({
             className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedProvider === "cloudflare"
                 ? "bg-purple-600 text-white shadow-xs"
-                : "bg-[#111114] hover:bg-[#111114] text-[#D4D4D8] border border-white/10"
+                : "bg-[var(--surface-card)] hover:bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -350,7 +350,7 @@ export function VisualAssetsBoard({
             className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedProvider === "pollinations"
                 ? "bg-purple-600 text-white shadow-xs"
-                : "bg-[#111114] hover:bg-[#111114] text-[#D4D4D8] border border-white/10"
+                : "bg-[var(--surface-card)] hover:bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
@@ -362,7 +362,7 @@ export function VisualAssetsBoard({
             className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedProvider === "auto"
                 ? "bg-purple-600 text-white shadow-xs"
-                : "bg-[#111114] hover:bg-[#111114] text-[#D4D4D8] border border-white/10"
+                : "bg-[var(--surface-card)] hover:bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
@@ -376,13 +376,13 @@ export function VisualAssetsBoard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-purple-600" />
-            <h3 className="text-sm font-bold text-[#F4F4F5]">出版级电影封面海报</h3>
-            <span className="text-[10px] text-[#A1A1AA] font-mono">已融合主角剪影与主场景 · 支持无损放大与本地保存</span>
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">出版级电影封面海报</h3>
+            <span className="text-[10px] text-[var(--text-secondary)] font-mono">已融合主角剪影与主场景 · 支持无损放大与本地保存</span>
           </div>
         </div>
 
-        <div className="p-4 sm:p-6 rounded-3xl bg-[#111114] border border-white/10 flex flex-col sm:flex-row items-center gap-6 shadow-xs">
-          <div className="relative w-40 h-60 sm:w-48 sm:h-72 rounded-2xl overflow-hidden shadow-xl border border-white/15 shrink-0 bg-slate-900 group">
+        <div className="p-4 sm:p-6 rounded-3xl bg-[var(--surface-card)] border border-[var(--border-default)] flex flex-col sm:flex-row items-center gap-6 shadow-xs">
+          <div className="relative w-40 h-60 sm:w-48 sm:h-72 rounded-2xl overflow-hidden shadow-xl border border-[var(--border-hover)] shrink-0 bg-slate-900 group">
             {coverUrl ? (
               <>
                 <Image
@@ -403,7 +403,7 @@ export function VisualAssetsBoard({
                 </button>
               </>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-[#A1A1AA] text-xs p-4 text-center">
+              <div className="w-full h-full flex flex-col items-center justify-center text-[var(--text-secondary)] text-xs p-4 text-center">
                 <ImageIcon className="w-8 h-8 mb-2 opacity-50" />
                 <span>全书生成完毕后自动精美出炉</span>
               </div>
@@ -411,14 +411,14 @@ export function VisualAssetsBoard({
           </div>
 
           <div className="space-y-2.5 text-center sm:text-left flex-1">
-            <div className="inline-block px-2.5 py-0.5 rounded-full bg-[#38BDF8]/12 text-[#38BDF8] border border-[#38BDF8]/30 text-[10px] font-semibold">
+            <div className="inline-block px-2.5 py-0.5 rounded-full bg-[var(--accent-tech)]/12 text-[var(--accent-tech)] border border-[var(--accent-tech)]/30 text-[10px] font-semibold">
               {config.genre || "都市异能"} · 出版级精装海报
             </div>
-            <h4 className="text-lg font-black text-[#F4F4F5]">{bible.title}</h4>
-            <p className="text-xs text-[#A1A1AA] max-w-md leading-relaxed">
+            <h4 className="text-lg font-black text-[var(--text-primary)]">{bible.title}</h4>
+            <p className="text-xs text-[var(--text-secondary)] max-w-md leading-relaxed">
               {bible.logline || "暂无一句话故事钩子"}
             </p>
-            <div className="text-[11px] text-[#A1A1AA] space-y-1 pt-1 font-mono">
+            <div className="text-[11px] text-[var(--text-secondary)] space-y-1 pt-1 font-mono">
               <p>主角：{bible.characters?.[0]?.name || "核心逆行者"}</p>
               <p>核心发生地：{scenes[0] || "高能剧情现场"}</p>
             </div>
@@ -439,7 +439,7 @@ export function VisualAssetsBoard({
                   <button
                     type="button"
                     onClick={() => setPreviewImage(coverUrl)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#38BDF8]/12 text-[#38BDF8] hover:bg-[#38BDF8]/12 border border-[#38BDF8]/30 text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-tech)]/12 text-[var(--accent-tech)] hover:bg-[var(--accent-tech)]/12 border border-[var(--accent-tech)]/30 text-xs font-semibold transition-all cursor-pointer shadow-2xs"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
                     <span>放大查看封面</span>
@@ -465,9 +465,9 @@ export function VisualAssetsBoard({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-[#38BDF8]" />
-            <h3 className="text-sm font-bold text-[#F4F4F5]">主要人物专属立绘画像</h3>
-            <span className="text-[10px] text-[#A1A1AA]">点击卡片下方按钮手动确认生成</span>
+            <User className="w-4 h-4 text-[var(--accent-tech)]" />
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">主要人物专属立绘画像</h3>
+            <span className="text-[10px] text-[var(--text-secondary)]">点击卡片下方按钮手动确认生成</span>
           </div>
         </div>
 
@@ -480,10 +480,10 @@ export function VisualAssetsBoard({
             return (
               <div
                 key={char.name}
-                className="p-4 rounded-3xl bg-[#111114] border border-white/10 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                className="p-4 rounded-3xl bg-[var(--surface-card)] border border-[var(--border-default)] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
               >
                 {/* 立绘图像区域 */}
-                <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-indigo-950 border border-white/10 flex items-center justify-center">
+                <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-indigo-950 border border-[var(--border-default)] flex items-center justify-center">
                   {existingAsset?.image_url ? (
                     <>
                       <Image
@@ -524,10 +524,10 @@ export function VisualAssetsBoard({
                       </button>
                     </>
                   ) : (
-                    <div className="text-center p-4 space-y-2 text-[#A1A1AA]">
+                    <div className="text-center p-4 space-y-2 text-[var(--text-secondary)]">
                       <User className="w-8 h-8 mx-auto opacity-40" />
                       <p className="text-xs font-medium">尚未生成视觉立绘</p>
-                      <p className="text-[10px] text-[#A1A1AA]">点击下方按钮手动确认渲染</p>
+                      <p className="text-[10px] text-[var(--text-secondary)]">点击下方按钮手动确认渲染</p>
                     </div>
                   )}
 
@@ -535,7 +535,7 @@ export function VisualAssetsBoard({
                     <div className="absolute inset-0 bg-black/70  flex flex-col items-center justify-center text-white text-xs gap-2 z-10">
                       <Loader2 className="w-5 h-5 animate-spin text-purple-400" />
                       <span>正在渲染角色立绘...</span>
-                      <button type="button" onClick={() => controllersRef.current.get(assetId)?.abort()} title="取消生成" className="rounded p-2 hover:bg-[#111114]"><X className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => controllersRef.current.get(assetId)?.abort()} title="取消生成" className="rounded p-2 hover:bg-[var(--surface-card)]"><X className="h-4 w-4" /></button>
                     </div>
                   )}
                 </div>
@@ -543,13 +543,13 @@ export function VisualAssetsBoard({
                 {/* 角色信息与手动生成按钮 */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#F4F4F5]">{char.name}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#38BDF8]/12 text-[#38BDF8] text-[10px] font-semibold border border-[#38BDF8]/30">
+                    <span className="text-sm font-bold text-[var(--text-primary)]">{char.name}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--accent-tech)]/12 text-[var(--accent-tech)] text-[10px] font-semibold border border-[var(--accent-tech)]/30">
                       {char.role}
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#A1A1AA] line-clamp-2">
+                  <p className="text-xs text-[var(--text-secondary)] line-clamp-2">
                     {char.personality} · {char.appearance || char.visual_traits || char.motivation}
                   </p>
 
@@ -557,12 +557,12 @@ export function VisualAssetsBoard({
                     type="button"
                     disabled={isGenerating || cooldownRemaining > 0}
                     onClick={() => handleGenerateCharacterPortrait(char, idx)}
-                    className="w-full mt-2 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border shadow-2xs disabled:opacity-50 border-purple-500/30 bg-[#38BDF8]/12 hover:bg-[#38BDF8]/12 text-[#38BDF8] disabled:cursor-not-allowed"
+                    className="w-full mt-2 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border shadow-2xs disabled:opacity-50 border-purple-500/30 bg-[var(--accent-tech)]/12 hover:bg-[var(--accent-tech)]/12 text-[var(--accent-tech)] disabled:cursor-not-allowed"
                   >
                     {cooldownRemaining > 0 ? (
                       <>
                         <Clock className="w-3.5 h-3.5 text-amber-600 animate-spin" />
-                        <span className="text-[#F59E0B]">冷却保护中 ({formatSeconds(cooldownRemaining)})</span>
+                        <span className="text-[var(--quant-warn)]">冷却保护中 ({formatSeconds(cooldownRemaining)})</span>
                       </>
                     ) : existingAsset ? (
                       <>
@@ -571,7 +571,7 @@ export function VisualAssetsBoard({
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
                         <span>手动确认生成人物立绘</span>
                       </>
                     )}
@@ -588,9 +588,9 @@ export function VisualAssetsBoard({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#38BDF8]" />
-            <h3 className="text-sm font-bold text-[#F4F4F5]">核心剧情场景概念透视</h3>
-            <span className="text-[10px] text-[#A1A1AA]">点击卡片手动确认生成</span>
+            <MapPin className="w-4 h-4 text-[var(--accent-tech)]" />
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">核心剧情场景概念透视</h3>
+            <span className="text-[10px] text-[var(--text-secondary)]">点击卡片手动确认生成</span>
           </div>
         </div>
 
@@ -603,9 +603,9 @@ export function VisualAssetsBoard({
             return (
               <div
                 key={sceneTitle}
-                className="p-4 rounded-3xl bg-[#111114] border border-white/10 shadow-2xs hover:shadow-md transition-all space-y-3"
+                className="p-4 rounded-3xl bg-[var(--surface-card)] border border-[var(--border-default)] shadow-2xs hover:shadow-md transition-all space-y-3"
               >
-                <div className="relative w-full h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-cyan-950 border border-white/10 flex items-center justify-center">
+                <div className="relative w-full h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-cyan-950 border border-[var(--border-default)] flex items-center justify-center">
                   {existingAsset?.image_url ? (
                     <>
                       <Image
@@ -646,10 +646,10 @@ export function VisualAssetsBoard({
                       </button>
                     </>
                   ) : (
-                    <div className="text-center p-4 space-y-1.5 text-[#A1A1AA]">
+                    <div className="text-center p-4 space-y-1.5 text-[var(--text-secondary)]">
                       <MapPin className="w-7 h-7 mx-auto opacity-40" />
                       <p className="text-xs font-medium">尚未渲染场景概念图</p>
-                      <p className="text-[10px] text-[#A1A1AA]">点击下方按钮手动确认生成</p>
+                      <p className="text-[10px] text-[var(--text-secondary)]">点击下方按钮手动确认生成</p>
                     </div>
                   )}
 
@@ -657,22 +657,22 @@ export function VisualAssetsBoard({
                     <div className="absolute inset-0 bg-black/70  flex flex-col items-center justify-center text-white text-xs gap-2 z-10">
                       <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
                       <span>正在绘制场景概念图...</span>
-                      <button type="button" onClick={() => controllersRef.current.get(assetId)?.abort()} title="取消生成" className="rounded p-2 hover:bg-[#111114]"><X className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => controllersRef.current.get(assetId)?.abort()} title="取消生成" className="rounded p-2 hover:bg-[var(--surface-card)]"><X className="h-4 w-4" /></button>
                     </div>
                   )}
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
                   <div className="truncate">
-                    <h5 className="text-xs font-bold text-[#F4F4F5] truncate">{sceneTitle}</h5>
-                    <p className="text-[10px] text-[#A1A1AA]">高能剧情场景 · 宽幅概念透视</p>
+                    <h5 className="text-xs font-bold text-[var(--text-primary)] truncate">{sceneTitle}</h5>
+                    <p className="text-[10px] text-[var(--text-secondary)]">高能剧情场景 · 宽幅概念透视</p>
                   </div>
 
                   <button
                     type="button"
                     disabled={isGenerating || cooldownRemaining > 0}
                     onClick={() => handleGenerateSceneConcept(sceneTitle, idx)}
-                    className="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shadow-2xs disabled:opacity-50 border-cyan-500/30 bg-[#38BDF8]/12 hover:bg-[#38BDF8]/12 text-[#38BDF8] cursor-pointer disabled:cursor-not-allowed"
+                    className="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shadow-2xs disabled:opacity-50 border-cyan-500/30 bg-[var(--accent-tech)]/12 hover:bg-[var(--accent-tech)]/12 text-[var(--accent-tech)] cursor-pointer disabled:cursor-not-allowed"
                   >
                     {cooldownRemaining > 0
                       ? `冷却中 (${formatSeconds(cooldownRemaining)})`
@@ -695,7 +695,7 @@ export function VisualAssetsBoard({
           onClick={() => setPreviewImage(null)}
         >
           <div
-            className="relative max-w-2xl max-h-[85vh] w-full p-2 bg-slate-900 rounded-3xl border border-white/20 shadow-2xl flex flex-col items-center"
+            className="relative max-w-2xl max-h-[85vh] w-full p-2 bg-slate-900 rounded-3xl border border-[var(--border-hover)] shadow-2xl flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative w-full h-[70vh] rounded-2xl overflow-hidden">
@@ -708,7 +708,7 @@ export function VisualAssetsBoard({
               />
             </div>
             <div className="pt-3 pb-1 flex flex-wrap items-center justify-between w-full px-4 text-white text-xs gap-2">
-              <span className="text-[#A1A1AA] font-mono text-[11px]">
+              <span className="text-[var(--text-secondary)] font-mono text-[11px]">
                 Studio Ultra-HD 工业级超清视觉资产 (无水印认证)
               </span>
               <div className="flex items-center gap-2">
@@ -728,7 +728,7 @@ export function VisualAssetsBoard({
                 <button
                   type="button"
                   onClick={() => setPreviewImage(null)}
-                  className="px-3 py-1.5 rounded-xl bg-[#111114] hover:bg-[#111114] transition-colors cursor-pointer font-medium"
+                  className="px-3 py-1.5 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card)] transition-colors cursor-pointer font-medium"
                 >
                   关闭
                 </button>
@@ -741,14 +741,14 @@ export function VisualAssetsBoard({
       {/* 替换封面交互模态框 */}
       {isReplaceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4  animate-in fade-in">
-          <div className="w-full max-w-lg rounded-3xl bg-[#111114] p-6 shadow-2xl border border-white/10 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-[var(--surface-card)] p-6 shadow-2xl border border-[var(--border-default)] space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#38BDF8]/12 text-[#38BDF8]">
+                <div className="p-2 rounded-xl bg-[var(--accent-tech)]/12 text-[var(--accent-tech)]">
                   <RefreshCw className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#F4F4F5]">替换小说封面</h3>
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">替换小说封面</h3>
                   <p className="text-[11px] text-muted-foreground">
                     替换后与顶部书架封面实时联动双向同步入库
                   </p>
@@ -757,17 +757,17 @@ export function VisualAssetsBoard({
               <button
                 type="button"
                 onClick={() => setIsReplaceModalOpen(false)}
-                className="p-1.5 rounded-xl text-[#A1A1AA] hover:bg-[#18181C] hover:text-[#A1A1AA] transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-secondary)] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* 途径 1: 本地图片文件上传 */}
-            <div className="p-4 rounded-2xl border border-white/10 bg-[#0D0D10] space-y-2">
+            <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-recessed)] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#E4E4E7] flex items-center gap-1.5">
-                  <Upload className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Upload className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
                   从本地电脑上传新封面
                 </span>
               </div>
@@ -794,7 +794,7 @@ export function VisualAssetsBoard({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full py-2.5 px-4 rounded-xl border border-dashed border-cyan-400 bg-[#38BDF8]/12 hover:bg-[#38BDF8]/12 text-xs font-semibold text-[#38BDF8] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl border border-dashed border-cyan-400 bg-[var(--accent-tech)]/12 hover:bg-[var(--accent-tech)]/12 text-xs font-semibold text-[var(--accent-tech)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 <span>选择本地图片 (PNG / JPG / WEBP)</span>
@@ -802,9 +802,9 @@ export function VisualAssetsBoard({
             </div>
 
             {/* 途径 2: 输入网络图片链接 */}
-            <div className="p-4 rounded-2xl border border-white/10 bg-[#0D0D10] space-y-2">
-              <span className="text-xs font-bold text-[#E4E4E7] flex items-center gap-1.5">
-                <LinkIcon className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-recessed)] space-y-2">
+              <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                <LinkIcon className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
                 输入网络图片 URL
               </span>
               <div className="flex gap-2">
@@ -813,7 +813,7 @@ export function VisualAssetsBoard({
                   value={replaceUrlInput}
                   onChange={(e) => setReplaceUrlInput(e.target.value)}
                   placeholder="https://example.com/cover.png"
-                  className="flex-1 rounded-xl border border-white/10 bg-[#111114] px-3 py-2 text-xs text-[#E4E4E7] focus:border-cyan-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                  className="flex-1 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-cyan-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                 />
                 <button
                   type="button"
@@ -834,9 +834,9 @@ export function VisualAssetsBoard({
 
             {/* 途径 3: 从已生成的视觉资产中选择 */}
             {visualAssets && visualAssets.length > 0 && (
-              <div className="p-4 rounded-2xl border border-white/10 bg-[#0D0D10] space-y-2.5">
-                <span className="text-xs font-bold text-[#E4E4E7] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-recessed)] space-y-2.5">
+                <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
                   从已生成的人物画像或场景图中一键设为封面
                 </span>
                 <div className="grid grid-cols-3 gap-2.5 max-h-44 overflow-y-auto pr-1">
@@ -847,7 +847,7 @@ export function VisualAssetsBoard({
                         onUpdateCover?.(asset.image_url, projectId);
                         setIsReplaceModalOpen(false);
                       }}
-                      className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-white/15 hover:border-cyan-500 transition-all cursor-pointer shadow-2xs"
+                      className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-[var(--border-hover)] hover:border-cyan-500 transition-all cursor-pointer shadow-2xs"
                       title={`设为封面: ${asset.title}`}
                     >
                       <Image

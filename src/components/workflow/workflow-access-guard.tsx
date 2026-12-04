@@ -41,7 +41,6 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
         return;
       }
 
-      // 登录/注册成功，刷新当前页面进入工作流
       router.refresh();
       window.location.reload();
     } catch {
@@ -52,52 +51,47 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
   };
 
   return (
-    <div className="min-h-[88vh] flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-b from-[#030712] via-[#0b0f24] to-[#02050a] text-white">
-      {/* 氛围渐变光晕背景 */}
-
-      <div className="w-full max-w-md rounded-3xl bg-gradient-to-br from-[#0e142e]/95 via-[#0c1226]/95 to-[#0b1021]/95 border border-purple-500/30 p-7 sm:p-8 shadow-[0_0_50px_rgba(168,85,247,0.15)]  relative z-10 space-y-6 animate-in fade-in zoom-in-95 duration-300">
-        {/* 顶部系统标识 */}
+    <div className="min-h-[82vh] flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="w-full max-w-md rounded-[16px] bg-[var(--surface-card)] border border-[var(--border-default)] p-6 sm:p-8 shadow-[var(--shadow-panel)] relative z-10 space-y-6">
         <div className="text-center space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
-            CHEN TECH STUDIO · 工业化内容引擎
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--accent-tech)] text-xs font-mono">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>CHEN TECH STUDIO · 工业化内容引擎</span>
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">
+          <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
             {register ? "创建创作者账号" : "登录小说与短剧工作流"}
           </h1>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
             登录后即可无缝使用自动化设定集、正文递推、电影级分镜提示词与云端书架同步
           </p>
         </div>
 
-        {/* 核心亮点标签 */}
-        <div className="grid grid-cols-3 gap-2 py-2 border-y border-purple-900/40 text-[11px] text-slate-300 text-center">
+        <div className="grid grid-cols-3 gap-2 py-3 border-y border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] text-center">
           <div className="flex flex-col items-center gap-1">
-            <BookOpen className="w-4 h-4 text-cyan-400" />
+            <BookOpen className="w-4 h-4 text-[var(--accent-tech)]" />
             <span>长篇自动接力</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <Film className="w-4 h-4 text-purple-400" />
+            <Film className="w-4 h-4 text-[var(--accent-violet)]" />
             <span>电影级分镜</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <Layers className="w-4 h-4 text-emerald-400" />
+            <Layers className="w-4 h-4 text-[var(--status-live)]" />
             <span>云端书架绑定</span>
           </div>
         </div>
 
-        {/* 登录 / 注册 模式快速切换分段器 */}
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#080c1d] border border-purple-900/50 text-xs">
+        <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] text-xs">
           <button
             type="button"
             onClick={() => {
               setRegister(false);
               setError("");
             }}
-            className={`py-2 rounded-lg font-semibold transition-all cursor-pointer ${
+            className={`py-2 rounded-[7px] font-semibold transition-colors cursor-pointer ${
               !register
-                ? "bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.3)]"
-                : "text-[#A1A1AA] hover:text-white"
+                ? "bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             创作者登录
@@ -108,32 +102,31 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
               setRegister(true);
               setError("");
             }}
-            className={`py-2 rounded-lg font-semibold transition-all cursor-pointer ${
+            className={`py-2 rounded-[7px] font-semibold transition-colors cursor-pointer ${
               register
-                ? "bg-gradient-to-r from-purple-600 to-cyan-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.3)]"
-                : "text-[#A1A1AA] hover:text-white"
+                ? "bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             免费注册账号
           </button>
         </div>
 
-        {/* 表单主体 */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">创作者账号 / 邮箱</label>
+            <label className="text-xs font-medium text-[var(--text-primary)]">创作者账号 / 邮箱</label>
             <input
               type="text"
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="请输入您的邮箱或用户名"
-              className="w-full rounded-xl bg-[#060a17] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder:text-[#A1A1AA] focus:border-purple-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8] transition-colors"
+              className="w-full rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-tech)]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">访问密码</label>
+            <label className="text-xs font-medium text-[var(--text-primary)]">访问密码</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -141,12 +134,12 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="请输入密码"
-                className="w-full rounded-xl bg-[#060a17] border border-slate-700/80 px-3.5 py-2.5 text-xs text-white placeholder:text-[#A1A1AA] focus:border-purple-500 focus-visible:outline-2 focus-visible:outline-[#38BDF8] transition-colors pr-10"
+                className="w-full rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-tech)] pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -154,7 +147,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs text-center animate-in fade-in duration-150">
+            <div className="p-2.5 rounded-[8px] bg-[var(--quant-up)]/10 border border-[var(--quant-up)]/30 text-[var(--quant-up)] text-xs text-center">
               {error}
             </div>
           )}
@@ -162,7 +155,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600 shadow-[0_0_20px_rgba(147,51,234,0.3)] hover:opacity-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 rounded-[8px] font-semibold text-xs bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {busy ? (
               <span>正在验证身份...</span>
@@ -177,7 +170,7 @@ export function WorkflowAccessGuard({ configured }: { configured: boolean }) {
         </form>
 
         {!configured && (
-          <p className="text-[11px] text-amber-400/80 text-center">
+          <p className="text-[11px] text-[var(--quant-warn)] text-center">
             提示：当前若未配置全局管理密钥，注册首个账号即可自动绑定为主创账号。
           </p>
         )}
