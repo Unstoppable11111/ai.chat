@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AnimatedBackground } from "@/components/shared/animated-background";
 import { InteractiveEffects } from "@/components/shared/interactive-effects";
 import { NavigationProgress } from "@/components/shared/navigation-progress";
+import { ThemeProvider } from "@/components/shared/theme-provider";
 import { CommandMenu } from "@/components/ui/command-menu";
 import { ChatWidget } from "@/components/shared/chat-widget";
 import { BackToTop } from "@/components/shared/back-to-top";
@@ -14,17 +15,30 @@ import { ChatProvider } from "@/components/chat/chat-provider";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { AuthModal } from "@/components/auth/auth-modal";
 
-const inter = Inter({
+const geistSans = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-geist-mono",
   display: "swap",
 });
+
+const THEME_INIT_SCRIPT = `
+(function() {
+  try {
+    var saved = localStorage.getItem("chen-studio-theme");
+    var theme = saved === "light" ? "light" : "dark";
+    var root = document.documentElement;
+    root.classList.remove("dark", "light");
+    root.classList.add(theme);
+    root.style.colorScheme = theme;
+  } catch (e) {}
+})();
+`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -70,26 +84,31 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#09090B] text-[#F4F4F5] selection:bg-[#38BDF8]/25 selection:text-[#F4F4F5]">
-        <AuthProvider>
-          <ChatProvider>
-            <NavigationProgress />
-            <AnimatedBackground />
-            <InteractiveEffects />
-            <div className="relative z-10 flex min-h-screen flex-col">
-              <SiteHeader />
-              <main className="flex-1 pt-16 sm:pt-20">{children}</main>
-              <SiteFooter />
-            </div>
-            <ChatWidget />
-            <BackToTop />
-            <CommandMenu />
-            <AuthModal />
-          </ChatProvider>
-        </AuthProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full bg-[var(--surface-canvas)] text-[var(--text-primary)] selection:bg-[#22d3ee]/25 selection:text-[var(--text-primary)]">
+        <ThemeProvider>
+          <AuthProvider>
+            <ChatProvider>
+              <NavigationProgress />
+              <AnimatedBackground />
+              <InteractiveEffects />
+              <div className="relative z-10 flex min-h-screen flex-col">
+                <SiteHeader />
+                <main className="flex-1 pt-16 sm:pt-20">{children}</main>
+                <SiteFooter />
+              </div>
+              <ChatWidget />
+              <BackToTop />
+              <CommandMenu />
+              <AuthModal />
+            </ChatProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

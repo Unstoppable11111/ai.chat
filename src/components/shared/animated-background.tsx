@@ -8,7 +8,7 @@ export function AnimatedBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-20 bg-[#09090B]"
+      className="pointer-events-none fixed inset-0 -z-20 bg-[var(--surface-canvas)] transition-colors duration-200"
     />
   );
 }
