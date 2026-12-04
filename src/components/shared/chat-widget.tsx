@@ -11,7 +11,7 @@ const loadChatExperience = () => import("@/components/chat/chat-experience");
 const ChatExperience = dynamic(() => loadChatExperience().then((m) => m.ChatExperience), {
   ssr: false,
   loading: () => (
-    <div className="flex flex-1 items-center justify-center text-xs text-[#A1A1AA]">正在连接 JARVIS…</div>
+    <div className="flex flex-1 items-center justify-center text-xs text-[var(--text-secondary)]">正在连接 JARVIS…</div>
   ),
 });
 
@@ -188,26 +188,26 @@ export function ChatWidget() {
         <div
           role="dialog"
           aria-label="JARVIS 主动对话邀请"
-          className="fixed bottom-[5.5rem] right-4 sm:bottom-[6.25rem] sm:right-6 z-40 w-[290px] sm:w-[320px] rounded-[12px] border border-white/[0.14] bg-[#18181C] p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+          className="fixed bottom-[5.5rem] right-4 sm:bottom-[6.25rem] sm:right-6 z-40 w-[290px] sm:w-[320px] rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-panel)]"
         >
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-[#111114] border border-white/10 text-[#38BDF8]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] text-[var(--accent-tech)]">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
               </span>
-              <span className="text-xs font-semibold text-[#F4F4F5]">JARVIS 副驾提示</span>
+              <span className="text-xs font-semibold text-[var(--text-primary)]">JARVIS 副驾提示</span>
             </div>
             <button
               type="button"
               aria-label="关闭主动提示"
               onClick={dismissProactiveBubble}
-              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[#A1A1AA] hover:bg-[#111114] hover:text-[#F4F4F5] cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--surface-recessed)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#A1A1AA]">{proactiveBubble.text}</p>
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{proactiveBubble.text}</p>
 
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -221,7 +221,7 @@ export function ChatWidget() {
                 setDraft(prompt);
                 setOpen(true);
               }}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[6px] bg-[#F4F4F5] hover:bg-white px-3 py-1.5 text-xs font-semibold text-[#09090B] cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-[var(--cta-primary-bg)] hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-[var(--cta-primary-fg)] cursor-pointer"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>聊一聊</span>
@@ -229,7 +229,7 @@ export function ChatWidget() {
             <button
               type="button"
               onClick={dismissProactiveBubble}
-              className="rounded-[6px] border border-white/10 bg-[#111114] hover:border-white/20 px-3 py-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer"
+              className="rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--border-hover)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               稍后再说
             </button>
@@ -258,12 +258,12 @@ export function ChatWidget() {
             setProactiveBubble(null);
             setOpen(true);
           }}
-          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 items-center justify-center cursor-pointer group select-none rounded-[12px] border border-white/[0.14] bg-[#18181C] hover:border-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 items-center justify-center cursor-pointer group select-none rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-elevated)] hover:border-[var(--border-hover)] shadow-[var(--shadow-panel)]"
         >
           <RobotPet waving={hasUnreadReply || Boolean(proactiveBubble)} size={48} className="relative h-12 w-12" />
           {hasUnreadReply && (
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-[#22C55E] border-2 border-[#09090B]" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-[var(--status-live)] border-2 border-[var(--surface-canvas)]" />
             </span>
           )}
         </button>
@@ -294,19 +294,19 @@ export function ChatWidget() {
               setTimeout(() => trigger.current?.focus(), 0);
             }
           }}
-          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[14px] border-t border-white/[0.14] bg-[#111114] shadow-[0_24px_64px_rgba(0,0,0,0.72)] sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[14px] sm:border sm:border-white/[0.14]"
+          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[16px] border-t border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-lift)] sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[16px] sm:border sm:border-[var(--border-default)]"
         >
-          <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mt-2 shrink-0 sm:hidden" />
+          <div className="w-10 h-1 rounded-full bg-[var(--border-hover)] mx-auto mt-2 shrink-0 sm:hidden" />
 
-          <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-white/[0.08] bg-[#18181C]">
+          <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#111114] border border-white/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)]">
                 <RobotPet size={34} />
               </div>
               <div className="leading-tight">
-                <div className="text-sm font-semibold text-[#F4F4F5]">JARVIS 贾维斯</div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                <div className="text-sm font-semibold text-[var(--text-primary)]">JARVIS 贾维斯</div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-live)]" aria-hidden="true" />
                   <span>在线 · 全站 RAG 知识副驾</span>
                 </div>
               </div>
@@ -320,13 +320,13 @@ export function ChatWidget() {
                 setOpen(false);
                 setTimeout(() => trigger.current?.focus(), 0);
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-white/10 bg-[#111114] hover:border-white/20 text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--border-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 p-2.5 sm:p-3 overflow-hidden flex flex-col bg-[#09090B]">
+          <div className="min-h-0 flex-1 p-2.5 sm:p-3 overflow-hidden flex flex-col bg-[var(--surface-canvas)]">
             <ChatExperience compact initialDraft={draft} />
           </div>
         </div>

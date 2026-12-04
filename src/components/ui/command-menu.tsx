@@ -105,7 +105,7 @@ export function CommandMenu() {
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-black/70 px-4 pt-20 sm:pt-24 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-start justify-center bg-black/65 px-4 pt-20 sm:pt-24 backdrop-blur-sm"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={reduceMotion ? undefined : { opacity: 1 }}
           exit={reduceMotion ? undefined : { opacity: 0 }}
@@ -116,35 +116,35 @@ export function CommandMenu() {
             role="dialog"
             aria-modal="true"
             aria-label="搜索页面与文章"
-            className="w-full max-w-2xl overflow-hidden rounded-[14px] border border-white/[0.16] bg-[#18181C] shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
+            className="w-full max-w-2xl overflow-hidden rounded-[16px] border border-[var(--border-default)] bg-[var(--surface-elevated)] shadow-[var(--shadow-lift)]"
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-white/[0.08] bg-[#111114] px-4 py-3.5">
-              <Search className="h-4 w-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3.5">
+              <Search className="h-4 w-4 text-[var(--accent-tech)] shrink-0" aria-hidden="true" />
               <input
                 aria-label="查找页面与文章"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索页面、技术白皮书与实验..."
-                className="w-full bg-transparent text-sm text-[#F4F4F5] placeholder:text-[#A1A1AA] focus-visible:outline-none"
+                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none"
               />
-              <kbd className="rounded-[4px] border border-white/10 bg-[#18181C] px-2 py-0.5 text-xs text-[#A1A1AA] font-mono shrink-0">
+              <kbd className="rounded-[6px] border border-[var(--border-default)] bg-[var(--surface-recessed)] px-2 py-0.5 text-xs text-[var(--text-secondary)] font-mono shrink-0">
                 ESC
               </kbd>
             </div>
 
             <div className="max-h-[60dvh] overflow-y-auto p-2.5 space-y-1">
               {results.query === query && results.error && (
-                <p role="status" className="p-3 text-sm text-[#F43F5E]">
+                <p role="status" className="p-3 text-sm text-[var(--quant-up)]">
                   {results.error}
                 </p>
               )}
               {!items.length && !results.error && (
-                <p role="status" className="p-4 text-sm text-[#A1A1AA]">
+                <p role="status" className="p-4 text-sm text-[var(--text-secondary)]">
                   {query.trim().length >= 2 && results.query !== query ? "正在搜索…" : "没有匹配的内容"}
                 </p>
               )}
@@ -152,7 +152,7 @@ export function CommandMenu() {
                 <button
                   type="button"
                   key={item.href}
-                  className="flex w-full items-center justify-between rounded-[8px] border border-transparent px-3.5 py-2.5 text-left hover:bg-[#111114] hover:border-white/10 group transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between rounded-[8px] border border-transparent px-3.5 py-2.5 text-left hover:bg-[var(--surface-recessed)] hover:border-[var(--border-subtle)] group transition-colors cursor-pointer"
                   onClick={() => {
                     router.push(item.href);
                     setOpen(false);
@@ -160,10 +160,10 @@ export function CommandMenu() {
                   }}
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#F4F4F5] truncate">{item.label}</p>
-                    <p className="text-xs font-mono text-[#A1A1AA] truncate">{item.href}</p>
+                    <p className="text-sm font-medium text-[var(--text-primary)] truncate">{item.label}</p>
+                    <p className="text-xs font-mono text-[var(--text-muted)] truncate">{item.href}</p>
                   </div>
-                  <Command className="h-4 w-4 text-[#A1A1AA] group-hover:text-[#38BDF8] shrink-0 ml-3" aria-hidden="true" />
+                  <Command className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--accent-tech)] shrink-0 ml-3" aria-hidden="true" />
                 </button>
               ))}
             </div>

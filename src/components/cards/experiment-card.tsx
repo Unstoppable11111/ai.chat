@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { ExperimentEntry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
@@ -16,45 +17,53 @@ export function ExperimentCard({ item }: ExperimentCardProps) {
 
   return (
     <motion.div
-      whileHover={reduceMotion ? undefined : { y: -6 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       className="group h-full"
     >
-      <SpotlightCard className="glass-panel block h-full overflow-hidden rounded-[26px]">
-        <Link href={`/experiments/${item.slug}`} className="block h-full">
-          <div className="relative aspect-[1.15/1] overflow-hidden">
+      <SpotlightCard className="glass-panel block h-full overflow-hidden rounded-[16px]">
+        <Link href={`/experiments/${item.slug}`} className="flex flex-col h-full">
+          <div className="relative aspect-[1.2/1] overflow-hidden bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]">
             <Image
               src={item.cover}
               alt={item.title}
               fill
-              className="object-cover transition-transform duration-700 group-]"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-white/14 via-white/1 to-transparent" />
-            <div className="absolute left-4 top-4 rounded-full border border-white/10 bg-[#111114] px-3 py-1 text-xs text-foreground/80 shadow-sm">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+            <div className="absolute left-3.5 top-3.5 rounded-[6px] border border-white/15 bg-black/60 backdrop-blur-md px-2.5 py-1 text-xs font-medium text-white">
               {item.category}
             </div>
-            <div className="absolute inset-x-4 bottom-4 rounded-[20px] border border-white/70 bg-[#111114] p-4 opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
-              <p className="text-xs uppercase tracking-[0.22em] text-brand-cyan">学习资料</p>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-foreground/80">
+            <div className="absolute inset-x-3.5 bottom-3.5 rounded-[12px] border border-white/15 bg-black/75 p-3.5 opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
+              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#22d3ee]">
+                LAB PREVIEW
+              </p>
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-200">
                 {item.promptPreview}
               </p>
-              <p className="mt-3 text-xs text-muted-foreground">查看过程</p>
             </div>
           </div>
 
-          <div className="p-5">
-            <div className="mb-3 flex items-center justify-between gap-4 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="flex flex-1 flex-col p-5">
+            <div className="mb-2.5 flex items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)]">
               <span>{formatDate(item.date)}</span>
-              <span>{item.tools.slice(0, 2).join(" · ")}</span>
+              <span className="truncate">{item.tools.slice(0, 2).join(" · ")}</span>
             </div>
-            <h3 className="text-xl font-semibold">{item.title}</h3>
-            <p className="mt-3 line-clamp-2 text-sm leading-7 text-muted-foreground">{item.excerpt}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors">
+                {item.title}
+              </h3>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-tech)] transition-colors mt-1" aria-hidden="true" />
+            </div>
+            <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {item.excerpt}
+            </p>
+            <div className="mt-auto pt-4 flex flex-wrap gap-1.5">
               {item.tags.slice(0, 3).map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-white/10 bg-slate-900/[0.03] px-3 py-1 text-xs text-muted-foreground"
+                  className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)]"
                 >
                   {tag}
                 </span>

@@ -18,12 +18,12 @@ export function ButtonLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center justify-center rounded-[6px] px-4 py-2.5 text-sm font-medium transition-colors",
+        "inline-flex items-center justify-center gap-2 rounded-[8px] px-4 py-2.5 text-sm font-medium transition-colors",
         variant === "primary" &&
-          "bg-[#F4F4F5] text-[#09090B] hover:bg-white font-semibold",
+          "bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] hover:opacity-90 font-semibold",
         variant === "secondary" &&
-          "border border-white/10 bg-[#18181C] text-[#F4F4F5] hover:border-white/20",
-        variant === "ghost" && "text-[#A1A1AA] hover:text-[#F4F4F5]",
+          "border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)]",
+        variant === "ghost" && "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
         className,
       )}
     >

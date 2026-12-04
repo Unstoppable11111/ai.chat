@@ -20,12 +20,12 @@ export function CopyButton({ value }: CopyButtonProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-2 rounded-[6px] border border-white/10 bg-[#18181C] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:border-white/20 cursor-pointer"
+      className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] cursor-pointer"
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" />
+        <Check className="h-3.5 w-3.5 text-[var(--status-live)]" aria-hidden="true" />
       ) : (
-        <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+        <Copy className="h-3.5 w-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
       )}
       <span>{copied ? "已复制" : "复制提示词"}</span>
     </button>

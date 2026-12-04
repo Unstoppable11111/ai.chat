@@ -53,24 +53,24 @@ export function Pagination({
 
   return (
     <div className="mt-12 flex items-center justify-center gap-2">
-      {/* 上一页 */}
       <button
+        type="button"
         onClick={() => handlePageClick(currentPage - 1)}
         disabled={currentPage === 1}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#111114] text-foreground transition shadow-sm hover:bg-[#111114] hover:border-white/10 disabled:pointer-events-none disabled:opacity-30"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] disabled:pointer-events-none disabled:opacity-35"
         title="上一页"
+        aria-label="上一页"
       >
-        <ChevronLeft className="h-5 w-5" />
+        <ChevronLeft className="h-4 w-4" />
       </button>
 
-      {/* 页码 */}
       <div className="flex items-center gap-1.5">
         {renderPageNumbers().map((p, idx) => {
           if (p === "...") {
             return (
               <span
                 key={`ellipsis-${idx}`}
-                className="inline-flex h-10 w-8 items-center justify-center text-sm text-muted-foreground"
+                className="inline-flex h-9 w-8 items-center justify-center text-sm text-[var(--text-muted)]"
               >
                 ...
               </span>
@@ -82,12 +82,13 @@ export function Pagination({
 
           return (
             <button
+              type="button"
               key={pageNum}
               onClick={() => handlePageClick(pageNum)}
-              className={`inline-flex h-10 min-w-[40px] px-3 items-center justify-center rounded-xl text-sm font-medium transition shadow-sm ${
+              className={`inline-flex h-9 min-w-[36px] px-3 items-center justify-center rounded-[8px] text-sm font-mono font-medium transition ${
                 isActive
-                  ? "bg-slate-900 text-white shadow-slate-900/20 shadow-md font-semibold"
-                  : "border border-white/10 bg-[#111114] text-foreground hover:bg-[#111114] hover:border-white/10"
+                  ? "bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] font-semibold"
+                  : "border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
               }`}
             >
               {pageNum}
@@ -96,14 +97,15 @@ export function Pagination({
         })}
       </div>
 
-      {/* 下一页 */}
       <button
+        type="button"
         onClick={() => handlePageClick(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#111114] text-foreground transition shadow-sm hover:bg-[#111114] hover:border-white/10 disabled:pointer-events-none disabled:opacity-30"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] transition hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] disabled:pointer-events-none disabled:opacity-35"
         title="下一页"
+        aria-label="下一页"
       >
-        <ChevronRight className="h-5 w-5" />
+        <ChevronRight className="h-4 w-4" />
       </button>
     </div>
   );

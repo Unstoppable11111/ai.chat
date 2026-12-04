@@ -17,7 +17,7 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = "rgba(56, 189, 248, 0.06)",
+  spotlightColor = "rgba(34, 211, 238, 0.06)",
   enableTilt,
   tiltEnabled,
   ...props

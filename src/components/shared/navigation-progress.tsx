@@ -92,17 +92,17 @@ export function NavigationProgress() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[2px] overflow-hidden bg-white/10"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[2px] overflow-hidden bg-[var(--border-subtle)]"
       >
-        <div className="h-full w-1/2 animate-[nav-progress_0.9s_ease-in-out_infinite] bg-[#38BDF8]" />
+        <div className="h-full w-1/2 animate-[nav-progress_0.9s_ease-in-out_infinite] bg-[var(--accent-tech)]" />
       </div>
       {slow && (
         <div
           role="status"
           className="pointer-events-none fixed left-1/2 top-20 z-[80] -translate-x-1/2"
         >
-          <div className="flex items-center gap-2 rounded-[8px] border border-white/[0.16] bg-[#18181C] px-3.5 py-1.5 text-xs font-medium text-[#F4F4F5] shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#38BDF8] border-t-transparent" />
+          <div className="flex items-center gap-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-panel)]">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--accent-tech)] border-t-transparent" />
             <span>正在打开页面…</span>
           </div>
         </div>

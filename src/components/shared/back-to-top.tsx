@@ -53,7 +53,7 @@ export function BackToTop() {
           exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}
           transition={{ duration: 0.16 }}
           onClick={scrollToTop}
-          className={`fixed bottom-5 z-[45] flex h-11 w-11 sm:bottom-6 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/[0.14] bg-[#18181C] text-[#F4F4F5] shadow-[0_12px_32px_rgba(0,0,0,0.55)] hover:border-white/25 cursor-pointer ${
+          className={`fixed bottom-5 z-[45] flex h-11 w-11 sm:bottom-6 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-panel)] hover:border-[var(--border-hover)] cursor-pointer ${
             hasChatDock ? "right-[5.5rem] sm:right-[6.5rem]" : "right-4 sm:right-6"
           }`}
           aria-label="回到顶部"
@@ -67,7 +67,7 @@ export function BackToTop() {
               cx="24"
               cy="24"
               r={radius}
-              className="stroke-white/10 fill-none"
+              className="stroke-[var(--border-subtle)] fill-none"
               strokeWidth="2.5"
             />
             <circle
@@ -78,14 +78,14 @@ export function BackToTop() {
               cx="24"
               cy="24"
               r={radius}
-              className="fill-none stroke-[#38BDF8] transition-[stroke-dashoffset] duration-150 ease-out"
+              className="fill-none stroke-[var(--accent-tech)] transition-[stroke-dashoffset] duration-150 ease-out"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeDasharray={circumference}
             />
           </svg>
 
-          <ArrowUp className="h-4 w-4 sm:h-5 sm:w-5 text-[#F4F4F5]" aria-hidden="true" />
+          <ArrowUp className="h-4 w-4 sm:h-5 sm:w-5 text-[var(--text-primary)]" aria-hidden="true" />
         </motion.button>
       )}
     </AnimatePresence>

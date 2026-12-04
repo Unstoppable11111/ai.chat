@@ -69,7 +69,7 @@ function AuthModalDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/65 backdrop-blur-sm"
         onClick={closeAuthModal}
         aria-hidden="true"
       />
@@ -78,42 +78,42 @@ function AuthModalDialog({
         role="dialog"
         aria-modal="true"
         aria-label={mode === "register" ? "创建专属账号" : "登录您的账号"}
-        className="relative w-full max-w-md rounded-[14px] bg-[#18181C] border border-white/[0.16] shadow-[0_24px_64px_rgba(0,0,0,0.72)] overflow-hidden z-10"
+        className="relative w-full max-w-md rounded-[16px] bg-[var(--surface-elevated)] border border-[var(--border-default)] shadow-[var(--shadow-lift)] overflow-hidden z-10"
       >
-        <div className="relative bg-[#111114] border-b border-white/[0.08] px-6 pt-6 pb-5 text-center space-y-2">
+        <div className="relative bg-[var(--surface-card)] border-b border-[var(--border-subtle)] px-6 pt-6 pb-5 text-center space-y-2">
           <button
             type="button"
             onClick={closeAuthModal}
-            className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-[6px] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#18181C] transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
             aria-label="关闭弹窗"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#0D0D10] border border-white/10 text-[#38BDF8] text-xs font-mono">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--accent-tech)] text-xs font-mono">
             <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>CHEN TECH STUDIO // ACCESS</span>
           </div>
-          <h2 className="text-xl font-semibold tracking-tight text-[#F4F4F5]">
+          <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             {mode === "register" ? "创建专属账号" : "登录您的账号"}
           </h2>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
             登录后同步专属 AI 对话记忆、解锁实盘量化看板与云端书架
           </p>
         </div>
 
-        <div className="p-6 space-y-5 text-[#F4F4F5]">
-          <div className="grid grid-cols-2 p-1 rounded-[8px] bg-[#0D0D10] border border-white/10 text-xs">
+        <div className="p-6 space-y-5 text-[var(--text-primary)]">
+          <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[var(--surface-recessed)] border border-[var(--border-default)] text-xs">
             <button
               type="button"
               onClick={() => {
                 setMode("login");
                 setError("");
               }}
-              className={`py-2 rounded-[6px] font-semibold transition-colors cursor-pointer ${
+              className={`py-2 rounded-[7px] font-semibold transition-colors cursor-pointer ${
                 mode === "login"
-                  ? "bg-[#18181C] text-[#F4F4F5] border border-white/15"
-                  : "text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  ? "bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               账号登录
@@ -124,10 +124,10 @@ function AuthModalDialog({
                 setMode("register");
                 setError("");
               }}
-              className={`py-2 rounded-[6px] font-semibold transition-colors cursor-pointer ${
+              className={`py-2 rounded-[7px] font-semibold transition-colors cursor-pointer ${
                 mode === "register"
-                  ? "bg-[#18181C] text-[#F4F4F5] border border-white/15"
-                  : "text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  ? "bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               快速注册
@@ -138,13 +138,13 @@ function AuthModalDialog({
             <div>
               <label
                 htmlFor="auth-username"
-                className="text-[#F4F4F5] font-medium mb-1.5 flex items-center justify-between"
+                className="text-[var(--text-primary)] font-medium mb-1.5 flex items-center justify-between"
               >
                 <span className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                  <User className="w-3.5 h-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
                   <span>账号 / 用户名</span>
                 </span>
-                <span className="text-xs text-[#A1A1AA]">2–64 位字符</span>
+                <span className="text-xs text-[var(--text-muted)]">2–64 位字符</span>
               </label>
               <input
                 id="auth-username"
@@ -155,20 +155,20 @@ function AuthModalDialog({
                 disabled={!configured || busy}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-[6px] border border-white/10 bg-[#0D0D10] text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA]/70 focus:border-[#38BDF8] font-mono"
+                className="w-full px-3.5 py-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-tech)] font-mono"
               />
             </div>
 
             <div>
               <label
                 htmlFor="auth-password"
-                className="text-[#F4F4F5] font-medium mb-1.5 flex items-center justify-between"
+                className="text-[var(--text-primary)] font-medium mb-1.5 flex items-center justify-between"
               >
                 <span className="flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                  <KeyRound className="w-3.5 h-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
                   <span>密码</span>
                 </span>
-                <span className="text-xs text-[#A1A1AA]">至少 6 位字符</span>
+                <span className="text-xs text-[var(--text-muted)]">至少 6 位字符</span>
               </label>
               <div className="relative">
                 <input
@@ -182,12 +182,12 @@ function AuthModalDialog({
                   disabled={!configured || busy}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-[6px] border border-white/10 bg-[#0D0D10] text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA]/70 focus:border-[#38BDF8] font-mono"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-tech)] font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-[#F4F4F5] p-1.5 rounded-[4px] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1.5 rounded-[6px] cursor-pointer"
                   aria-label={showPassword ? "隐藏密码" : "显示密码"}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
@@ -196,13 +196,13 @@ function AuthModalDialog({
             </div>
 
             {!configured && (
-              <p role="status" className="text-xs text-[#A1A1AA] bg-[#111114] p-2.5 rounded-[6px] border border-white/10">
+              <p role="status" className="text-xs text-[var(--text-secondary)] bg-[var(--surface-recessed)] p-2.5 rounded-[8px] border border-[var(--border-default)]">
                 账户鉴权系统暂未就绪，请稍后访问。
               </p>
             )}
 
             {error && (
-              <p role="alert" className="text-xs text-[#F43F5E] bg-[#F43F5E]/10 p-3 rounded-[6px] border border-[#F43F5E]/30">
+              <p role="alert" className="text-xs text-[var(--quant-up)] bg-[var(--quant-up)]/10 p-3 rounded-[8px] border border-[var(--quant-up)]/30">
                 {error}
               </p>
             )}
@@ -210,7 +210,7 @@ function AuthModalDialog({
             <button
               type="submit"
               disabled={!configured || busy}
-              className="w-full min-h-[42px] mt-2 py-2.5 px-4 rounded-[6px] bg-[#F4F4F5] hover:bg-white text-[#09090B] font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full min-h-[42px] mt-2 py-2.5 px-4 rounded-[8px] bg-[var(--cta-primary-bg)] hover:opacity-90 text-[var(--cta-primary-fg)] font-semibold text-sm transition-opacity flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {busy ? (
                 <span>正在验证中...</span>
@@ -227,12 +227,12 @@ function AuthModalDialog({
               )}
             </button>
 
-            <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#A1A1AA]">
+            <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--status-live)]" aria-hidden="true" />
                 <span>AI 记忆与持仓云端隔离</span>
               </span>
-              <a href="/privacy" className="text-[#38BDF8] font-medium hover:underline">
+              <a href="/privacy" className="text-[var(--accent-tech)] font-medium hover:underline">
                 隐私安全
               </a>
             </div>

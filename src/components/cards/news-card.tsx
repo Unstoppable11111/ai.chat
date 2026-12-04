@@ -23,56 +23,61 @@ export function NewsCard({
     return (
       <motion.div
         className="group"
-        whileHover={reduceMotion ? undefined : { y: -6 }}
-        transition={{ duration: 0.22, ease: "easeOut" }}
+        whileHover={reduceMotion ? undefined : { y: -4 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
       >
         <Link
           href={`/news/${item.slug}`}
-          className="glass-panel block overflow-hidden rounded-[28px] md:rounded-[32px]"
+          className="glass-panel block overflow-hidden rounded-[16px]"
         >
           <div className="flex flex-col">
-            <div className="relative aspect-[16/10] min-h-[220px] overflow-hidden md:aspect-[18/7] md:min-h-[260px]">
+            <div className="relative aspect-[16/10] min-h-[220px] overflow-hidden md:aspect-[18/7] md:min-h-[260px] bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]">
               <Image
                 src={item.cover}
                 alt={item.title}
                 fill
-                className="object-cover transition-transform duration-700 group-]"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                 sizes="100vw"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/22 via-slate-950/5 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
             </div>
 
-            <div className="flex flex-col gap-7 p-5 md:p-8">
+            <div className="flex flex-col gap-6 p-6 md:p-8">
               <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
                 <div className="max-w-3xl">
-                  <div className="mb-5 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  <div className="mb-4 flex flex-wrap items-center gap-2.5 text-xs font-mono text-[var(--text-muted)]">
                     <span>{formatDate(item.date)}</span>
                     {item.tags.slice(0, 3).map((tag) => (
-                      <span key={tag}>{tag}</span>
+                      <span
+                        key={tag}
+                        className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-2 py-0.5 text-[var(--text-secondary)]"
+                      >
+                        {tag}
+                      </span>
                     ))}
                   </div>
 
-                  <h3 className="max-w-[18ch] text-3xl font-semibold leading-[1.12] text-foreground md:text-4xl">
+                  <h3 className="max-w-[22ch] text-2xl font-semibold leading-tight tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors md:text-3xl">
                     {item.title}
                   </h3>
-                  <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">
+                  <p className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
                     {item.excerpt}
                   </p>
                 </div>
 
-                <div className="grid gap-3 xl:min-w-[240px]">
-                  <div className="rounded-[22px] border border-white/10 bg-slate-900/[0.03] px-4 py-3">
-                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">类型</p>
-                    <p className="mt-2 text-sm leading-6 text-foreground/82">
-                      AI 生成资讯
+                <div className="grid gap-3 xl:min-w-[220px]">
+                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-4 py-3">
+                    <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--text-muted)]">类型</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                      前沿科技速递
                     </p>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center justify-end">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-[#111114] text-muted-foreground shadow-sm transition duration-300 group-hover:border-brand-cyan/22 group-hover:text-foreground">
-                  <ArrowUpRight className="h-5 w-5" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--accent-tech)]/50 group-hover:text-[var(--accent-tech)]">
+                  <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
             </div>
@@ -85,42 +90,49 @@ export function NewsCard({
   return (
     <motion.div
       className="group h-full"
-      whileHover={reduceMotion ? undefined : { y: -6 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
     >
-      <SpotlightCard className="glass-panel block h-full overflow-hidden rounded-[28px]">
+      <SpotlightCard className="glass-panel block h-full overflow-hidden rounded-[12px]">
         <Link
           href={`/news/${item.slug}`}
           className="block h-full"
         >
           <div className="flex h-full flex-col">
-            <div className="relative aspect-[16/10] overflow-hidden">
+            <div className="relative aspect-[16/10] overflow-hidden bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]">
               <Image
                 src={item.cover}
                 alt={item.title}
                 fill
-                className="object-cover transition-transform duration-700 group-]"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 sizes="(max-width: 768px) 100vw, (max-width: 1400px) 50vw, 50vw"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/10 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
             </div>
 
-            <div className="flex flex-1 flex-col p-5 md:p-6">
-              <div className="mb-4 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="flex flex-1 flex-col p-5">
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
                 <span>{formatDate(item.date)}</span>
                 {item.tags.slice(0, 2).map((tag) => (
-                  <span key={tag}>{tag}</span>
+                  <span
+                    key={tag}
+                    className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-2 py-0.5 text-[var(--text-secondary)]"
+                  >
+                    {tag}
+                  </span>
                 ))}
               </div>
 
-              <h3 className="text-2xl font-semibold leading-[1.2] text-foreground group-hover:text-brand-cyan transition-colors">
+              <h3 className="text-lg font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors">
                 {item.title}
               </h3>
-              <p className="mt-4 text-sm leading-7 text-muted-foreground">{item.excerpt}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-3">
+                {item.excerpt}
+              </p>
 
-              <div className="mt-auto flex items-center justify-end pt-6">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#111114] text-muted-foreground shadow-sm transition duration-300 group-hover:border-brand-cyan group-hover:bg-brand-cyan group-hover:text-white">
-                  <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group- transition-transform" />
+              <div className="mt-auto flex items-center justify-end pt-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--accent-tech)]/50 group-hover:text-[var(--accent-tech)]">
+                  <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
             </div>
