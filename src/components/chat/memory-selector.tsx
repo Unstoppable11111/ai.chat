@@ -12,10 +12,8 @@ export function MemorySelector() {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 获取当前激活的记忆 thread
   const currentThread = history.threads.find((t) => t.id === history.current) || history.threads[0];
 
-  // 点击外部收起
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -30,35 +28,34 @@ export function MemorySelector() {
 
   return (
     <div className="relative flex-1 min-w-0" ref={containerRef}>
-      {/* 触发主栏 */}
       <div className="flex items-center gap-2">
         <button
           type="button"
           disabled={loading}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            "flex-1 min-w-0 flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl border text-sm font-medium transition-all cursor-pointer shadow-2xs text-left",
+            "flex-1 min-w-0 flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-[10px] border text-sm font-medium transition-colors cursor-pointer text-left",
             isOpen
-              ? "bg-[#111114] border-white/15 ring-2 ring-[#F5F5F5]/70 shadow-xs"
-              : "bg-[#111114] border-white/10 hover:border-white/15 hover:bg-[#111114] text-[#F4F4F5]"
+              ? "bg-[var(--surface-elevated)] border-[var(--accent-tech)]/60"
+              : "bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--border-hover)] text-[var(--text-primary)]"
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#18181C] text-[#F4F4F5] border border-white/15">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--surface-recessed)] text-[var(--accent-tech)] border border-[var(--border-subtle)]">
               <Brain className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1 flex items-center gap-1.5">
-              <span className="truncate text-xs sm:text-sm font-medium text-[#F4F4F5]">
+              <span className="truncate text-xs sm:text-sm font-medium text-[var(--text-primary)]">
                 {currentThread ? currentThread.title : "开启新对话"}
               </span>
               {user ? (
-                <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-[#18181C] text-[#F4F4F5] border border-white/15">
-                  <Cloud className="w-2.5 h-2.5 shrink-0 text-[#F4F4F5]" />
+                <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded-[5px] bg-[var(--surface-recessed)] text-[var(--status-live)] border border-[var(--border-subtle)]">
+                  <Cloud className="w-2.5 h-2.5 shrink-0" />
                   云端记忆
                 </span>
               ) : (
-                <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-[#0D0D10] text-[#A1A1AA] border border-white/15">
-                  <CloudOff className="w-2.5 h-2.5 shrink-0 text-[#A1A1AA]" />
+                <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded-[5px] bg-[var(--surface-recessed)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                  <CloudOff className="w-2.5 h-2.5 shrink-0" />
                   本地访客
                 </span>
               )}
@@ -66,19 +63,18 @@ export function MemorySelector() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[11px] font-mono text-[#A1A1AA] whitespace-nowrap hidden md:inline">
+            <span className="text-[11px] font-mono text-[var(--text-muted)] whitespace-nowrap hidden md:inline">
               {history.threads.length} 个记忆片段
             </span>
             <ChevronDown
               className={cn(
-                "h-4 w-4 text-[#A1A1AA] transition-transform duration-200",
-                isOpen && "rotate-180 text-[#F4F4F5]"
+                "h-4 w-4 text-[var(--text-muted)] transition-transform duration-150",
+                isOpen && "rotate-180 text-[var(--text-primary)]"
               )}
             />
           </div>
         </button>
 
-        {/* 快速新建记忆 */}
         <button
           type="button"
           title="新建对话记忆"
@@ -88,25 +84,23 @@ export function MemorySelector() {
             newThread();
             setIsOpen(false);
           }}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#111114] text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-white/15 hover:bg-[#18181C] shadow-2xs transition-all cursor-pointer disabled:opacity-40"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer disabled:opacity-40"
         >
           <Plus className="h-4 w-4" />
         </button>
       </div>
 
-      {/* 下拉记忆抽屉面板 */}
       {isOpen && (
-        <div className="absolute left-0 top-full mt-2 z-50 w-full sm:max-w-md rounded-2xl border border-white/10 bg-[#111114] backdrop-blur-2xl p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-          {/* 记忆库状态头部 */}
-          <div className="px-3 py-2.5 border-b border-white/10 flex items-center justify-between">
+        <div className="absolute left-0 top-full mt-2 z-50 w-full sm:max-w-md rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 shadow-[var(--shadow-panel)]">
+          <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#F4F4F5]" />
-              <span className="text-xs font-bold text-[#F4F4F5]">贾维斯 AI 记忆中枢</span>
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
+              <span className="text-xs font-semibold text-[var(--text-primary)]">贾维斯 AI 记忆中枢</span>
             </div>
             {user ? (
-              <div className="flex items-center gap-1 text-[11px] text-[#F4F4F5] font-mono bg-[#18181C] px-2 py-0.5 rounded-full border border-white/15">
-                <Shield className="w-3 h-3 text-[#F4F4F5]" />
-                <span>已绑定账户: {user.username}</span>
+              <div className="flex items-center gap-1 text-[11px] text-[var(--text-primary)] font-mono bg-[var(--surface-recessed)] px-2 py-0.5 rounded-[6px] border border-[var(--border-subtle)]">
+                <Shield className="w-3 h-3 text-[var(--status-live)]" />
+                <span>{user.username}</span>
               </div>
             ) : (
               <button
@@ -115,14 +109,13 @@ export function MemorySelector() {
                   setIsOpen(false);
                   openAuthModal("login");
                 }}
-                className="text-[11px] text-[#F4F4F5] hover:underline flex items-center gap-1 font-medium cursor-pointer"
+                className="text-[11px] text-[var(--accent-tech)] hover:underline flex items-center gap-1 font-medium cursor-pointer"
               >
                 <span>未登录(点击登录同步记忆)</span>
               </button>
             )}
           </div>
 
-          {/* 记忆列表 */}
           <div className="mt-1 max-h-64 overflow-y-auto space-y-1 p-0.5">
             {history.threads.map((thread) => {
               const isSelected = thread.id === history.current;
@@ -132,10 +125,10 @@ export function MemorySelector() {
                 <div
                   key={thread.id}
                   className={cn(
-                    "group relative flex items-center justify-between gap-2 p-2.5 rounded-xl text-xs transition-all cursor-pointer",
+                    "group relative flex items-center justify-between gap-2 p-2.5 rounded-[8px] text-xs transition-colors cursor-pointer",
                     isSelected
-                      ? "bg-[#18181C] text-[#F4F4F5] font-medium border border-white/15"
-                      : "hover:bg-[#0D0D10] text-[#D4D4D8] border border-transparent"
+                      ? "bg-[var(--surface-card)] text-[var(--text-primary)] font-medium border border-[var(--border-default)]"
+                      : "hover:bg-[var(--surface-recessed)] text-[var(--text-secondary)] border border-transparent"
                   )}
                   onClick={() => {
                     selectThread(thread.id);
@@ -145,17 +138,17 @@ export function MemorySelector() {
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div
                       className={cn(
-                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors",
+                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px]",
                         isSelected
-                          ? "bg-[#18181C] text-[#F4F4F5] shadow-2xs"
-                          : "bg-[#0D0D10] text-[#A1A1AA] group-hover:bg-[#18181C] group-hover:text-[#F4F4F5]"
+                          ? "bg-[var(--surface-elevated)] text-[var(--accent-tech)]"
+                          : "bg-[var(--surface-recessed)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
                       )}
                     >
                       <MessageSquare className="h-3 w-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold">{thread.title}</p>
-                      <p className="text-[10px] text-[#A1A1AA] mt-0.5">
+                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{thread.title}</p>
+                      <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
                         {msgCount > 0 ? `${msgCount} 条对话记忆` : "空白对话"}
                         {isSelected && " · 正在对话"}
                       </p>
@@ -163,8 +156,7 @@ export function MemorySelector() {
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    {isSelected && <Check className="w-4 h-4 text-[#F4F4F5] mr-1" />}
-                    {/* 单条记忆删除按钮 */}
+                    {isSelected && <Check className="w-4 h-4 text-[var(--accent-tech)] mr-1" />}
                     {history.threads.length > 1 && (
                       <button
                         type="button"
@@ -174,7 +166,7 @@ export function MemorySelector() {
                           e.stopPropagation();
                           deleteThread(thread.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-[#A1A1AA] hover:text-[#F43F5E] hover:bg-[#F43F5E]/[0.06] transition-all cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 p-1 rounded-[5px] text-[var(--text-muted)] hover:text-[var(--quant-up)] hover:bg-[var(--quant-up)]/10 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -185,15 +177,14 @@ export function MemorySelector() {
             })}
           </div>
 
-          {/* 底部功能栏 */}
-          <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-2 px-1">
+          <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 px-1">
             <button
               type="button"
               onClick={() => {
                 newThread();
                 setIsOpen(false);
               }}
-              className="flex items-center gap-1 text-xs font-medium text-[#F4F4F5] hover:text-[#F4F4F5] px-2 py-1 rounded-lg hover:bg-[#18181C] transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-xs font-medium text-[var(--text-primary)] px-2 py-1 rounded-[6px] hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>开启新记忆对话</span>
@@ -207,7 +198,7 @@ export function MemorySelector() {
                   setIsOpen(false);
                 }
               }}
-              className="flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-[#F43F5E] px-2 py-1 rounded-lg hover:bg-[#F43F5E]/[0.06] transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--quant-up)] px-2 py-1 rounded-[6px] hover:bg-[var(--quant-up)]/10 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3 h-3" />
               <span>清空所有记忆</span>

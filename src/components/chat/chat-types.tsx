@@ -38,46 +38,46 @@ export const markdownComponents: Components = {
   ul: ({ children }) => <ul className="list-disc pl-5 mb-2 space-y-1">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 space-y-1">{children}</ol>,
   li: ({ children }) => <li>{children}</li>,
-  h1: ({ children }) => <h1 className="text-xl font-bold mb-2 mt-4 text-[#F4F4F5] dark:text-white">{children}</h1>,
-  h2: ({ children }) => <h2 className="text-lg font-bold mb-2 mt-3 text-[#F4F4F5] dark:text-white">{children}</h2>,
-  h3: ({ children }) => <h3 className="text-base font-bold mb-2 mt-2 text-[#F4F4F5] dark:text-white">{children}</h3>,
+  h1: ({ children }) => <h1 className="text-xl font-semibold mb-2 mt-4 text-[var(--text-primary)]">{children}</h1>,
+  h2: ({ children }) => <h2 className="text-lg font-semibold mb-2 mt-3 text-[var(--text-primary)]">{children}</h2>,
+  h3: ({ children }) => <h3 className="text-base font-semibold mb-2 mt-2 text-[var(--text-primary)]">{children}</h3>,
   a: ({ href, children }) => (
-    <a href={href} className="text-brand-cyan hover:underline" target="_blank" rel="noreferrer">
+    <a href={href} className="text-[var(--accent-tech)] hover:underline" target="_blank" rel="noreferrer">
       {children}
     </a>
   ),
   code: ({ className, children, ...props }) => {
     const isInline = !className && typeof children === 'string' && !children.includes('\n');
     return isInline ? (
-      <code className="bg-[#18181C] dark:bg-zinc-700/50 rounded px-1.5 py-0.5 text-[0.9em] text-[#E4E4E7] dark:text-slate-200" {...props}>
+      <code className="bg-[var(--surface-recessed)] border border-[var(--border-subtle)] rounded px-1.5 py-0.5 text-[0.9em] font-mono text-[var(--text-primary)]" {...props}>
         {children}
       </code>
     ) : (
-      <pre className="bg-slate-900 text-slate-50 p-4 rounded-xl overflow-x-auto text-[0.9em] my-3 shadow-sm">
+      <pre className="bg-[#111113] text-[#ededef] border border-[var(--border-default)] p-4 rounded-[10px] overflow-x-auto text-[0.88em] my-3 font-mono">
         <code className={className} {...props}>{children}</code>
       </pre>
     );
   },
-  strong: ({ children }) => <strong className="font-semibold text-[#F4F4F5] dark:text-white">{children}</strong>,
+  strong: ({ children }) => <strong className="font-semibold text-[var(--text-primary)]">{children}</strong>,
   blockquote: ({ children }) => (
-    <blockquote className="border-l-4 border-white/10 dark:border-zinc-700 pl-4 py-1 my-2 text-[#A1A1AA] dark:text-[#A1A1AA] italic">
+    <blockquote className="border-l-2 border-[var(--accent-tech)] pl-4 py-1 my-2 text-[var(--text-secondary)] italic">
       {children}
     </blockquote>
   ),
   table: ({ children }) => (
     <div className="overflow-x-auto my-3">
-      <table className="w-full text-sm border-collapse border border-white/10 dark:border-zinc-700 rounded-lg">
+      <table className="w-full text-sm border-collapse border border-[var(--border-default)] rounded-[8px]">
         {children}
       </table>
     </div>
   ),
   th: ({ children }) => (
-    <th className="border border-white/10 dark:border-zinc-700 px-4 py-2 bg-[#0D0D10] dark:bg-zinc-800/50 text-left font-medium text-[#F4F4F5] dark:text-white">
+    <th className="border border-[var(--border-subtle)] px-4 py-2 bg-[var(--surface-recessed)] text-left font-medium text-[var(--text-primary)]">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="border border-white/10 dark:border-zinc-700 px-4 py-2 text-[#D4D4D8] dark:text-slate-300">
+    <td className="border border-[var(--border-subtle)] px-4 py-2 text-[var(--text-secondary)]">
       {children}
     </td>
   ),
