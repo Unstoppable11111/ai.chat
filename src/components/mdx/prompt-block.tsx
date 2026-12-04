@@ -32,14 +32,14 @@ export function PromptBlock({
   const content = (typeof prompt === "string" ? prompt : extractText(children)).trim();
 
   return (
-    <div className="my-6 rounded-[24px] border border-brand-cyan/22 bg-brand-cyan/10 p-5 shadow-[0_18px_56px_rgba(14,165,233,0.10)]">
+    <div className="my-6 rounded-[12px] border border-[var(--accent-tech)]/25 bg-[var(--accent-tech)]/5 p-5">
       <div className="mb-3 flex items-center justify-between gap-4">
-        <p className="text-xs uppercase tracking-[0.24em] text-brand-cyan">
+        <p className="text-xs font-mono uppercase tracking-[0.18em] text-[var(--accent-tech)]">
           {title}
         </p>
         <CopyButton value={content} />
       </div>
-      <pre className="overflow-x-auto whitespace-pre-wrap rounded-[18px] border border-white/10 bg-[#111114] p-4 text-sm leading-7 text-foreground/84">
+      <pre className="overflow-x-auto whitespace-pre-wrap rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-recessed)] p-4 text-sm font-mono leading-relaxed text-[var(--text-primary)]">
         {content}
       </pre>
     </div>

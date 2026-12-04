@@ -20,24 +20,20 @@ export default function StackPage() {
   return (
     <PageShell>
       <PageIntro>
-        {/* 顶部科技感技术栈状态条 */}
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/20 text-brand-cyan text-xs font-mono font-medium">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-cyan opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-cyan" />
-              </span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[8px] bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--accent-tech)] text-xs font-mono font-medium">
+              <span className="inline-flex rounded-full h-1.5 w-1.5 bg-[var(--status-live)]" />
               <span>ENGINEERING STACK // PRODUCTION INFRASTRUCTURE</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Cpu className="h-3.5 w-3.5 text-brand-cyan" />
+            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-[var(--text-muted)] border border-[var(--border-subtle)] rounded-[8px] px-3.5 py-1 bg-[var(--surface-card)]">
+              <span className="flex items-center gap-1.5 text-[var(--text-primary)] font-medium">
+                <Cpu className="h-3.5 w-3.5 text-[var(--accent-tech)]" />
                 <span>ACTIVE MODULES: {totalTools} 组核心工具</span>
               </span>
-              <span className="text-slate-300">|</span>
-              <span className="text-[#10B981] font-semibold">ENV: PRODUCTION VERIFIED</span>
+              <span className="text-[var(--border-default)]">|</span>
+              <span className="text-[var(--status-live)] font-semibold">ENV: PRODUCTION VERIFIED</span>
             </div>
           </div>
 
@@ -49,59 +45,56 @@ export default function StackPage() {
           />
         </div>
 
-        {/* 技术栈分类网格 */}
-        <div className="space-y-8">
+        <div className="space-y-6">
           {stackCategories.map((category, index) => {
             const Icon = categoryIcons[index % categoryIcons.length];
             return (
               <Reveal key={category.title} delay={index * 0.05} once>
-                <section className="glass-panel rounded-[32px] p-6 sm:p-8 border border-white/10 shadow-[0_8px_30px_rgba(15,23,42,0.03)] relative overflow-hidden bg-[#111114] hover:bg-[#111114] transition-colors">
-                  {/* 分类标题与元信息 */}
-                  <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
+                <section className="glass-panel rounded-[16px] p-6 sm:p-7 relative overflow-hidden">
+                  <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/20 text-brand-cyan">
+                      <div className="p-2.5 rounded-[10px] bg-[var(--accent-tech)]/10 border border-[var(--accent-tech)]/25 text-[var(--accent-tech)]">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-brand-cyan font-bold">
+                          <span className="font-mono text-xs text-[var(--accent-tech)] font-semibold">
                             0{index + 1} ·
                           </span>
-                          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                             {category.title}
                           </h2>
                         </div>
-                        <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+                        <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
                           {category.description}
                         </p>
                       </div>
                     </div>
 
-                    <div className="self-start md:self-auto font-mono text-[11px] px-2.5 py-1 rounded-full bg-[#18181C] text-[#A1A1AA] border border-white/10">
+                    <div className="self-start md:self-auto font-mono text-[11px] px-2.5 py-1 rounded-[6px] bg-[var(--surface-recessed)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                       {category.tools.length} 项工具配置
                     </div>
                   </div>
 
-                  {/* 工具卡片列表 */}
                   <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {category.tools.map((tool, toolIndex) => (
                       <Reveal key={tool.name} delay={toolIndex * 0.02} once>
-                        <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#111114] p-5 shadow-xs hover:border-brand-cyan/40 hover:shadow-md hover:shadow-brand-cyan/5  transition-all duration-300">
+                        <div className="group flex h-full flex-col justify-between rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] p-4 hover:border-[var(--border-hover)] transition-colors">
                           <div>
                             <div className="flex items-center justify-between gap-2 mb-2">
-                              <p className="text-base font-bold text-foreground group-hover:text-brand-cyan transition-colors">
+                              <p className="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors">
                                 {tool.name}
                               </p>
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 opacity-60 group-hover:opacity-100  transition-all" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)] opacity-70 group-hover:opacity-100 transition-opacity" />
                             </div>
-                            <p className="text-xs leading-relaxed text-muted-foreground">
+                            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                               {tool.detail}
                             </p>
                           </div>
 
-                          <div className="mt-4 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
+                          <div className="mt-4 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
                             <span>VERIFIED</span>
-                            <span className="text-brand-cyan opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="text-[var(--accent-tech)] opacity-0 group-hover:opacity-100 transition-opacity">
                               ACTIVE STACK
                             </span>
                           </div>

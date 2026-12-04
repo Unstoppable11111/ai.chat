@@ -23,24 +23,20 @@ export default async function NewsPage() {
   return (
     <PageShell>
       <PageIntro>
-        {/* 顶部科技资讯雷达监控条 */}
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/20 text-brand-cyan text-xs font-mono font-medium">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-cyan opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-cyan" />
-              </span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[8px] bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--accent-tech)] text-xs font-mono font-medium">
+              <span className="inline-flex rounded-full h-1.5 w-1.5 bg-[var(--status-live)]" />
               <span>LIVE INTEL STREAM // TECH RADAR FEED</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Radio className="h-3.5 w-3.5 text-brand-cyan animate-pulse" />
+            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-[var(--text-muted)] border border-[var(--border-subtle)] rounded-[8px] px-3.5 py-1 bg-[var(--surface-card)]">
+              <span className="flex items-center gap-1.5 text-[var(--text-primary)] font-medium tabular-nums">
+                <Radio className="h-3.5 w-3.5 text-[var(--accent-tech)]" />
                 <span>INTEL DISPATCHES: {items.length} 篇速递</span>
               </span>
-              <span className="text-slate-300">|</span>
-              <span className="text-[#10B981] font-semibold">SYNC: REALTIME DAILY</span>
+              <span className="text-[var(--border-default)]">|</span>
+              <span className="text-[var(--status-live)] font-semibold">SYNC: REALTIME DAILY</span>
             </div>
           </div>
 
@@ -52,7 +48,6 @@ export default async function NewsPage() {
           />
         </div>
 
-        {/* 焦点头条 + 资讯流栅格 */}
         <div className="space-y-6">
           {featuredItem && (
             <Reveal once>

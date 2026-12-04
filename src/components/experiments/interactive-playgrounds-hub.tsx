@@ -39,7 +39,7 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     tag: "ZIWEI ASTRO",
     badge: "天纪命盘",
     href: "/experiments/ziwei",
-    gradient: "from-amber-500/25 via-rose-600/15 to-transparent",
+    gradient: "from-amber-500/15 via-rose-500/10 to-transparent",
     icon: Compass,
   },
   {
@@ -51,43 +51,43 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     tag: "FLUX RENDER",
     badge: "双通道均衡",
     href: "/experiments/image-studio",
-    gradient: "from-purple-500/25 via-pink-600/15 to-transparent",
+    gradient: "from-violet-500/15 via-fuchsia-500/10 to-transparent",
     icon: Sparkles,
   },
   {
     id: "gods-eye",
     title: "上帝之眼 · 全球态势感知",
     subtitle: "Cesium 3D / 必应 4K 遥感 / 遥测 HUD",
-    description: "军工级三维数字孪生地球，直连 4K 高清遥感影像，实时经纬度与高度航向态势大屏。",
+    description: "三维数字孪生地球，直连 4K 高清遥感影像，实时经纬度与高度航向态势大屏。",
     category: "3D与空间",
     tag: "3D SATELLITE",
     badge: "空间孪生",
     href: "/experiments/gods-eye",
-    gradient: "from-cyan-500/20 via-blue-600/10 to-transparent",
+    gradient: "from-cyan-500/15 via-sky-500/10 to-transparent",
     icon: Globe2,
   },
   {
     id: "fluid-lab",
     title: "霓虹流体与粒子动力学",
     subtitle: "Navier-Stokes / 触控粒子 / 炫光涡流",
-    description: "纯前端高性能物理流体力学画布。指尖划过即刻激发五彩霓虹光带、涡旋扰动与能量升腾。",
+    description: "纯前端高性能物理流体力学画布。指尖划过即刻激发丝绸光带、涡旋扰动与能量升腾。",
     category: "物理力学",
     tag: "PHYS-DYNAMICS",
     badge: "解压秒开",
     href: "/experiments/fluid",
-    gradient: "from-purple-500/20 via-pink-600/10 to-transparent",
+    gradient: "from-purple-500/15 via-indigo-500/10 to-transparent",
     icon: Droplets,
   },
   {
     id: "cyber-hack",
-    title: "赛博朋克黑客渗透终端",
+    title: "赛博黑客渗透终端",
     subtitle: "CLI Terminal / 节点爆破 / 数字雨",
-    description: "拟真赛博网络攻防环境。输入极客命令扫描子网、漏洞探测、溢出攻击，伴随 CRT 蜂鸣声效。",
+    description: "拟真网络攻防环境。输入极客命令扫描子网、漏洞探测、溢出攻击，伴随 CRT 蜂鸣声效。",
     category: "极客模拟",
     tag: "EXPLOIT SUITE",
     badge: "极客硬核",
     href: "/experiments/cyber-hack",
-    gradient: "from-emerald-500/20 via-teal-600/10 to-transparent",
+    gradient: "from-emerald-500/15 via-teal-500/10 to-transparent",
     icon: Terminal,
   },
   {
@@ -99,7 +99,7 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     tag: "AGENT SANDBOX",
     badge: "多智能体",
     href: "/experiments/ai-town",
-    gradient: "from-amber-500/20 via-orange-600/10 to-transparent",
+    gradient: "from-amber-500/15 via-orange-500/10 to-transparent",
     icon: Users,
   },
   {
@@ -111,7 +111,7 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     tag: "GEOLOCATION",
     badge: "趣味闯关",
     href: "/experiments/geo-detective",
-    gradient: "from-sky-500/20 via-indigo-600/10 to-transparent",
+    gradient: "from-sky-500/15 via-indigo-500/10 to-transparent",
     icon: Compass,
   },
   {
@@ -123,7 +123,7 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     tag: "HAND TRACKING",
     badge: "手势识别",
     href: "/gesture",
-    gradient: "from-violet-500/20 via-purple-600/10 to-transparent",
+    gradient: "from-violet-500/15 via-purple-500/10 to-transparent",
     icon: Hand,
   },
   {
@@ -135,7 +135,7 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     tag: "EVAL ARENA",
     badge: "模型对决",
     href: "/experiments/pelican",
-    gradient: "from-blue-500/20 via-cyan-600/10 to-transparent",
+    gradient: "from-cyan-500/15 via-blue-500/10 to-transparent",
     icon: Trophy,
   },
 ];
@@ -151,30 +151,28 @@ export function InteractivePlaygroundsHub() {
   });
 
   return (
-    <section className="mb-14 space-y-6">
-      {/* 头部导航与分类筛选 */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-white/10">
+    <section className="mb-12 space-y-6">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-sky-600 uppercase tracking-wider mb-1">
-            <Sparkles className="w-4 h-4 text-sky-500 animate-pulse" />
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--accent-tech)] uppercase tracking-wider mb-1">
+            <Sparkles className="w-3.5 h-3.5" />
             <span>PLAYABLE LABS // 9 款高互动极客实验矩阵</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#F4F4F5] tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
             高可玩性互动工坊
           </h2>
         </div>
 
-        {/* 分类切换药丸 */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#18181C] border border-white/10">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)]">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-[7px] text-xs font-medium transition-colors cursor-pointer ${
                 activeCategory === cat
-                  ? "bg-[#111114] text-[#F4F4F5] font-bold shadow-xs"
-                  : "text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  ? "bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] font-semibold"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {cat}
@@ -183,7 +181,6 @@ export function InteractivePlaygroundsHub() {
         </div>
       </div>
 
-      {/* 互动卡片网格 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredPlaygrounds.map((item) => {
           const Icon = item.icon;
@@ -191,49 +188,47 @@ export function InteractivePlaygroundsHub() {
             <Link
               key={item.id}
               href={item.href}
-              className="group relative flex flex-col justify-between rounded-3xl border border-white/10 bg-[#111114] p-5 shadow-xs hover:shadow-xl hover:border-sky-500/40  transition-all duration-300 overflow-hidden"
+              className="group relative flex flex-col justify-between rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 hover:border-[var(--border-hover)] transition-colors overflow-hidden shadow-[var(--shadow-soft)]"
             >
-              {/* 背景渐变光晕 */}
               <div
-                className={`absolute inset-0 bg-gradient-to-br ${item.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`}
+                className={`absolute inset-0 bg-gradient-to-br ${item.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`}
               />
 
               <div className="relative z-10 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-md  transition-transform">
-                    <Icon className="h-5 w-5 text-cyan-400" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--accent-tech)]">
+                    <Icon className="h-5 w-5" />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-mono text-[#A1A1AA] bg-[#18181C] px-2 py-0.5 rounded-full font-semibold">
+                    <span className="text-[10px] font-mono text-[var(--text-muted)] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-[5px]">
                       {item.tag}
                     </span>
-                    <span className="text-[10px] font-mono text-[#38BDF8] bg-[#38BDF8]/12 border border-[#38BDF8]/30 px-2 py-0.5 rounded-full font-semibold">
+                    <span className="text-[10px] font-mono text-[var(--accent-tech)] bg-[var(--accent-tech)]/10 border border-[var(--accent-tech)]/25 px-2 py-0.5 rounded-[5px] font-medium">
                       {item.badge}
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#F4F4F5] group-hover:text-sky-600 transition-colors">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-[11px] font-mono text-[#A1A1AA] mt-0.5">
+                  <p className="text-[11px] font-mono text-[var(--text-muted)] mt-1">
                     {item.subtitle}
                   </p>
                 </div>
 
-                <p className="text-xs text-[#A1A1AA] leading-relaxed line-clamp-2">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2">
                   {item.description}
                 </p>
               </div>
 
-              {/* 卡片底部操作指引 */}
-              <div className="relative z-10 pt-4 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#D4D4D8] group-hover:text-sky-600 transition-colors">
+              <div className="relative z-10 pt-3.5 mt-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-medium text-[var(--text-secondary)] group-hover:text-[var(--accent-tech)] transition-colors">
                 <span className="flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5 text-cyan-500 fill-cyan-500" />
+                  <Play className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
                   <span>立即启动体验</span>
                 </span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform text-[#A1A1AA] group-hover:text-sky-600" />
+                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
           );

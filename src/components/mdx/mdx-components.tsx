@@ -7,7 +7,7 @@ export const mdxComponents: MDXComponents = {
     <Link
       {...props}
       href={props.href ?? "#"}
-      className="text-brand-cyan underline-offset-4 hover:underline"
+      className="text-[var(--accent-tech)] underline-offset-4 hover:underline"
     />
   ),
   PromptBlock,

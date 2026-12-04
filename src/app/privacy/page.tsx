@@ -53,24 +53,20 @@ export default function PrivacyPage() {
   return (
     <PageShell>
       <PageIntro>
-        {/* 顶部安全合规雷达 */}
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10B981] text-xs font-mono font-medium">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[8px] bg-[var(--status-live)]/10 border border-[var(--status-live)]/25 text-[var(--status-live)] text-xs font-mono font-medium">
+              <span className="inline-flex rounded-full h-1.5 w-1.5 bg-[var(--status-live)]" />
               <span>DATA GOVERNANCE // ZERO-LEAK COMPLIANCE</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-[var(--text-muted)] border border-[var(--border-subtle)] rounded-[8px] px-3.5 py-1 bg-[var(--surface-card)]">
+              <span className="flex items-center gap-1.5 text-[var(--text-primary)] font-medium">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--status-live)]" />
                 <span>STORAGE: SALTED HASH ENCRYPTED</span>
               </span>
-              <span className="text-slate-300">|</span>
-              <span className="text-[#10B981] font-semibold">SESSION: 8H AUTO-EXPIRE</span>
+              <span className="text-[var(--border-default)]">|</span>
+              <span className="text-[var(--status-live)] font-semibold">SESSION: 8H AUTO-EXPIRE</span>
             </div>
           </div>
 
@@ -82,48 +78,46 @@ export default function PrivacyPage() {
           />
         </div>
 
-        {/* 5 大合规卡片 */}
-        <div className="space-y-5">
+        <div className="space-y-4">
           {privacySections.map((sec) => {
             const Icon = sec.icon;
             return (
               <section
                 key={sec.title}
-                className="glass-panel rounded-[28px] p-6 sm:p-7 border border-white/10 bg-[#111114] hover:bg-[#111114] transition-all shadow-[0_4px_20px_rgba(15,23,42,0.02)]"
+                className="glass-panel rounded-[12px] p-5 sm:p-6"
               >
-                <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <span className="p-2 rounded-xl bg-[#18181C] text-[#E4E4E7] border border-white/10">
-                      <Icon className="w-4 h-4 text-brand-cyan" />
+                    <span className="p-2 rounded-[8px] bg-[var(--surface-recessed)] text-[var(--accent-tech)] border border-[var(--border-subtle)]">
+                      <Icon className="w-4 h-4" />
                     </span>
-                    <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+                    <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                       {sec.title}
                     </h2>
                   </div>
-                  <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#18181C] text-[#A1A1AA] border border-white/10">
+                  <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-[6px] bg-[var(--surface-recessed)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
                     {sec.tag}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground pl-0 sm:pl-11">
+                <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] pl-0 sm:pl-11">
                   {sec.content}
                 </p>
               </section>
             );
           })}
 
-          {/* 底部联系面板 */}
-          <div className="mt-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xl">
+          <div className="mt-6 rounded-[16px] border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-[var(--shadow-soft)]">
             <div className="space-y-1">
-              <h3 className="text-lg font-bold">需要协助或数据导出？</h3>
-              <p className="text-xs text-slate-300">
+              <h3 className="text-lg font-semibold text-[var(--text-primary)]">需要协助或数据导出？</h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                 支持申请历史日志导出、私有持仓彻底擦除或注销创作者账号。
               </p>
             </div>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111114] text-[#F4F4F5] font-bold text-xs hover:bg-[#18181C] transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] font-semibold text-xs hover:opacity-90 transition-opacity shrink-0"
             >
-              <Mail className="w-3.5 h-3.5 text-brand-cyan" />
+              <Mail className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
               <span>发送技术支持邮件</span>
             </a>
           </div>
