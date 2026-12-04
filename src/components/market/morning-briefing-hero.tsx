@@ -85,10 +85,10 @@ export function MorningBriefingHero({
 
   const lightBadgeCls =
     premarket?.traffic_light?.light === "GREEN"
-      ? "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30"
+      ? "bg-[var(--quant-down)]/12 text-[var(--quant-down)] border-[var(--quant-down)]/30"
       : premarket?.traffic_light?.light === "RED"
-      ? "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/30"
-      : "bg-[#F59E0B]/12 text-[#F59E0B] border-[#F59E0B]/30";
+      ? "bg-[var(--quant-up)]/12 text-[var(--quant-up)] border-[var(--quant-up)]/30"
+      : "bg-[var(--quant-warn)]/12 text-[var(--quant-warn)] border-[var(--quant-warn)]/30";
 
   const previewExcerpt = premarket?.plan_markdown
     ? premarket.plan_markdown
@@ -102,11 +102,11 @@ export function MorningBriefingHero({
     : "每个交易日 08:35 自动拉取 A 股要闻、市场情绪红绿灯与个人持仓/5日观察池纪律生成全天作战计划。";
 
   return (
-    <section className="flex flex-col gap-4 rounded-[10px] border border-white/10 border-l-[3px] border-l-[#38BDF8] bg-[#111114] p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
+    <section className="flex flex-col gap-4 rounded-[10px] border border-[var(--border-default)] border-l-[3px] border-l-[var(--accent-tech)] bg-[var(--surface-card)] p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F4F4F5]">
-            <Sparkles size={15} className="text-[#38BDF8]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+            <Sparkles size={15} className="text-[var(--accent-tech)]" aria-hidden="true" />
             <span>今日盘前作战总纲与盘中纪律摘要</span>
           </span>
           {premarket?.traffic_light && (
@@ -120,19 +120,19 @@ export function MorningBriefingHero({
             </span>
           )}
           {premarket?.report_date && (
-            <span className="text-xs font-mono text-[#A1A1AA] bg-[#0D0D10] border border-white/10 px-2 py-0.5 rounded-[4px] tabular-nums">
+            <span className="text-xs font-mono text-[var(--text-secondary)] bg-[var(--surface-recessed)] border border-[var(--border-default)] px-2 py-0.5 rounded-[4px] tabular-nums">
               {premarket.report_date}
             </span>
           )}
         </div>
-        <p className="text-xs sm:text-sm leading-relaxed text-[#D4D4D8] line-clamp-2">{previewExcerpt}</p>
+        <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-primary)] line-clamp-2">{previewExcerpt}</p>
         {latestTickSummary && (
-          <p className="text-xs font-mono text-[#A1A1AA] bg-[#0D0D10] inline-block px-2.5 py-1 rounded-[4px] border border-white/[0.06] tabular-nums">
+          <p className="text-xs font-mono text-[var(--text-secondary)] bg-[var(--surface-recessed)] inline-block px-2.5 py-1 rounded-[4px] border border-[var(--border-subtle)] tabular-nums">
             {latestTickSummary}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-xs text-[#F43F5E]">
+          <p role="alert" className="text-xs text-[var(--quant-up)]">
             {error}
           </p>
         )}
@@ -141,7 +141,7 @@ export function MorningBriefingHero({
         <button
           type="button"
           onClick={onOpenReportTab}
-          className="flex items-center gap-1.5 rounded-[6px] border border-white/10 bg-[#18181C] px-3.5 py-2 text-xs font-medium text-[#F4F4F5] hover:border-white/25 cursor-pointer"
+          className="flex items-center gap-1.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
         >
           <Calendar size={14} aria-hidden="true" />
           <span>打开每日四合一看板</span>
@@ -150,7 +150,7 @@ export function MorningBriefingHero({
           type="button"
           onClick={refreshPremarket}
           disabled={pending}
-          className="flex items-center gap-1.5 rounded-[6px] bg-[#F4F4F5] hover:bg-white px-3.5 py-2 text-xs font-semibold text-[#09090B] disabled:opacity-50 cursor-pointer"
+          className="flex items-center gap-1.5 rounded-[6px] bg-[var(--cta-primary-bg)] hover:opacity-90 px-3.5 py-2 text-xs font-semibold text-[var(--cta-primary-fg)] disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw size={14} className={pending ? "animate-spin" : ""} aria-hidden="true" />
           <span>{pending ? "生成中..." : "刷新盘前计划"}</span>

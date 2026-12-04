@@ -54,7 +54,7 @@ export function PnlKlineChart({
 
   const currentCandles = resolveCandles(currentAccount, currentStrategyKey);
 
-  if (!currentCandles.length) return <p className="border-y border-cyan-900/40 py-12 text-center text-sm text-slate-300">暂无收益历史，完成模拟交易后开始积累。</p>;
+  if (!currentCandles.length) return <p className="border-y border-cyan-900/40 py-12 text-center text-sm text-[var(--text-secondary)]">暂无收益历史，完成模拟交易后开始积累。</p>;
 
   const dates = currentCandles.map((c) => c.date);
 
@@ -117,7 +117,7 @@ export function PnlKlineChart({
   return (
     <div className="space-y-4">
       {/* 顶部控制栏：策略选择与视图模式切换 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[#091322]/90 border border-cyan-500/30 backdrop-blur-xl shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface-card)]/90 border border-cyan-500/30 backdrop-blur-xl shadow-lg">
         {/* 账户切换 */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
@@ -136,7 +136,7 @@ export function PnlKlineChart({
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   isActive
                     ? "bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-[0_0_12px_rgba(6,182,212,0.35)] border border-cyan-400/40 font-bold"
-                    : "text-[#A1A1AA] hover:text-white hover:bg-cyan-950/40 border border-transparent"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-cyan-950/40 border border-transparent"
                 }`}
               >
                 <span>{tab.name}</span>
@@ -146,20 +146,20 @@ export function PnlKlineChart({
         </div>
 
         {/* 提示信息 */}
-        <div className="flex items-center gap-2 text-xs font-mono text-cyan-300/80 bg-black/40 px-3 py-1.5 rounded-xl border border-white/10 shrink-0">
+        <div className="flex items-center gap-2 text-xs font-mono text-cyan-300/80 bg-black/40 px-3 py-1.5 rounded-xl border border-[var(--border-default)] shrink-0">
           <span>悬浮看当日收益与盈亏金额 · 点击看调仓明细</span>
         </div>
       </div>
 
       {/* 经典日K走势图主体 (SVG) */}
-      <div className="p-5 rounded-3xl bg-[#0c1626]/85 border border-cyan-500/30 shadow-xl backdrop-blur-xl space-y-4">
+      <div className="p-5 rounded-3xl bg-[var(--surface-recessed)]/85 border border-cyan-500/30 shadow-xl backdrop-blur-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-900/40 pb-3">
           <div className="flex items-center gap-2">
             <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
               <TrendingUp className="w-4 h-4" />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                 <span>
                   {currentStrategyKey === "aggressive"
                     ? "激进主升浪策略"
@@ -178,11 +178,11 @@ export function PnlKlineChart({
           <div className="flex items-center flex-wrap gap-3 text-xs font-mono">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-xs bg-rose-500" />
-              <span className="text-slate-300">阳线上涨</span>
+              <span className="text-[var(--text-secondary)]">阳线上涨</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-xs bg-emerald-500" />
-              <span className="text-slate-300">阴线下跌</span>
+              <span className="text-[var(--text-secondary)]">阴线下跌</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-1 bg-cyan-400 rounded-full" />
@@ -194,13 +194,13 @@ export function PnlKlineChart({
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-0.5 bg-slate-500 border-dashed border-t border-slate-500" />
-              <span className="text-[#A1A1AA]">0% 盈亏线</span>
+              <span className="text-[var(--text-secondary)]">0% 盈亏线</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <span className="text-slate-300">买入</span>
+              <span className="text-[var(--text-secondary)]">买入</span>
               <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 ml-1" />
-              <span className="text-slate-300">卖出</span>
+              <span className="text-[var(--text-secondary)]">卖出</span>
             </div>
           </div>
         </div>
@@ -555,16 +555,16 @@ export function PnlKlineChart({
 
         {/* 点击某日柱体锁定的归因明细卡片 (展示具体调仓买卖时间、价格与盈亏金额) */}
         {activeCandle && (
-          <div className="p-4 rounded-2xl bg-[#0f1d35]/90 border border-cyan-500/30 shadow-lg space-y-3 animate-in fade-in duration-200">
+          <div className="p-4 rounded-2xl bg-[var(--surface-elevated)]/90 border border-cyan-500/30 shadow-lg space-y-3 animate-in fade-in duration-200">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-900/40 pb-2">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-cyan-400" />
-                <span className="text-sm font-bold text-white font-mono">
+                <span className="text-sm font-bold text-[var(--text-primary)] font-mono">
                   {activeCandle.date} 当日交易操作与盈亏明细
                   {selectedIndex !== null && selectedIndex === activeIdx ? (
                     <span className="text-[11px] text-cyan-400 font-normal ml-1.5">(已锁定点击明细)</span>
                   ) : (
-                    <span className="text-[11px] text-[#A1A1AA] font-normal ml-1.5">(点击日K可锁定)</span>
+                    <span className="text-[11px] text-[var(--text-secondary)] font-normal ml-1.5">(点击日K可锁定)</span>
                   )}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-mono font-bold">
@@ -573,7 +573,7 @@ export function PnlKlineChart({
               </div>
 
               <div className="flex items-center flex-wrap gap-2 text-xs font-mono">
-                <span className="text-slate-300">
+                <span className="text-[var(--text-secondary)]">
                   总资产: ¥{activeCandle.equity.toLocaleString()}
                 </span>
                 {(() => {
@@ -613,26 +613,26 @@ export function PnlKlineChart({
 
             {/* 当天开高低收波动 (严格遵循国内A股红涨绿跌规范) */}
             <div className="grid grid-cols-4 gap-2 text-xs font-mono text-center">
-              <div className="p-2 rounded-xl bg-[#091220] border border-cyan-950">
-                <span className="text-[10px] text-[#A1A1AA]">开盘收益率</span>
+              <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950">
+                <span className="text-[10px] text-[var(--text-secondary)]">开盘收益率</span>
                 <div className={`font-bold ${activeCandle.open_pnl_pct >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
                   {activeCandle.open_pnl_pct > 0 ? `+${activeCandle.open_pnl_pct}%` : `${activeCandle.open_pnl_pct}%`}
                 </div>
               </div>
-              <div className="p-2 rounded-xl bg-[#091220] border border-cyan-950">
-                <span className="text-[10px] text-[#A1A1AA]">日内最高收益</span>
+              <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950">
+                <span className="text-[10px] text-[var(--text-secondary)]">日内最高收益</span>
                 <div className={`font-bold ${activeCandle.high_pnl_pct >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
                   {activeCandle.high_pnl_pct > 0 ? `+${activeCandle.high_pnl_pct}%` : `${activeCandle.high_pnl_pct}%`}
                 </div>
               </div>
-              <div className="p-2 rounded-xl bg-[#091220] border border-cyan-950">
-                <span className="text-[10px] text-[#A1A1AA]">日内最低收益</span>
+              <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950">
+                <span className="text-[10px] text-[var(--text-secondary)]">日内最低收益</span>
                 <div className={`font-bold ${activeCandle.low_pnl_pct >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
                   {activeCandle.low_pnl_pct > 0 ? `+${activeCandle.low_pnl_pct}%` : `${activeCandle.low_pnl_pct}%`}
                 </div>
               </div>
-              <div className="p-2 rounded-xl bg-[#091220] border border-cyan-950">
-                <span className="text-[10px] text-[#A1A1AA]">收盘结算收益</span>
+              <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950">
+                <span className="text-[10px] text-[var(--text-secondary)]">收盘结算收益</span>
                 <div className={`font-bold ${activeCandle.close_pnl_pct >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
                   {activeCandle.close_pnl_pct > 0 ? `+${activeCandle.close_pnl_pct}%` : `${activeCandle.close_pnl_pct}%`}
                 </div>
@@ -669,7 +669,7 @@ export function PnlKlineChart({
                     <div
                       key={eventKey}
                       onClick={() => setExpandedEventId(isExpanded ? "__none__" : eventKey)}
-                      className={`p-3 rounded-2xl bg-[#0a1426] border transition-all cursor-pointer space-y-2 shadow-md hover:border-cyan-400/60 ${
+                      className={`p-3 rounded-2xl bg-[var(--surface-recessed)] border transition-all cursor-pointer space-y-2 shadow-md hover:border-cyan-400/60 ${
                         isExpanded ? "border-cyan-400/80 ring-1 ring-cyan-500/30" : "border-cyan-500/30"
                       }`}
                     >
@@ -686,13 +686,13 @@ export function PnlKlineChart({
                           >
                             {isBuy ? "买入建仓" : isWin ? "止盈卖出" : "� 纪律止损"}
                           </span>
-                          <span className="text-xs font-bold text-white">{ev.stock_name}</span>
+                          <span className="text-xs font-bold text-[var(--text-primary)]">{ev.stock_name}</span>
                           <span className="text-[11px] font-mono text-cyan-400">
                             {ev.stock_code}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 text-[10px] font-mono">
-                          <span className="text-slate-300 font-bold">{ev.time}</span>
+                          <span className="text-[var(--text-secondary)] font-bold">{ev.time}</span>
                           <span className="text-cyan-400 flex items-center">
                             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                           </span>
@@ -700,7 +700,7 @@ export function PnlKlineChart({
                       </div>
 
                       <div className="flex items-baseline justify-between text-xs font-mono">
-                        <span className="text-slate-300">
+                        <span className="text-[var(--text-secondary)]">
                           成交: ¥{ev.price.toFixed(2)} × {ev.shares.toLocaleString()}股 (¥
                           {ev.amount.toLocaleString()})
                         </span>
@@ -715,7 +715,7 @@ export function PnlKlineChart({
                         )}
                       </div>
 
-                      <div className="p-2 rounded-xl bg-[#070f1e] border border-cyan-950 text-[11px] text-slate-300 leading-snug">
+                      <div className="p-2 rounded-xl bg-[var(--surface-canvas)] border border-cyan-950 text-[11px] text-[var(--text-secondary)] leading-snug">
                         <span className="text-cyan-400 font-semibold">量化决策依据: </span>
                         {ev.reason}
                       </div>
@@ -724,34 +724,34 @@ export function PnlKlineChart({
                       {isExpanded && (
                         <div className="mt-2.5 pt-2.5 border-t border-cyan-900/40 space-y-2 text-xs animate-in fade-in duration-200">
                           {/* 买入明细与逻辑 */}
-                          <div className="p-2 rounded-xl bg-[#081222] border border-cyan-950 space-y-1">
+                          <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950 space-y-1">
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="text-rose-400 font-bold flex items-center gap-1">
                                 <span></span> 买入点位与时机
                               </span>
-                              <span className="font-mono text-slate-300">
+                              <span className="font-mono text-[var(--text-secondary)]">
                                 时间: {ev.entry_time || (isBuy ? `${ev.date} ${ev.time}` : "09-07 09:42")} · 价格: ¥{(ev.entry_price || (isBuy ? ev.price : 13.74)).toFixed(2)}
                               </span>
                             </div>
-                            <p className="text-[10.5px] text-slate-300 leading-relaxed">
-                              <span className="text-[#A1A1AA]">买入决策理由: </span>
+                            <p className="text-[10.5px] text-[var(--text-secondary)] leading-relaxed">
+                              <span className="text-[var(--text-secondary)]">买入决策理由: </span>
                               {ev.entry_reason || (isBuy ? ev.reason : "全市场最高5连板空间总龙头(小盘56亿)，早盘一字涨停排板，09:42分时开板换手回封成功撮合成交，按涨停价买入；买入日浮盈严格按成交价核算为¥0.00，10天100%严重异动监管前退出")}
                             </p>
                           </div>
 
                           {/* 卖出明细与逻辑 (卖出操作展示确切时间与点位) */}
                           {!isBuy && (
-                            <div className="p-2 rounded-xl bg-[#081222] border border-cyan-950 space-y-1">
+                            <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950 space-y-1">
                               <div className="flex items-center justify-between text-[11px]">
                                 <span className="text-cyan-400 font-bold flex items-center gap-1">
                                   <span></span> 确切卖出点位与分时
                                 </span>
-                                <span className="font-mono text-slate-300">
+                                <span className="font-mono text-[var(--text-secondary)]">
                                   时间: {ev.time} · 卖出价: ¥{ev.price.toFixed(2)}
                                 </span>
                               </div>
-                              <p className="text-[10.5px] text-slate-300 leading-relaxed">
-                                <span className="text-[#A1A1AA]">卖出决策理由: </span>
+                              <p className="text-[10.5px] text-[var(--text-secondary)] leading-relaxed">
+                                <span className="text-[var(--text-secondary)]">卖出决策理由: </span>
                                 {ev.exit_reason || ev.reason}
                               </p>
                             </div>
@@ -759,20 +759,20 @@ export function PnlKlineChart({
 
                           {/* 仓位变化与盈亏金额穿透 */}
                           <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-                            <div className="p-2 rounded-xl bg-[#081222] border border-cyan-950">
-                              <div className="text-[#A1A1AA] text-[10px]">调仓前 / 调仓后仓位</div>
-                              <div className="font-bold text-white mt-0.5">
+                            <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950">
+                              <div className="text-[var(--text-secondary)] text-[10px]">调仓前 / 调仓后仓位</div>
+                              <div className="font-bold text-[var(--text-primary)] mt-0.5">
                                 {ev.position_before_pct != null ? `${ev.position_before_pct}%` : (isBuy ? "0.0%" : "68.8%")}
                                 <span className="text-cyan-400 mx-1">➔</span>
                                 {ev.position_after_pct != null ? `${ev.position_after_pct}%` : (isBuy ? "68.8%" : "0.0%")}
-                                <span className="text-[10px] font-normal text-[#A1A1AA] ml-1">
+                                <span className="text-[10px] font-normal text-[var(--text-secondary)] ml-1">
                                   ({isBuy ? "加仓锁定" : "释放全额现金"})
                                 </span>
                               </div>
                             </div>
 
-                            <div className="p-2 rounded-xl bg-[#081222] border border-cyan-950">
-                              <div className="text-[#A1A1AA] text-[10px]">成交数量与净盈亏</div>
+                            <div className="p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950">
+                              <div className="text-[var(--text-secondary)] text-[10px]">成交数量与净盈亏</div>
                               <div className={`font-bold mt-0.5 ${isPnlPositive ? "text-rose-400" : "text-emerald-400"}`}>
                                 {ev.shares.toLocaleString()}股 · {isBuy ? "按成本记账" : pnlAmountStr}
                               </div>
@@ -780,21 +780,21 @@ export function PnlKlineChart({
                           </div>
 
                           {/* 双维度胜率 */}
-                          <div className="flex items-center justify-between p-2 rounded-xl bg-[#081222] border border-cyan-950 text-[11px] font-mono">
+                          <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--surface-recessed)] border border-cyan-950 text-[11px] font-mono">
                             <div className="flex items-center gap-1.5">
                               <Award className="w-3.5 h-3.5 text-amber-400" />
-                              <span className="text-slate-300">策略历史胜率:</span>
+                              <span className="text-[var(--text-secondary)]">策略历史胜率:</span>
                               <span className="text-rose-400 font-bold">
                                 {ev.strategy_win_rate ? `${ev.strategy_win_rate}%` : "77.8%"}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5">
                               <Target className="w-3.5 h-3.5 text-cyan-400" />
-                              <span className="text-slate-300">历史选股胜率:</span>
+                              <span className="text-[var(--text-secondary)]">历史选股胜率:</span>
                               <span className="text-rose-400 font-bold">
                                 {ev.selection_win_rate ? `${ev.selection_win_rate}%` : "77.8%"}
                               </span>
-                              <span className="text-[10px] text-[#A1A1AA]">(7胜2负)</span>
+                              <span className="text-[10px] text-[var(--text-secondary)]">(7胜2负)</span>
                             </div>
                           </div>
                         </div>
@@ -814,19 +814,19 @@ export function PnlKlineChart({
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  <div className="p-3 rounded-xl bg-[#0a1426] border border-cyan-500/30 space-y-2 shadow-md">
-                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <div className="p-3 rounded-xl bg-[var(--surface-recessed)] border border-cyan-500/30 space-y-2 shadow-md">
+                    <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                       持仓标的强势未改，严格执行“强势就留，走弱就卖”
                     </div>
-                    <div className="p-2 rounded-lg bg-[#070f1e] border border-cyan-950 text-[11px] text-slate-300 leading-relaxed">
+                    <div className="p-2 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950 text-[11px] text-[var(--text-secondary)] leading-relaxed">
                       <span className="text-cyan-400 font-semibold">量化执行纪律：</span>
                       系统实时跟踪盘面分时均线与成交量能，当前持仓个股处于强势主升区间，未出现断板、跌破分时均线或冲高回落等走弱特征，符合【强势就留】持仓纪律；若后续一旦盘中走弱或触及止损警戒，将第一时间果断清仓离场，绝不死扛！
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#0a1426] border border-cyan-500/30 space-y-2 shadow-md">
-                    <div className="text-xs font-bold text-white flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-[var(--surface-recessed)] border border-cyan-500/30 space-y-2 shadow-md">
+                    <div className="text-xs font-bold text-[var(--text-primary)] flex items-center justify-between">
                       <span>持仓标的浮盈增厚与资产表现</span>
                       <span className={`text-[11px] font-mono font-bold ${activeCandle.close_pnl_pct >= 0 ? "text-rose-400" : "text-emerald-400"}`}>
                         当日收益: {activeCandle.close_pnl_pct > 0 ? `+${activeCandle.close_pnl_pct}%` : `${activeCandle.close_pnl_pct}%`}
@@ -838,10 +838,10 @@ export function PnlKlineChart({
                         if (dt <= "09-06") {
                           return (
                             <div className="space-y-1.5 text-[11px] font-mono">
-                              <div className="p-2 rounded-lg bg-[#070f1e] border border-cyan-950 text-slate-300">
+                              <div className="p-2 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950 text-[var(--text-secondary)]">
                                 赛季启动前准备期 · 超短龙头扫描与多因子初筛
                               </div>
-                              <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                              <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                                 <span>备战资金: ¥100,000.00</span>
                                 <span className="text-cyan-300 font-bold">仓位: 0% · 现金管理</span>
                               </div>
@@ -850,15 +850,15 @@ export function PnlKlineChart({
                         } else if (dt <= "09-10") {
                           return (
                             <div className="space-y-1.5 text-[11px] font-mono">
-                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                                <span className="text-slate-300">百大集团 (600865) 5000股</span>
+                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                                <span className="text-[var(--text-secondary)]">百大集团 (600865) 5000股</span>
                                 <span className="text-rose-400 font-bold">¥15.11 (+9.97%) 浮盈+¥6,850</span>
                               </div>
-                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                                <span className="text-slate-300">亚盛集团 (600108) 5900股</span>
+                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                                <span className="text-[var(--text-secondary)]">亚盛集团 (600108) 5900股</span>
                                 <span className="text-rose-400 font-bold">¥5.61 (+6.25%) 浮盈+¥1,947</span>
                               </div>
-                              <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                              <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                                 <span>周期总资产: ¥113,145.00</span>
                                 <span className="text-cyan-300 font-bold">高标龙头主升浪锁定</span>
                               </div>
@@ -867,10 +867,10 @@ export function PnlKlineChart({
                         } else if (dt <= "09-15") {
                           return (
                             <div className="space-y-1.5 text-[11px] font-mono">
-                              <div className="p-2 rounded-lg bg-[#070f1e] border border-cyan-950 text-slate-300">
+                              <div className="p-2 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950 text-[var(--text-secondary)]">
                                 情绪退潮核按钮跌停潮 · 严格执行 100% 空仓休息避险
                               </div>
-                              <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                              <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                                 <span>可用现金: ¥113,145.00</span>
                                 <span className="text-emerald-400 font-bold">仓位 0.0% · 零回撤</span>
                               </div>
@@ -879,11 +879,11 @@ export function PnlKlineChart({
                         } else if (dt <= "09-21") {
                           return (
                             <div className="space-y-1.5 text-[11px] font-mono">
-                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                                <span className="text-slate-300">保变电气 (600550) 12000股</span>
+                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                                <span className="text-[var(--text-secondary)]">保变电气 (600550) 12000股</span>
                                 <span className="text-rose-400 font-bold">成本¥6.80 · 空间破局龙头</span>
                               </div>
-                              <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                              <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                                 <span>持仓总资产: ¥132,565.00</span>
                                 <span className="text-cyan-300 font-bold">单挑新周期央企重组总龙头</span>
                               </div>
@@ -892,11 +892,11 @@ export function PnlKlineChart({
                         } else {
                           return (
                             <div className="space-y-1.5 text-[11px] font-mono">
-                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                                <span className="text-slate-300">常山北明 (000158) 8000股</span>
+                              <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                                <span className="text-[var(--text-secondary)]">常山北明 (000158) 8000股</span>
                                 <span className="text-rose-400 font-bold">¥12.68 (+20.76%) 浮盈+¥17,440</span>
                               </div>
-                              <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                              <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                                 <span>持仓总资产: ¥149,063.10</span>
                                 <span className="text-cyan-300 font-bold">华为鸿蒙龙头 · 断板弱转强反包</span>
                               </div>
@@ -906,15 +906,15 @@ export function PnlKlineChart({
                       } else if (currentStrategyKey === "balanced") {
                         return (
                           <div className="space-y-1.5 text-[11px] font-mono">
-                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                              <span className="text-slate-300">中际旭创 (300308) 30股</span>
+                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                              <span className="text-[var(--text-secondary)]">中际旭创 (300308) 30股</span>
                               <span className="text-rose-400 font-bold">¥925.00 (+13.6%) 浮盈+¥3,330</span>
                             </div>
-                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                              <span className="text-slate-300">沪电股份 (002463) 2000股</span>
+                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                              <span className="text-[var(--text-secondary)]">沪电股份 (002463) 2000股</span>
                               <span className="text-rose-400 font-bold">¥39.50 (+14.5%) 浮盈+¥10,000</span>
                             </div>
-                            <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                            <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                               <span>GARP总资产: ¥118,293.80</span>
                               <span className="text-cyan-300 font-bold">CPO算力核心中军趋势波段</span>
                             </div>
@@ -923,15 +923,15 @@ export function PnlKlineChart({
                       } else {
                         return (
                           <div className="space-y-1.5 text-[11px] font-mono">
-                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                              <span className="text-slate-300">长江电力 (600900) 1000股</span>
+                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                              <span className="text-[var(--text-secondary)]">长江电力 (600900) 1000股</span>
                               <span className="text-slate-200 font-bold">¥28.20 (-0.77%) 特许水电吃息</span>
                             </div>
-                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[#070f1e] border border-cyan-950">
-                              <span className="text-slate-300">中国神华 (601088) 1500股</span>
+                            <div className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                              <span className="text-[var(--text-secondary)]">中国神华 (601088) 1500股</span>
                               <span className="text-rose-400 font-bold">¥38.90 (+0.78%) 煤电一体化红利</span>
                             </div>
-                            <div className="flex items-center justify-between text-[#A1A1AA] pt-0.5">
+                            <div className="flex items-center justify-between text-[var(--text-secondary)] pt-0.5">
                               <span>防御总资产: ¥106,710.00</span>
                               <span className="text-cyan-300 font-bold">低波压舱石 · 平抑一切大盘波动</span>
                             </div>
@@ -947,42 +947,42 @@ export function PnlKlineChart({
               <div className="space-y-2 pt-1">
                 <div className="text-xs font-bold text-cyan-300 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                    <ShieldAlert className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                     � 当日操作逻辑：无调仓买卖记录 · 100%空仓资金防守
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  <div className="p-3 rounded-xl bg-[#0a1426] border border-cyan-500/30 space-y-2 shadow-md">
-                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <div className="p-3 rounded-xl bg-[var(--surface-recessed)] border border-cyan-500/30 space-y-2 shadow-md">
+                    <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-slate-400" />
                       全市场情绪分歧整理退潮，模型严守空仓防守纪律
                     </div>
-                    <div className="p-2 rounded-lg bg-[#070f1e] border border-cyan-950 text-[11px] text-slate-300 leading-relaxed">
+                    <div className="p-2 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950 text-[11px] text-[var(--text-secondary)] leading-relaxed">
                       <span className="text-cyan-400 font-semibold">量化决策研判：</span>
                       量化多因子扫描模型监测显示，当前大盘处于缩量分歧整理退潮阶段，全市场未扫描到满足该策略严苛进场阈值的强标的。策略严格恪守“宁可错过、绝不做错”的资金防守铁律，执行空仓现金管理，资金回撤为0，耐心等待右侧放量主升浪确立。
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#0a1426] border border-cyan-500/30 space-y-2 shadow-md">
-                    <div className="text-xs font-bold text-white flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-[var(--surface-recessed)] border border-cyan-500/30 space-y-2 shadow-md">
+                    <div className="text-xs font-bold text-[var(--text-primary)] flex items-center justify-between">
                       <span>账户资金与仓位状态</span>
-                      <span className="text-[11px] font-mono text-[#A1A1AA]">
+                      <span className="text-[11px] font-mono text-[var(--text-secondary)]">
                         当日收益率: 0.00%
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                      <div className="p-2 rounded-lg bg-[#070f1e] border border-cyan-950">
-                        <span className="text-[10px] text-[#A1A1AA]">可用现金</span>
-                        <div className="font-bold text-white">¥100,000.00</div>
+                      <div className="p-2 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                        <span className="text-[10px] text-[var(--text-secondary)]">可用现金</span>
+                        <div className="font-bold text-[var(--text-primary)]">¥100,000.00</div>
                         <span className="text-[10px] text-emerald-400">占比 100.0%</span>
                       </div>
-                      <div className="p-2 rounded-lg bg-[#070f1e] border border-cyan-950">
-                        <span className="text-[10px] text-[#A1A1AA]">持仓市值</span>
-                        <div className="font-bold text-[#A1A1AA]">¥0.00</div>
-                        <span className="text-[10px] text-[#A1A1AA]">仓位 0.0%</span>
+                      <div className="p-2 rounded-lg bg-[var(--surface-canvas)] border border-cyan-950">
+                        <span className="text-[10px] text-[var(--text-secondary)]">持仓市值</span>
+                        <div className="font-bold text-[var(--text-secondary)]">¥0.00</div>
+                        <span className="text-[10px] text-[var(--text-secondary)]">仓位 0.0%</span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#A1A1AA] font-mono pt-1">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] font-mono pt-1">
                       <span>当日盈亏金额: ¥0.00</span>
                       <span className="text-cyan-300 font-bold">资金安全防守: 0回撤</span>
                     </div>

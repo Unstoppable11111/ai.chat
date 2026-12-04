@@ -38,7 +38,7 @@ export function DailyReportsView({ showToast }: { showToast?: (text: string, typ
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-4">
       <h2 className="text-lg font-semibold">持仓快照历史</h2>
       <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="快照类型" className="flex rounded-lg border border-slate-700 p-1">{(["morning", "closing"] as const).map(value => <button key={value} disabled={saving} aria-pressed={type === value} onClick={() => setType(value)} className={`rounded px-3 py-2 text-xs ${type === value ? "bg-cyan-700 text-white" : "text-slate-300"}`}>{value === "morning" ? "早间记录" : "收盘记录"}</button>)}</div>
+        <div role="group" aria-label="快照类型" className="flex rounded-lg border border-slate-700 p-1">{(["morning", "closing"] as const).map(value => <button key={value} disabled={saving} aria-pressed={type === value} onClick={() => setType(value)} className={`rounded px-3 py-2 text-xs ${type === value ? "bg-cyan-700 text-white" : "text-[var(--text-secondary)]"}`}>{value === "morning" ? "早间记录" : "收盘记录"}</button>)}</div>
         <button disabled={saving || loading} onClick={save} className="flex items-center gap-2 rounded-lg border border-cyan-700 px-3 py-2 text-xs disabled:opacity-50"><RefreshCw size={16} className={saving ? "animate-spin" : ""}/>{saving ? "保存中" : "保存当前快照"}</button>
       </div>
     </div>

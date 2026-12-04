@@ -158,22 +158,22 @@ function SignalKlineBody({
   const inspectBar = inspectIdx >= 0 ? bars[inspectIdx] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181C] backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
-      <div className="w-full max-w-5xl rounded-2xl bg-[#111114] border border-white/10 text-[#F4F4F5] shadow-[0_24px_72px_rgba(0,0,0,0.22)] overflow-hidden my-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-white/15 bg-gradient-to-r from-[#111114] via-[#111114] to-[#18181C] text-[#F4F4F5]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-elevated)] backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+      <div className="w-full max-w-5xl rounded-2xl bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-primary)] shadow-[0_24px_72px_rgba(0,0,0,0.22)] overflow-hidden my-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--border-hover)] bg-gradient-to-r from-[var(--surface-card)] via-[#111114] to-[var(--surface-elevated)] text-[var(--text-primary)]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-base font-bold text-[#F4F4F5]">
-              {stockName} <span className="font-mono text-[#F4F4F5]">{stockCode}</span>
+            <span className="text-base font-bold text-[var(--text-primary)]">
+              {stockName} <span className="font-mono text-[var(--text-primary)]">{stockCode}</span>
             </span>
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#111114] text-[#D4D4D8] border border-white/15 font-mono">
+            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-hover)] font-mono">
               模拟账户日 K 线 &amp; 买卖点复盘 (MA5/10/20)
             </span>
             {activeTrade && (
               <span
                 className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-bold border ${
                   activeTrade.status === "OPEN" || activeTrade.pnl_pct >= 0
-                    ? "bg-[#F43F5E]/20 text-[#F4F4F5] border-[#F43F5E]/50"
-                    : "bg-[#111114] text-[#D4D4D8] border-white/15"
+                    ? "bg-[var(--quant-up)]/20 text-[var(--text-primary)] border-[var(--quant-up)]/50"
+                    : "bg-[var(--surface-card)] text-[var(--text-primary)] border-[var(--border-hover)]"
                 }`}
               >
                 {activeTrade.status === "OPEN" ? "模拟持仓中" : "已结算"} ·{" "}
@@ -185,7 +185,7 @@ function SignalKlineBody({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#D4D4D8] hover:text-[#F4F4F5] hover:bg-[#111114] cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -193,36 +193,36 @@ function SignalKlineBody({
 
         <div className="p-4 sm:p-5 space-y-4">
           {loading ? (
-            <div className="h-[360px] flex items-center justify-center text-xs text-[#A1A1AA]">
+            <div className="h-[360px] flex items-center justify-center text-xs text-[var(--text-secondary)]">
               正在拉取真实前复权日 K 线与买卖点标记...
             </div>
           ) : error ? (
-            <div className="h-[260px] flex items-center justify-center text-xs text-[#F43F5E]">{error}</div>
+            <div className="h-[260px] flex items-center justify-center text-xs text-[var(--quant-up)]">{error}</div>
           ) : (
             <>
               {/* 顶部十字线 OHLCV 信息条 */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#0D0D10] border border-white/10 text-[11px] font-mono text-[#D4D4D8]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[11px] font-mono text-[var(--text-primary)]">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-[#F4F4F5] font-bold">{inspectBar?.date || "--"}</span>
+                  <span className="text-[var(--text-primary)] font-bold">{inspectBar?.date || "--"}</span>
                   <span>开 ¥{inspectBar?.open?.toFixed(2) ?? "--"}</span>
-                  <span className={inspectBar && inspectBar.close >= inspectBar.open ? "text-[#F43F5E] font-bold" : "text-[#10B981] font-bold"}>
+                  <span className={inspectBar && inspectBar.close >= inspectBar.open ? "text-[var(--quant-up)] font-bold" : "text-[var(--quant-down)] font-bold"}>
                     收 ¥{inspectBar?.close?.toFixed(2) ?? "--"}
                   </span>
                   <span>高 ¥{inspectBar?.high?.toFixed(2) ?? "--"}</span>
                   <span>低 ¥{inspectBar?.low?.toFixed(2) ?? "--"}</span>
-                  <span className="text-[#A1A1AA]">
+                  <span className="text-[var(--text-secondary)]">
                     量 {inspectBar ? `${(inspectBar.volume / 10000).toFixed(1)}万手` : "--"}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[#A1A1AA] font-semibold">MA5 {inspectBar?.ma5?.toFixed(2) ?? "--"}</span>
-                  <span className="text-[#8A949E] font-semibold">MA10 {inspectBar?.ma10?.toFixed(2) ?? "--"}</span>
-                  <span className="text-[#F4F4F5] font-semibold">MA20 {inspectBar?.ma20?.toFixed(2) ?? "--"}</span>
+                  <span className="text-[var(--text-secondary)] font-semibold">MA5 {inspectBar?.ma5?.toFixed(2) ?? "--"}</span>
+                  <span className="text-[var(--text-muted)] font-semibold">MA10 {inspectBar?.ma10?.toFixed(2) ?? "--"}</span>
+                  <span className="text-[var(--text-primary)] font-semibold">MA20 {inspectBar?.ma20?.toFixed(2) ?? "--"}</span>
                 </div>
               </div>
 
               {/* SVG K线画布 */}
-              <div className="w-full overflow-x-auto rounded-xl border border-white/10 bg-[#0D0D10] p-2.5">
+              <div className="w-full overflow-x-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-recessed)] p-2.5">
                 <svg
                   viewBox={`0 0 ${width} ${height}`}
                   className="w-full min-w-[660px] h-auto select-none"
@@ -452,41 +452,41 @@ function SignalKlineBody({
 
               {/* 该标的买卖点流水明细 */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-[#F4F4F5]">该标的模拟账户买卖记录（共 {trades.length} 笔）</h4>
+                <h4 className="text-xs font-bold text-[var(--text-primary)]">该标的模拟账户买卖记录（共 {trades.length} 笔）</h4>
                 {!trades.length ? (
-                  <p className="text-xs text-[#A1A1AA]">该标的尚无已触发的模拟买卖信号。</p>
+                  <p className="text-xs text-[var(--text-secondary)]">该标的尚无已触发的模拟买卖信号。</p>
                 ) : (
                   <div className="space-y-2">
                     {trades.map((tr) => (
                       <div
                         key={tr.id}
-                        className="rounded-xl border border-white/10 bg-[#0D0D10] p-3 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs"
+                        className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-recessed)] p-3 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs"
                       >
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-[#F43F5E]/[0.06] text-[#F43F5E] border border-[#F43F5E]/20 font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded bg-[var(--quant-up)]/[0.06] text-[var(--quant-up)] border border-[var(--quant-up)]/20 font-mono font-bold">
                               买入 {tr.buy_signal}
                             </span>
-                            <span className="font-mono text-[#F4F4F5] font-semibold">
+                            <span className="font-mono text-[var(--text-primary)] font-semibold">
                               {tr.buy_date} {tr.buy_time} · ¥{tr.buy_price.toFixed(2)}
                             </span>
                             {tr.status === "CLOSED" && tr.sell_price ? (
                               <>
-                                <span className="text-[#A1A1AA]">→</span>
-                                <span className="px-2 py-0.5 rounded bg-[#18181C] text-[#F4F4F5] font-mono font-bold">
+                                <span className="text-[var(--text-secondary)]">→</span>
+                                <span className="px-2 py-0.5 rounded bg-[var(--surface-elevated)] text-[var(--text-primary)] font-mono font-bold">
                                   {SELL_LABEL_MAP[tr.sell_signal || ""] || tr.sell_signal || "卖出"}
                                 </span>
-                                <span className="font-mono text-[#F4F4F5] font-semibold">
+                                <span className="font-mono text-[var(--text-primary)] font-semibold">
                                   {tr.sell_date} {tr.sell_time} · ¥{tr.sell_price.toFixed(2)}
                                 </span>
                               </>
                             ) : (
-                              <span className="px-2 py-0.5 rounded bg-[#18181C] text-[#F4F4F5] border border-white/15 text-[10px] font-semibold">
+                              <span className="px-2 py-0.5 rounded bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border-hover)] text-[10px] font-semibold">
                                 持仓监控中 · 已持有 {tr.hold_days} 个交易日
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#A1A1AA]">
+                          <div className="text-[11px] text-[var(--text-secondary)]">
                             买入触发：{tr.buy_reason}
                             {tr.sell_reason ? ` ｜ 卖出触发：${tr.sell_reason}` : ""}
                           </div>
@@ -496,18 +496,18 @@ function SignalKlineBody({
                           <div className="text-right">
                             <div
                               className={`text-sm font-extrabold flex items-center gap-1 ${
-                                tr.pnl_pct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"
+                                tr.pnl_pct >= 0 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"
                               }`}
                             >
                               {tr.pnl_pct >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                               {tr.pnl_pct >= 0 ? `+${tr.pnl_pct.toFixed(2)}%` : `${tr.pnl_pct.toFixed(2)}%`}
                             </div>
-                            <div className="text-[10px] text-[#A1A1AA] flex items-center gap-2 justify-end">
+                            <div className="text-[10px] text-[var(--text-secondary)] flex items-center gap-2 justify-end">
                               <span className="inline-flex items-center gap-0.5">
-                                <ShieldAlert className="w-3 h-3 text-[#A1A1AA]" /> 止损 ¥{tr.stop_loss_price?.toFixed(2) ?? "--"}
+                                <ShieldAlert className="w-3 h-3 text-[var(--text-secondary)]" /> 止损 ¥{tr.stop_loss_price?.toFixed(2) ?? "--"}
                               </span>
                               <span className="inline-flex items-center gap-0.5">
-                                <Target className="w-3 h-3 text-[#F4F4F5]" /> 止盈 ¥{tr.take_profit_2?.toFixed(2) ?? "--"}
+                                <Target className="w-3 h-3 text-[var(--text-primary)]" /> 止盈 ¥{tr.take_profit_2?.toFixed(2) ?? "--"}
                               </span>
                             </div>
                           </div>

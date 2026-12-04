@@ -250,14 +250,14 @@ export function QuantumRadar3D({ score = 50, marketState = "震荡蓄势" }: Qua
 
   if (!webglSupported) {
     return (
-      <div className="relative w-full h-28 flex items-center justify-center overflow-hidden rounded-[8px] bg-[#0D0D10] border border-white/10 select-none">
+      <div className="relative w-full h-28 flex items-center justify-center overflow-hidden rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] select-none">
         <div className="relative flex items-center justify-center w-20 h-20">
-          <div className="w-7 h-7 rounded-[6px] border border-white/20 bg-[#18181C] flex items-center justify-center rotate-45">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]" />
+          <div className="w-7 h-7 rounded-[6px] border border-[var(--border-hover)] bg-[var(--surface-elevated)] flex items-center justify-center rotate-45">
+            <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-tech)]" />
           </div>
         </div>
-        <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5 pointer-events-none text-[11px] text-[#A1A1AA] font-mono tracking-wider">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+        <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5 pointer-events-none text-[11px] text-[var(--text-secondary)] font-mono tracking-wider">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
           QUANTUM CORE · 2.5D
         </div>
       </div>
@@ -265,10 +265,10 @@ export function QuantumRadar3D({ score = 50, marketState = "震荡蓄势" }: Qua
   }
 
   return (
-    <div className="relative w-full h-28 flex items-center justify-center overflow-hidden rounded-[8px] bg-[#0D0D10] border border-white/10">
+    <div className="relative w-full h-28 flex items-center justify-center overflow-hidden rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)]">
       <div ref={containerRef} className="w-full h-full cursor-crosshair pointer-events-auto" />
-      <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5 pointer-events-none text-[11px] text-[#A1A1AA] font-mono tracking-wider">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+      <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5 pointer-events-none text-[11px] text-[var(--text-secondary)] font-mono tracking-wider">
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
         QUANTUM CORE · 3D
       </div>
     </div>

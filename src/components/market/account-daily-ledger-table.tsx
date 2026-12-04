@@ -29,15 +29,15 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
   const displayRows = isExpanded ? candles : candles.slice(0, 7);
 
   return (
-    <div className="rounded-2xl bg-[#091322]/90 border border-cyan-500/25 overflow-hidden shadow-lg space-y-0">
+    <div className="rounded-2xl bg-[var(--surface-card)]/90 border border-cyan-500/25 overflow-hidden shadow-lg space-y-0">
       {/* 头部标题栏 */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-cyan-900/40 bg-black/20">
         <div className="flex items-center gap-2">
           <Table className="w-4 h-4 text-cyan-400" />
-          <h3 className="text-xs font-bold text-white font-mono uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-[var(--text-primary)] font-mono uppercase tracking-wider">
             {account.name} · 每日收益公开账本 (DAILY LEDGER)
           </h3>
-          <span className="text-[10px] text-[#A1A1AA] font-mono hidden sm:inline">
+          <span className="text-[10px] text-[var(--text-secondary)] font-mono hidden sm:inline">
             (共记录 {candles.length} 个交易日 · 每日收益金额透明核算)
           </span>
         </div>
@@ -54,7 +54,7 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
       {/* 表格主体 */}
       <div className="overflow-x-auto no-scrollbar">
         <table className="w-full text-left text-xs font-mono text-slate-200 min-w-[700px]">
-          <thead className="bg-[#0c1626] text-[#A1A1AA] text-[11px] border-b border-cyan-900/40">
+          <thead className="bg-[var(--surface-recessed)] text-[var(--text-secondary)] text-[11px] border-b border-cyan-900/40">
             <tr>
               <th className="py-2.5 px-4 whitespace-nowrap">交易日期</th>
               <th className="py-2.5 px-4 text-right whitespace-nowrap">当日收益率</th>
@@ -85,7 +85,7 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
               return (
                 <tr key={c.date} className="hover:bg-cyan-950/25 transition-colors">
                   {/* 日期 */}
-                  <td className="py-2.5 px-4 font-bold text-white whitespace-nowrap">
+                  <td className="py-2.5 px-4 font-bold text-[var(--text-primary)] whitespace-nowrap">
                     {c.date}
                   </td>
 
@@ -103,7 +103,7 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
                   </td>
 
                   {/* 账户总资产 */}
-                  <td className="py-2.5 px-4 text-right font-bold text-white whitespace-nowrap">
+                  <td className="py-2.5 px-4 text-right font-bold text-[var(--text-primary)] whitespace-nowrap">
                     ¥{fmtMoney(c.equity)}
                   </td>
 
@@ -143,7 +143,7 @@ export function AccountDailyLedgerTable({ account }: AccountDailyLedgerTableProp
                         强势就留 · 持股坐轿主升中
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[#A1A1AA] font-mono">
+                      <span className="text-[11px] text-[var(--text-secondary)] font-mono">
                         100%空仓观望避险
                       </span>
                     )}

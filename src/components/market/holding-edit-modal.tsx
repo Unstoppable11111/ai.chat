@@ -165,11 +165,11 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181C] backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-2xl rounded-2xl bg-[#111114] border border-white/10 text-[#F4F4F5] shadow-[0_24px_70px_rgba(0,0,0,0.22)] overflow-hidden my-6">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/15 bg-gradient-to-r from-[#111114] to-[#18181C] text-[#F4F4F5]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-elevated)] backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl rounded-2xl bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-primary)] shadow-[0_24px_70px_rgba(0,0,0,0.22)] overflow-hidden my-6">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-hover)] bg-gradient-to-r from-[var(--surface-card)] to-[var(--surface-elevated)] text-[var(--text-primary)]">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#F4F4F5]" />
+            <ShieldCheck className="w-5 h-5 text-[var(--text-primary)]" />
             <h3 className="text-base font-bold">
               {isEdit ? `编辑持仓纪律 · ${name} (${code})` : "录入实盘持仓与波段纪律"}
             </h3>
@@ -177,7 +177,7 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#D4D4D8] hover:text-[#F4F4F5] hover:bg-[#111114] cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -186,9 +186,9 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
         <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
           {!isEdit && (
             <div className="relative">
-              <label className="block text-[#A1A1AA] font-medium mb-1">智能搜股联想（输入代码/拼音/名称）</label>
+              <label className="block text-[var(--text-secondary)] font-medium mb-1">智能搜股联想（输入代码/拼音/名称）</label>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#A1A1AA] absolute left-3 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -199,14 +199,14 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
                     if (!nextVal.trim()) setSearchResults([]);
                   }}
                   placeholder="例如：002436 / 兴森科技 / XSKJ"
-                  className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] placeholder:text-[#A1A1AA] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                  className="w-full pl-8 pr-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                 />
                 {isSearching && (
-                  <span className="absolute right-3 top-2 text-[11px] text-[#A1A1AA] font-medium">搜索中...</span>
+                  <span className="absolute right-3 top-2 text-[11px] text-[var(--text-secondary)] font-medium">搜索中...</span>
                 )}
               </div>
               {searchResults.length > 0 ? (
-                <div className="mt-1 rounded-lg border border-white/10 bg-[#111114] max-h-44 overflow-y-auto divide-y divide-white/[0.06] shadow-md">
+                <div className="mt-1 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] max-h-44 overflow-y-auto divide-y divide-[var(--border-subtle)] shadow-md">
                   {searchResults.map((item) => (
                     <button
                       key={item.code}
@@ -221,20 +221,20 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
                         setSearchSearchedOnce(false);
                         setSearchQuery("");
                       }}
-                      className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#0D0D10] text-left cursor-pointer"
+                      className="w-full px-3 py-2 flex items-center justify-between hover:bg-[var(--surface-recessed)] text-left cursor-pointer"
                     >
                       <span>
-                        <strong className="text-[#F4F4F5]">{item.name}</strong>
-                        <span className="ml-2 font-mono text-[#A1A1AA]">{item.code}</span>
+                        <strong className="text-[var(--text-primary)]">{item.name}</strong>
+                        <span className="ml-2 font-mono text-[var(--text-secondary)]">{item.code}</span>
                       </span>
                       {item.current_price ? (
-                        <span className="font-mono font-semibold text-[#F4F4F5]">¥{item.current_price.toFixed(2)}</span>
+                        <span className="font-mono font-semibold text-[var(--text-primary)]">¥{item.current_price.toFixed(2)}</span>
                       ) : null}
                     </button>
                   ))}
                 </div>
               ) : searchQuery.trim() && !isSearching && searchSearchedOnce ? (
-                <div className="mt-1 rounded-lg border border-white/10 bg-[#0D0D10] px-3 py-2 text-[11px] text-[#A1A1AA]">
+                <div className="mt-1 rounded-lg border border-[var(--border-default)] bg-[var(--surface-recessed)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
                   未匹配到相关 A 股标的，可直接下方填写 6 位股票代码与名称
                 </div>
               ) : null}
@@ -243,7 +243,7 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-[#A1A1AA] mb-1">股票代码 *</label>
+              <label className="block text-[var(--text-secondary)] mb-1">股票代码 *</label>
               <input
                 type="text"
                 required
@@ -251,22 +251,22 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="6位代码"
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] font-mono focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8] disabled:opacity-60"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8] disabled:opacity-60"
               />
             </div>
             <div>
-              <label className="block text-[#A1A1AA] mb-1">股票名称 *</label>
+              <label className="block text-[var(--text-secondary)] mb-1">股票名称 *</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="如 兴森科技"
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               />
             </div>
             <div>
-              <label className="block text-[#A1A1AA] mb-1">成本价 (元) *</label>
+              <label className="block text-[var(--text-secondary)] mb-1">成本价 (元) *</label>
               <input
                 type="number"
                 step="0.001"
@@ -274,11 +274,11 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
                 value={costPrice}
                 onChange={(e) => setCostPrice(e.target.value)}
                 placeholder="37.49"
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] font-mono focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               />
             </div>
             <div>
-              <label className="block text-[#A1A1AA] mb-1">持有股数 *</label>
+              <label className="block text-[var(--text-secondary)] mb-1">持有股数 *</label>
               <input
                 type="number"
                 step="100"
@@ -288,38 +288,38 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
                   setQuantity(e.target.value);
                   if (!isEdit) setAvailableQuantity(e.target.value);
                 }}
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] font-mono focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[#A1A1AA] mb-1">可卖股数 (T+1)</label>
+              <label className="block text-[var(--text-secondary)] mb-1">可卖股数 (T+1)</label>
               <input
                 type="number"
                 step="100"
                 value={availableQuantity}
                 onChange={(e) => setAvailableQuantity(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] font-mono focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               />
             </div>
             <div>
-              <label className="block text-[#A1A1AA] mb-1">所属主板块</label>
+              <label className="block text-[var(--text-secondary)] mb-1">所属主板块</label>
               <input
                 type="text"
                 value={sector}
                 onChange={(e) => setSector(e.target.value)}
                 placeholder="如 元件 / 半导体"
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               />
             </div>
             <div>
-              <label className="block text-[#A1A1AA] mb-1">仓位角色</label>
+              <label className="block text-[var(--text-secondary)] mb-1">仓位角色</label>
               <select
                 value={holdType}
                 onChange={(e) => setHoldType(e.target.value as "core" | "trend" | "attack" | "trial")}
-                className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               >
                 <option value="core">底仓核心 (Core)</option>
                 <option value="trend">波段趋势 (Trend)</option>
@@ -330,17 +330,17 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
           </div>
 
           {/* 持仓风控模式切换 */}
-          <div className="rounded-xl border border-white/10 bg-[#0D0D10] p-3.5 space-y-3">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-recessed)] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold text-[#F4F4F5]">波段风控模式</span>
+              <span className="font-bold text-[var(--text-primary)]">波段风控模式</span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => handleModeSwitch("swing_normal")}
                   className={`px-3 py-1 rounded-lg border text-xs cursor-pointer transition ${
                     positionMode === "swing_normal"
-                      ? "bg-[#18181C] border-white/20 text-[#F4F4F5] font-bold"
-                      : "bg-[#111114] border-white/10 text-[#A1A1AA]"
+                      ? "bg-[var(--surface-elevated)] border-[var(--border-hover)] text-[var(--text-primary)] font-bold"
+                      : "bg-[var(--surface-card)] border-[var(--border-default)] text-[var(--text-secondary)]"
                   }`}
                 >
                   标准波段模式
@@ -350,8 +350,8 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
                   onClick={() => handleModeSwitch("deep_drawdown_recovery")}
                   className={`px-3 py-1 rounded-lg border text-xs cursor-pointer transition ${
                     positionMode === "deep_drawdown_recovery"
-                      ? "bg-[#18181C] border-white/20 text-[#F4F4F5] font-bold"
-                      : "bg-[#111114] border-white/10 text-[#A1A1AA]"
+                      ? "bg-[var(--surface-elevated)] border-[var(--border-hover)] text-[var(--text-primary)] font-bold"
+                      : "bg-[var(--surface-card)] border-[var(--border-default)] text-[var(--text-secondary)]"
                   }`}
                 >
                   深套修复模式
@@ -362,24 +362,24 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
             {positionMode === "deep_drawdown_recovery" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-[#F43F5E] font-medium mb-1">前低关键防守价 (跌破触发风控预警)</label>
+                  <label className="block text-[var(--quant-up)] font-medium mb-1">前低关键防守价 (跌破触发风控预警)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={supportDefensePrice}
                     onChange={(e) => setSupportDefensePrice(e.target.value)}
                     placeholder="如 23.30"
-                    className="w-full px-3 py-2 rounded-lg bg-[#111114] border border-[#F43F5E]/30 text-[#F4F4F5] font-mono focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--surface-card)] border border-[var(--quant-up)]/30 text-[var(--text-primary)] font-mono focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#F4F4F5] font-medium mb-1">右侧修复观察位 (逗号分隔)</label>
+                  <label className="block text-[var(--text-primary)] font-medium mb-1">右侧修复观察位 (逗号分隔)</label>
                   <input
                     type="text"
                     value={reboundWatchPrices}
                     onChange={(e) => setReboundWatchPrices(e.target.value)}
                     placeholder="如 27.50, 34.45"
-                    className="w-full px-3 py-2 rounded-lg bg-[#111114] border border-white/15 text-[#F4F4F5] font-mono focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--surface-card)] border border-[var(--border-hover)] text-[var(--text-primary)] font-mono focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                   />
                 </div>
               </div>
@@ -387,99 +387,99 @@ export function HoldingEditModal({ open, initial, onClose, onSaved, onNotify }: 
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               <div>
-                <label className="block text-[#A1A1AA] mb-1">一档止盈 (%)</label>
+                <label className="block text-[var(--text-secondary)] mb-1">一档止盈 (%)</label>
                 <input
                   type="number"
                   step="0.5"
                   value={tp1}
                   onChange={(e) => setTp1(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#111114] border border-white/10 text-[#F4F4F5] font-mono"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[#A1A1AA] mb-1">二档止盈 (%)</label>
+                <label className="block text-[var(--text-secondary)] mb-1">二档止盈 (%)</label>
                 <input
                   type="number"
                   step="0.5"
                   value={tp2}
                   onChange={(e) => setTp2(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#111114] border border-white/10 text-[#F4F4F5] font-mono"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[#A1A1AA] mb-1">高点回撤锁利 (%)</label>
+                <label className="block text-[var(--text-secondary)] mb-1">高点回撤锁利 (%)</label>
                 <input
                   type="number"
                   step="0.5"
                   value={trailPb}
                   onChange={(e) => setTrailPb(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#111114] border border-white/10 text-[#F4F4F5] font-mono"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[#A1A1AA] mb-1">硬止损线 (%)</label>
+                <label className="block text-[var(--text-secondary)] mb-1">硬止损线 (%)</label>
                 <input
                   type="number"
                   step="0.5"
                   value={slPct}
                   onChange={(e) => setSlPct(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#111114] border border-white/10 text-[#F4F4F5] font-mono"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-primary)] font-mono"
                 />
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-[#D4D4D8] cursor-pointer pt-1">
+            <label className="inline-flex items-center gap-2 text-[var(--text-primary)] cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={suppressSl}
                 onChange={(e) => setSuppressSl(e.target.checked)}
-                className="rounded border-white/15 accent-[#0A0A0A]"
+                className="rounded border-[var(--border-hover)] accent-[#0A0A0A]"
               />
               <span>深套期间屏蔽固定 -8% 成本止损刷屏（改为监控前低防守位）</span>
             </label>
           </div>
 
           <div>
-            <label className="block text-[#A1A1AA] mb-1">核心买入逻辑 / 修复观察重点</label>
+            <label className="block text-[var(--text-secondary)] mb-1">核心买入逻辑 / 修复观察重点</label>
             <textarea
               rows={2}
               value={thesis}
               onChange={(e) => setThesis(e.target.value)}
               placeholder="例如：PCB与IC载板国产替代标的；重点跟踪23.30前低防守与27.50(MA20)放量站稳..."
-              className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
             />
           </div>
 
           <div>
-            <label className="block text-[#A1A1AA] mb-1">补充备注</label>
+            <label className="block text-[var(--text-secondary)] mb-1">补充备注</label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="可选：券商账户或特殊记录"
-              className="w-full px-3 py-2 rounded-lg bg-[#0D0D10] border border-white/10 text-[#F4F4F5] focus:bg-[#111114] focus:border-white/20 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] focus:bg-[var(--surface-card)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
             />
           </div>
 
           {errorMsg && (
-            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#F43F5E]/[0.06] border border-[#F43F5E]/25 text-[#F43F5E]">
+            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--quant-up)]/[0.06] border border-[var(--quant-up)]/25 text-[var(--quant-up)]">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-default)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-white/10 text-[#D4D4D8] hover:bg-[#0D0D10] cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-recessed)] cursor-pointer"
             >
               取消
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-lg bg-[#18181C] hover:bg-[#222228] text-[#F4F4F5] font-bold cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-elevated)] text-[var(--text-primary)] font-bold cursor-pointer disabled:opacity-50"
             >
               {submitting ? "保存中..." : isEdit ? "保存修改" : "确认录入"}
             </button>

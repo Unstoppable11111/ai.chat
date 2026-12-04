@@ -134,22 +134,22 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
   const trafficStyle =
     trafficLight.light === "RED"
       ? {
-          wrap: "bg-[#F43F5E]/[0.07] border-[#F43F5E]/35",
-          text: "text-[#F43F5E]",
-          badge: "bg-[#F43F5E]/15 text-[#F43F5E] border-[#F43F5E]/35",
+          wrap: "bg-[var(--quant-up)]/[0.07] border-[var(--quant-up)]/35",
+          text: "text-[var(--quant-up)]",
+          badge: "bg-[var(--quant-up)]/15 text-[var(--quant-up)] border-[var(--quant-up)]/35",
           Icon: ShieldAlert,
         }
       : trafficLight.light === "YELLOW"
       ? {
-          wrap: "bg-[#F59E0B]/[0.07] border-[#F59E0B]/35",
-          text: "text-[#F59E0B]",
-          badge: "bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/35",
+          wrap: "bg-[var(--quant-warn)]/[0.07] border-[var(--quant-warn)]/35",
+          text: "text-[var(--quant-warn)]",
+          badge: "bg-[var(--quant-warn)]/15 text-[var(--quant-warn)] border-[var(--quant-warn)]/35",
           Icon: AlertTriangle,
         }
       : {
-          wrap: "bg-[#10B981]/[0.07] border-[#10B981]/35",
-          text: "text-[#10B981]",
-          badge: "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/35",
+          wrap: "bg-[var(--quant-down)]/[0.07] border-[var(--quant-down)]/35",
+          text: "text-[var(--quant-down)]",
+          badge: "bg-[var(--quant-down)]/15 text-[var(--quant-down)] border-[var(--quant-down)]/35",
           Icon: ShieldCheck,
         };
   const GateIcon = trafficStyle.Icon;
@@ -157,7 +157,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
   const aiSummary = metrics?.ai_summary;
 
   return (
-    <div className="rounded-[10px] bg-[#111114] border border-white/10 p-4 sm:p-5 space-y-4">
+    <div className="rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] p-4 sm:p-5 space-y-4">
       {/* 强化版市场情绪红绿灯买点总闸门 (Bullet 阈值刻度 + 独立买点放行徽章) */}
       <div
         role="status"
@@ -168,22 +168,22 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           <div className="flex items-start gap-3">
             {/* 三色信号灯物理指示组 */}
             <div
-              className="flex flex-col gap-1.5 rounded-[6px] border border-white/10 bg-[#09090B] p-1.5 shrink-0"
+              className="flex flex-col gap-1.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--surface-canvas)] p-1.5 shrink-0"
               aria-hidden="true"
             >
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
-                  trafficLight.light === "RED" ? "bg-[#F43F5E]" : "bg-[#27272A]"
+                  trafficLight.light === "RED" ? "bg-[var(--quant-up)]" : "bg-[var(--surface-elevated)]"
                 }`}
               />
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
-                  trafficLight.light === "YELLOW" ? "bg-[#F59E0B]" : "bg-[#27272A]"
+                  trafficLight.light === "YELLOW" ? "bg-[var(--quant-warn)]" : "bg-[var(--surface-elevated)]"
                 }`}
               />
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
-                  trafficLight.light === "GREEN" ? "bg-[#22C55E]" : "bg-[#27272A]"
+                  trafficLight.light === "GREEN" ? "bg-[var(--status-live)]" : "bg-[var(--surface-elevated)]"
                 }`}
               />
             </div>
@@ -194,11 +194,11 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
                   <GateIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>情绪红绿灯总闸门：{trafficLight.label}</span>
                 </span>
-                <span className="rounded-[4px] border border-white/10 bg-[#09090B] px-2 py-0.5 font-mono tabular-nums text-xs text-[#F4F4F5]">
+                <span className="rounded-[4px] border border-[var(--border-default)] bg-[var(--surface-canvas)] px-2 py-0.5 font-mono tabular-nums text-xs text-[var(--text-primary)]">
                   温度 {temp}°C
                 </span>
               </div>
-              <p className="text-xs text-[#D4D4D8] leading-relaxed">{trafficLight.summary}</p>
+              <p className="text-xs text-[var(--text-primary)] leading-relaxed">{trafficLight.summary}</p>
             </div>
           </div>
 
@@ -207,8 +207,8 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
             <span
               className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1.5 text-xs font-mono font-medium ${
                 trafficLight.allow_pullback_buy
-                  ? "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/35"
-                  : "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/35"
+                  ? "bg-[var(--quant-down)]/12 text-[var(--quant-down)] border-[var(--quant-down)]/35"
+                  : "bg-[var(--quant-up)]/12 text-[var(--quant-up)] border-[var(--quant-up)]/35"
               }`}
             >
               {trafficLight.allow_pullback_buy ? (
@@ -222,8 +222,8 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
             <span
               className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1.5 text-xs font-mono font-medium ${
                 trafficLight.allow_breakout_buy
-                  ? "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/35"
-                  : "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/35"
+                  ? "bg-[var(--quant-down)]/12 text-[var(--quant-down)] border-[var(--quant-down)]/35"
+                  : "bg-[var(--quant-up)]/12 text-[var(--quant-up)] border-[var(--quant-up)]/35"
               }`}
             >
               {trafficLight.allow_breakout_buy ? (
@@ -238,17 +238,17 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
 
         {/* Bullet 三段式阈值刻度标尺 (<30 红灯 / 30~55 黄灯 / >=55 绿灯) */}
         <div className="space-y-1">
-          <div className="relative h-2 w-full rounded-[4px] bg-[#09090B] overflow-hidden flex border border-white/[0.08]">
-            <div className="h-full w-[30%] bg-[#F43F5E]/30 border-r border-white/20" />
-            <div className="h-full w-[25%] bg-[#F59E0B]/30 border-r border-white/20" />
-            <div className="h-full w-[45%] bg-[#10B981]/30" />
+          <div className="relative h-2 w-full rounded-[4px] bg-[var(--surface-canvas)] overflow-hidden flex border border-[var(--border-default)]">
+            <div className="h-full w-[30%] bg-[var(--quant-up)]/30 border-r border-[var(--border-hover)]" />
+            <div className="h-full w-[25%] bg-[var(--quant-warn)]/30 border-r border-[var(--border-hover)]" />
+            <div className="h-full w-[45%] bg-[var(--quant-down)]/30" />
             <div
-              className="absolute top-0 bottom-0 w-1 bg-[#F4F4F5]"
+              className="absolute top-0 bottom-0 w-1 bg-[var(--cta-primary-bg)]"
               style={{ left: `calc(${Math.max(1, Math.min(99, temp))}% - 2px)` }}
               title={`当前情绪温度 ${temp}°C`}
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#A1A1AA]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--text-secondary)]">
             <span>0°C 冰点 (&lt;30 红灯屏蔽)</span>
             <span>30~55°C 分歧控仓 (黄灯仅低吸)</span>
             <span>≥55°C 主升共振 (绿灯全放行)</span>
@@ -257,38 +257,38 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
       </div>
 
       {/* 头部标题与即时状态栏 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-8 h-8 rounded-[6px] bg-[#F43F5E]/12 text-[#F43F5E] border border-[#F43F5E]/30 shrink-0">
+          <span className="flex items-center justify-center w-8 h-8 rounded-[6px] bg-[var(--quant-up)]/12 text-[var(--quant-up)] border border-[var(--quant-up)]/30 shrink-0">
             <Flame className="w-4 h-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-[#F4F4F5] flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
               <span>全市场短线量化盘口与情绪大屏</span>
-              <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[#0D0D10] border border-white/10 text-[#A1A1AA] font-mono">
+              <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-secondary)] font-mono">
                 双通道实时计算
               </span>
             </h2>
-            <p className="text-xs text-[#A1A1AA]">
+            <p className="text-xs text-[var(--text-secondary)]">
               整合涨跌停、炸板率、多周期量能比 (T-1 / MA5 / MA10) 与 4 大量化雷达
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="text-xs font-mono text-[#A1A1AA] flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+          <div className="text-xs font-mono text-[var(--text-secondary)] flex items-center gap-1.5">
+            <span className="inline-block w-2 h-2 rounded-full bg-[var(--status-live)]" aria-hidden="true" />
             <span>新浪/腾讯双通道</span>
-            {lastUpdate && <span className="text-[#F4F4F5] font-semibold tabular-nums">({lastUpdate})</span>}
+            {lastUpdate && <span className="text-[var(--text-primary)] font-semibold tabular-nums">({lastUpdate})</span>}
           </div>
           <button
             type="button"
             onClick={handleManualRefresh}
             disabled={loading}
-            className="px-3 py-1.5 rounded-[6px] bg-[#18181C] hover:border-white/25 text-[#F4F4F5] text-xs font-medium border border-white/10 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3 py-1.5 rounded-[6px] bg-[var(--surface-elevated)] hover:border-[var(--border-hover)] text-[var(--text-primary)] text-xs font-medium border border-[var(--border-default)] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             title="手动刷新实时盘口指标"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#38BDF8]" : ""}`} aria-hidden="true" />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[var(--accent-tech)]" : ""}`} aria-hidden="true" />
             <span>刷新</span>
           </button>
         </div>
@@ -297,25 +297,25 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
       {/* 第一行：短线必看 4 大基础盘口要素 */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         {/* 指标 1: 实时涨停与连板梯队 */}
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[#A1A1AA] font-medium flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#F43F5E]" aria-hidden="true" />
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--quant-up)]" aria-hidden="true" />
               涨停与连板梯队
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[#F43F5E]/12 text-[#F43F5E] border border-[#F43F5E]/30 font-mono font-semibold tabular-nums">
+            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[var(--quant-up)]/12 text-[var(--quant-up)] border border-[var(--quant-up)]/30 font-mono font-semibold tabular-nums">
               最高 {metrics?.highest_limit_height ?? 0} 板
             </span>
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <div className="text-2xl font-semibold text-[#F43F5E] font-mono tabular-nums">
+            <div className="text-2xl font-semibold text-[var(--quant-up)] font-mono tabular-nums">
               {hasLive ? limitUp : "--"}
-              <span className="text-xs font-normal text-[#A1A1AA] ml-1">家涨停</span>
+              <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">家涨停</span>
             </div>
             {upRatioPct !== null && (
-              <span className="text-xs font-mono tabular-nums text-[#A1A1AA]">
+              <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
                 涨家占比{" "}
-                <strong className={upRatioPct >= 50 ? "text-[#F43F5E]" : "text-[#10B981]"}>
+                <strong className={upRatioPct >= 50 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"}>
                   {upRatioPct}%
                 </strong>
               </span>
@@ -323,88 +323,88 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           </div>
           {tiers && (
             <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-xs font-mono tabular-nums text-center">
-              <div className="rounded-[4px] bg-[#111114] py-1 border border-white/[0.06]">
-                <div className="text-[#A1A1AA] text-[11px]">首板</div>
-                <div className="text-[#F43F5E] font-semibold">{tiers.first_board}</div>
+              <div className="rounded-[4px] bg-[var(--surface-card)] py-1 border border-[var(--border-subtle)]">
+                <div className="text-[var(--text-secondary)] text-[11px]">首板</div>
+                <div className="text-[var(--quant-up)] font-semibold">{tiers.first_board}</div>
               </div>
-              <div className="rounded-[4px] bg-[#111114] py-1 border border-white/[0.06]">
-                <div className="text-[#A1A1AA] text-[11px]">2板</div>
-                <div className="text-[#F43F5E] font-semibold">{tiers.second_board}</div>
+              <div className="rounded-[4px] bg-[var(--surface-card)] py-1 border border-[var(--border-subtle)]">
+                <div className="text-[var(--text-secondary)] text-[11px]">2板</div>
+                <div className="text-[var(--quant-up)] font-semibold">{tiers.second_board}</div>
               </div>
-              <div className="rounded-[4px] bg-[#111114] py-1 border border-white/[0.06]">
-                <div className="text-[#A1A1AA] text-[11px]">3板</div>
-                <div className="text-[#F4F4F5] font-semibold">{tiers.third_board}</div>
+              <div className="rounded-[4px] bg-[var(--surface-card)] py-1 border border-[var(--border-subtle)]">
+                <div className="text-[var(--text-secondary)] text-[11px]">3板</div>
+                <div className="text-[var(--text-primary)] font-semibold">{tiers.third_board}</div>
               </div>
-              <div className="rounded-[4px] bg-[#111114] py-1 border border-white/[0.06]">
-                <div className="text-[#A1A1AA] text-[11px]">4板+</div>
-                <div className="text-[#F4F4F5] font-semibold">{tiers.high_board}</div>
+              <div className="rounded-[4px] bg-[var(--surface-card)] py-1 border border-[var(--border-subtle)]">
+                <div className="text-[var(--text-secondary)] text-[11px]">4板+</div>
+                <div className="text-[var(--text-primary)] font-semibold">{tiers.high_board}</div>
               </div>
             </div>
           )}
-          <div className="mt-2.5 pt-2 border-t border-white/[0.06] text-xs text-[#D4D4D8] truncate">
-            <span className="text-[#F43F5E] font-medium">前排标杆: </span>
+          <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-primary)] truncate">
+            <span className="text-[var(--quant-up)] font-medium">前排标杆: </span>
             {leaders.length > 0 ? leaders.join(" · ") : "暂无连板高标"}
           </div>
         </div>
 
         {/* 指标 2: 空头跌停与深跌亏钱效应 */}
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[#A1A1AA] font-medium flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--quant-down)]" aria-hidden="true" />
               跌停与亏钱效应
             </span>
             <span
               className={`text-xs px-2 py-0.5 rounded-[4px] font-mono font-semibold border ${
                 limitDown > 15
-                  ? "bg-[#10B981]/20 text-[#10B981] border-[#10B981]/40"
-                  : "bg-[#111114] text-[#10B981] border-[#10B981]/25"
+                  ? "bg-[var(--quant-down)]/20 text-[var(--quant-down)] border-[var(--quant-down)]/40"
+                  : "bg-[var(--surface-card)] text-[var(--quant-down)] border-[var(--quant-down)]/25"
               }`}
             >
               {limitDown > 15 ? "空头杀跌" : "跌停受控"}
             </span>
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <div className="text-2xl font-semibold text-[#10B981] font-mono tabular-nums">
+            <div className="text-2xl font-semibold text-[var(--quant-down)] font-mono tabular-nums">
               {hasLive ? limitDown : "--"}
-              <span className="text-xs font-normal text-[#A1A1AA] ml-1">家跌停</span>
+              <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">家跌停</span>
             </div>
-            <span className="text-xs text-[#A1A1AA] font-mono tabular-nums">
+            <span className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
               深跌(&lt;-5%) {metrics?.deep_drop_count ?? 0} 家
             </span>
           </div>
           {metrics?.up_count !== undefined && metrics?.down_count !== undefined && (
             <div className="mt-2.5 space-y-1">
               <div className="flex justify-between text-xs font-mono tabular-nums">
-                <span className="text-[#F43F5E] font-semibold">涨 {metrics.up_count}</span>
-                <span className="text-[#10B981] font-semibold">跌 {metrics.down_count}</span>
+                <span className="text-[var(--quant-up)] font-semibold">涨 {metrics.up_count}</span>
+                <span className="text-[var(--quant-down)] font-semibold">跌 {metrics.down_count}</span>
               </div>
-              <div className="w-full h-1.5 rounded-[4px] bg-[#18181C] overflow-hidden">
+              <div className="w-full h-1.5 rounded-[4px] bg-[var(--surface-elevated)] overflow-hidden">
                 <div
-                  className="h-full bg-[#F43F5E] transition-all duration-300"
+                  className="h-full bg-[var(--quant-up)] transition-all duration-300"
                   style={{ width: `${upRatioPct ?? 50}%` }}
                 />
               </div>
             </div>
           )}
-          <div className="mt-2.5 pt-2 border-t border-white/[0.06] text-xs text-[#D4D4D8] truncate">
-            <span className="text-[#10B981] font-medium">风控研判: </span>
+          <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-primary)] truncate">
+            <span className="text-[var(--quant-down)] font-medium">风控研判: </span>
             {limitDown <= 15 ? "跌停较温和，严防高位退潮" : "跌停扩容，严禁接力防核按钮"}
           </div>
         </div>
 
         {/* 指标 3: 实时封板率与炸板率 */}
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[#A1A1AA] font-medium flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-[#F59E0B]" aria-hidden="true" />
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-[var(--quant-warn)]" aria-hidden="true" />
               封板率与炸板率
             </span>
             <span
               className={`text-xs px-2 py-0.5 rounded-[4px] font-mono font-semibold border ${
                 brokenRatio <= 22
-                  ? "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/30"
-                  : "bg-[#F59E0B]/12 text-[#F59E0B] border-[#F59E0B]/30"
+                  ? "bg-[var(--quant-up)]/12 text-[var(--quant-up)] border-[var(--quant-up)]/30"
+                  : "bg-[var(--quant-warn)]/12 text-[var(--quant-warn)] border-[var(--quant-warn)]/30"
               }`}
             >
               {brokenRatio <= 22 ? "封板坚挺" : "分歧炸板"}
@@ -413,40 +413,40 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           <div className="mt-2 flex items-baseline justify-between">
             <div
               className={`text-2xl font-semibold font-mono tabular-nums ${
-                sealRate >= 75 ? "text-[#F43F5E]" : "text-[#F4F4F5]"
+                sealRate >= 75 ? "text-[var(--quant-up)]" : "text-[var(--text-primary)]"
               }`}
             >
               {hasLive ? `${sealRate}%` : "--"}
-              <span className="text-xs font-normal text-[#A1A1AA] ml-1">封板</span>
+              <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">封板</span>
             </div>
-            <span className="text-xs text-[#A1A1AA] font-mono tabular-nums">
+            <span className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
               炸板 {brokenRatio}% ({brokenCount}/{limitUp + brokenCount})
             </span>
           </div>
-          <div className="mt-2.5 w-full bg-[#18181C] rounded-[4px] h-1.5 overflow-hidden">
+          <div className="mt-2.5 w-full bg-[var(--surface-elevated)] rounded-[4px] h-1.5 overflow-hidden">
             <div
-              className="bg-[#F43F5E] h-full transition-all duration-300"
+              className="bg-[var(--quant-up)] h-full transition-all duration-300"
               style={{ width: `${Math.min(100, sealRate)}%` }}
             />
           </div>
-          <div className="mt-2.5 pt-2 border-t border-white/[0.06] text-xs text-[#D4D4D8] truncate">
-            <span className="text-[#F4F4F5] font-medium">接力容错: </span>
+          <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-primary)] truncate">
+            <span className="text-[var(--text-primary)] font-medium">接力容错: </span>
             {brokenRatio <= 22 ? "触板封死率高，接力情绪良性" : "炸板增多，谨防冲高派发"}
           </div>
         </div>
 
         {/* 指标 4: 昨日同期 + 5日/10日量比 */}
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[#A1A1AA] font-medium flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
               {hasSameTime ? `昨日同期 (${multiVol?.as_of_time})` : "多周期量能比"}
             </span>
             <span
               className={`text-xs px-2 py-0.5 rounded-[4px] border font-mono font-semibold ${
                 (hasSameTime ? sameTimeDiffPct : volumeDiffPct) >= 0
-                  ? "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/30"
-                  : "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30"
+                  ? "bg-[var(--quant-up)]/12 text-[var(--quant-up)] border-[var(--quant-up)]/30"
+                  : "bg-[var(--quant-down)]/12 text-[var(--quant-down)] border-[var(--quant-down)]/30"
               }`}
             >
               {(hasSameTime ? sameTimeDiffPct : volumeDiffPct) >= 0 ? "放量博弈" : "缩量整固"}
@@ -454,52 +454,52 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           </div>
 
           <div className="mt-2 flex items-baseline justify-between gap-2">
-            <div className="text-2xl font-semibold text-[#F4F4F5] font-mono tabular-nums">
+            <div className="text-2xl font-semibold text-[var(--text-primary)] font-mono tabular-nums">
               {hasSameTime ? (
-                <span className={sameTimeDiffPct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"}>
+                <span className={sameTimeDiffPct >= 0 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"}>
                   {sameTimeDiffPct >= 0 ? `+${sameTimeDiffPct}%` : `${sameTimeDiffPct}%`}
                 </span>
               ) : (
                 <>
                   {volumeRatio}
-                  <span className="text-xs font-normal text-[#A1A1AA] ml-1">x (MA5)</span>
+                  <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">x (MA5)</span>
                 </>
               )}
             </div>
             <div className="text-right font-mono tabular-nums text-xs leading-tight">
               {hasSameTime ? (
                 <>
-                  <div className={sameTimeDiffYi >= 0 ? "text-[#F43F5E] font-semibold" : "text-[#10B981] font-semibold"}>
+                  <div className={sameTimeDiffYi >= 0 ? "text-[var(--quant-up)] font-semibold" : "text-[var(--quant-down)] font-semibold"}>
                     {sameTimeDiffYi >= 0 ? `+${sameTimeDiffYi}` : sameTimeDiffYi}亿 较昨同期
                   </div>
-                  <div className="text-[#A1A1AA]">
-                    预计 <span className="text-[#F4F4F5] font-semibold">{multiVol?.projected_full_yi}亿</span>
+                  <div className="text-[var(--text-secondary)]">
+                    预计 <span className="text-[var(--text-primary)] font-semibold">{multiVol?.projected_full_yi}亿</span>
                   </div>
                 </>
               ) : (
-                <span className={volumeDiffPct >= 0 ? "text-[#F43F5E] font-semibold" : "text-[#10B981] font-semibold"}>
+                <span className={volumeDiffPct >= 0 ? "text-[var(--quant-up)] font-semibold" : "text-[var(--quant-down)] font-semibold"}>
                   {volumeDiffPct >= 0 ? `+${volumeDiffPct}%` : `${volumeDiffPct}%`}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="mt-2 pt-2 border-t border-white/[0.06] grid grid-cols-3 gap-1 text-xs font-mono tabular-nums">
-            <div className="bg-[#111114] rounded-[4px] px-1.5 py-1 border border-white/[0.06] flex flex-col items-center">
-              <span className="text-[#A1A1AA] text-[11px]">较昨全天</span>
-              <span className={`font-semibold ${t1DiffPct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"}`}>
+          <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-1 text-xs font-mono tabular-nums">
+            <div className="bg-[var(--surface-card)] rounded-[4px] px-1.5 py-1 border border-[var(--border-subtle)] flex flex-col items-center">
+              <span className="text-[var(--text-secondary)] text-[11px]">较昨全天</span>
+              <span className={`font-semibold ${t1DiffPct >= 0 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"}`}>
                 {t1Ratio}x
               </span>
             </div>
-            <div className="bg-[#111114] rounded-[4px] px-1.5 py-1 border border-white/[0.06] flex flex-col items-center">
-              <span className="text-[#A1A1AA] text-[11px]">5日量比</span>
-              <span className={`font-semibold ${volumeDiffPct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"}`}>
+            <div className="bg-[var(--surface-card)] rounded-[4px] px-1.5 py-1 border border-[var(--border-subtle)] flex flex-col items-center">
+              <span className="text-[var(--text-secondary)] text-[11px]">5日量比</span>
+              <span className={`font-semibold ${volumeDiffPct >= 0 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"}`}>
                 {volumeRatio}x
               </span>
             </div>
-            <div className="bg-[#111114] rounded-[4px] px-1.5 py-1 border border-white/[0.06] flex flex-col items-center">
-              <span className="text-[#A1A1AA] text-[11px]">10日量比</span>
-              <span className={`font-semibold ${ma10DiffPct >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"}`}>
+            <div className="bg-[var(--surface-card)] rounded-[4px] px-1.5 py-1 border border-[var(--border-subtle)] flex flex-col items-center">
+              <span className="text-[var(--text-secondary)] text-[11px]">10日量比</span>
+              <span className={`font-semibold ${ma10DiffPct >= 0 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"}`}>
                 {ma10Ratio}x
               </span>
             </div>
@@ -514,7 +514,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
                     key={pt.date}
                     title={`${pt.date}: ${pt.volume_yi_shou}亿手${pt.is_projected ? " (全天折算)" : ""}`}
                     className={`flex-1 rounded-t-[2px] transition-colors ${
-                      pt.is_projected ? "bg-[#38BDF8]" : "bg-white/20 hover:bg-white/35"
+                      pt.is_projected ? "bg-[var(--accent-tech)]" : "bg-[var(--border-hover)] hover:bg-[var(--border-active)]"
                     }`}
                     style={{ height: `${h}%` }}
                   />
@@ -523,7 +523,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
             </div>
           )}
 
-          <div className="mt-1.5 text-xs text-[#A1A1AA] font-mono tabular-nums truncate">
+          <div className="mt-1.5 text-xs text-[var(--text-secondary)] font-mono tabular-nums truncate">
             {hasSameTime
               ? `实盘 ${multiVol?.today_amount_yi}亿 / 昨同期 ${multiVol?.yesterday_same_time_yi}亿`
               : `折算 ${projectedVolYi}亿手 · 昨 ${yesterdayVolYi} · 5日均 ${ma5VolYi} · 10日均 ${ma10VolYi}`}
@@ -533,52 +533,52 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
 
       {/* 第二行：4 大独家量化雷达指标 */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#F4F4F5] flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
               主线资金集聚度
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[#111114] border border-white/10 text-[#A1A1AA] font-mono">
+            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-secondary)] font-mono">
               Top3 占比
             </span>
           </div>
           <div className="flex items-baseline justify-between">
-            <div className="text-2xl font-semibold text-[#F4F4F5] font-mono tabular-nums">{mainlinePct}%</div>
-            <span className="text-xs text-[#F43F5E] font-mono font-semibold">
+            <div className="text-2xl font-semibold text-[var(--text-primary)] font-mono tabular-nums">{mainlinePct}%</div>
+            <span className="text-xs text-[var(--quant-up)] font-mono font-semibold">
               {mainlinePct >= 35 ? "超强主线聚焦" : mainlinePct >= 28 ? "结构性抱团" : "分散轮动"}
             </span>
           </div>
-          <div className="w-full bg-[#18181C] rounded-[4px] h-1.5 overflow-hidden">
+          <div className="w-full bg-[var(--surface-elevated)] rounded-[4px] h-1.5 overflow-hidden">
             <div
-              className="bg-[#38BDF8] h-full transition-all duration-300"
+              className="bg-[var(--accent-tech)] h-full transition-all duration-300"
               style={{ width: `${Math.min(100, (mainlinePct / 50) * 100)}%` }}
             />
           </div>
-          <div className="text-xs text-[#D4D4D8] truncate">
-            <span className="text-[#A1A1AA]">吸金: </span>
-            <span className="text-[#F4F4F5] font-medium">{mainlineName}</span>
+          <div className="text-xs text-[var(--text-primary)] truncate">
+            <span className="text-[var(--text-secondary)]">吸金: </span>
+            <span className="text-[var(--text-primary)] font-medium">{mainlineName}</span>
           </div>
-          <div className="text-xs text-[#F43F5E] truncate font-medium">
-            <span className="text-[#A1A1AA] font-normal">领涨: </span>
+          <div className="text-xs text-[var(--quant-up)] truncate font-medium">
+            <span className="text-[var(--text-secondary)] font-normal">领涨: </span>
             {mainlineGainers}
           </div>
-          <p className="text-xs text-[#A1A1AA] leading-snug truncate">{mainlineEval}</p>
+          <p className="text-xs text-[var(--text-secondary)] leading-snug truncate">{mainlineEval}</p>
         </div>
 
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#F4F4F5] flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[var(--quant-down)]" aria-hidden="true" />
               高标核按钮风险指数
             </span>
             <span
               className={`text-xs px-2 py-0.5 rounded-[4px] font-mono font-semibold border ${
                 highRiskLevel === "LOW"
-                  ? "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30"
+                  ? "bg-[var(--quant-down)]/12 text-[var(--quant-down)] border-[var(--quant-down)]/30"
                   : highRiskLevel === "MEDIUM"
-                  ? "bg-[#F59E0B]/12 text-[#F59E0B] border-[#F59E0B]/30"
-                  : "bg-[#F43F5E]/12 text-[#F43F5E] border-[#F43F5E]/30"
+                  ? "bg-[var(--quant-warn)]/12 text-[var(--quant-warn)] border-[var(--quant-warn)]/30"
+                  : "bg-[var(--quant-up)]/12 text-[var(--quant-up)] border-[var(--quant-up)]/30"
               }`}
             >
               {highRiskLevel === "LOW" ? "低风险" : highRiskLevel === "MEDIUM" ? "中风险" : "高风险"}
@@ -588,89 +588,89 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
             <div
               className={`text-2xl font-semibold font-mono tabular-nums ${
                 highRiskLevel === "LOW"
-                  ? "text-[#10B981]"
+                  ? "text-[var(--quant-down)]"
                   : highRiskLevel === "MEDIUM"
-                  ? "text-[#F59E0B]"
-                  : "text-[#F43F5E]"
+                  ? "text-[var(--quant-warn)]"
+                  : "text-[var(--quant-up)]"
               }`}
             >
               {highRiskIndex}%
             </div>
-            <span className="text-xs text-[#A1A1AA] font-mono">深跌强度</span>
+            <span className="text-xs text-[var(--text-secondary)] font-mono">深跌强度</span>
           </div>
-          <div className="w-full bg-[#18181C] rounded-[4px] h-1.5 overflow-hidden">
+          <div className="w-full bg-[var(--surface-elevated)] rounded-[4px] h-1.5 overflow-hidden">
             <div
               className={`h-full transition-all duration-300 ${
                 highRiskLevel === "LOW"
-                  ? "bg-[#10B981]"
+                  ? "bg-[var(--quant-down)]"
                   : highRiskLevel === "MEDIUM"
-                  ? "bg-[#F59E0B]"
-                  : "bg-[#F43F5E]"
+                  ? "bg-[var(--quant-warn)]"
+                  : "bg-[var(--quant-up)]"
               }`}
               style={{ width: `${Math.min(100, highRiskIndex)}%` }}
             />
           </div>
-          <p className="text-xs text-[#A1A1AA] leading-snug line-clamp-2">{highRiskDesc}</p>
+          <p className="text-xs text-[var(--text-secondary)] leading-snug line-clamp-2">{highRiskDesc}</p>
         </div>
 
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#F4F4F5] flex items-center gap-1.5">
-              <Gauge className="w-3.5 h-3.5 text-[#F43F5E]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Gauge className="w-3.5 h-3.5 text-[var(--quant-up)]" aria-hidden="true" />
               多空情绪温度计
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[#111114] border border-white/10 text-[#A1A1AA] font-mono">
+            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-secondary)] font-mono">
               全景加权
             </span>
           </div>
           <div className="flex items-baseline justify-between">
             <div
               className={`text-2xl font-semibold font-mono tabular-nums flex items-baseline gap-0.5 ${
-                temp >= 55 ? "text-[#F43F5E]" : temp >= 30 ? "text-[#F59E0B]" : "text-[#10B981]"
+                temp >= 55 ? "text-[var(--quant-up)]" : temp >= 30 ? "text-[var(--quant-warn)]" : "text-[var(--quant-down)]"
               }`}
             >
               {temp}
-              <span className="text-xs font-normal text-[#A1A1AA]">°C</span>
+              <span className="text-xs font-normal text-[var(--text-secondary)]">°C</span>
             </div>
-            <span className="text-xs text-[#A1A1AA] font-mono">0°C ~ 100°C</span>
+            <span className="text-xs text-[var(--text-secondary)] font-mono">0°C ~ 100°C</span>
           </div>
-          <div className="w-full bg-[#18181C] rounded-[4px] h-1.5 overflow-hidden">
+          <div className="w-full bg-[var(--surface-elevated)] rounded-[4px] h-1.5 overflow-hidden">
             <div
-              className="bg-gradient-to-r from-[#10B981] via-[#F59E0B] to-[#F43F5E] h-full transition-all duration-300"
+              className="bg-gradient-to-r from-[var(--quant-down)] via-[#F59E0B] to-[var(--quant-up)] h-full transition-all duration-300"
               style={{ width: `${Math.min(100, temp)}%` }}
             />
           </div>
-          <p className="text-xs text-[#D4D4D8] leading-snug line-clamp-2 font-medium">{tempPhase}</p>
+          <p className="text-xs text-[var(--text-primary)] leading-snug line-clamp-2 font-medium">{tempPhase}</p>
         </div>
 
-        <div className="p-3.5 rounded-[8px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#F4F4F5] flex items-center gap-1.5">
-              <Scale className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Scale className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
               百亿中军护盘系数
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[#111114] border border-white/10 text-[#A1A1AA] font-mono">
+            <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[var(--surface-card)] border border-[var(--border-default)] text-[var(--text-secondary)] font-mono">
               剪刀差
             </span>
           </div>
           <div className="flex items-baseline justify-between">
             <div
               className={`text-2xl font-semibold font-mono tabular-nums ${
-                midCapDefense >= 0 ? "text-[#F43F5E]" : "text-[#10B981]"
+                midCapDefense >= 0 ? "text-[var(--quant-up)]" : "text-[var(--quant-down)]"
               }`}
             >
               {midCapDefense >= 0 ? `+${midCapDefense}%` : `${midCapDefense}%`}
             </div>
-            <span className="text-xs text-[#A1A1AA] font-mono">沪深300 vs 国证2000</span>
+            <span className="text-xs text-[var(--text-secondary)] font-mono">沪深300 vs 国证2000</span>
           </div>
-          <div className="w-full bg-[#18181C] rounded-[4px] h-1.5 overflow-hidden">
+          <div className="w-full bg-[var(--surface-elevated)] rounded-[4px] h-1.5 overflow-hidden">
             <div
-              className="bg-[#F4F4F5] h-full transition-all duration-300"
+              className="bg-[var(--cta-primary-bg)] h-full transition-all duration-300"
               style={{ width: `${Math.min(100, Math.abs(midCapDefense) * 50 + 20)}%` }}
             />
           </div>
-          <p className="text-xs text-[#A1A1AA] leading-snug line-clamp-2">
-            <span className="text-[#F4F4F5] font-medium">结构研判: </span>
+          <p className="text-xs text-[var(--text-secondary)] leading-snug line-clamp-2">
+            <span className="text-[var(--text-primary)] font-medium">结构研判: </span>
             {defenseStatus}
           </p>
         </div>
@@ -678,56 +678,56 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
 
       {/* 第三行：AI 动态全景量化研判 */}
       {aiSummary && (
-        <div className="rounded-[8px] bg-[#0D0D10] border border-white/[0.08] p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5">
+        <div className="rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
             <div className="flex items-center gap-2">
-              <span className="flex items-center justify-center w-6 h-6 rounded-[6px] bg-[#18181C] border border-white/10 text-[#38BDF8]">
+              <span className="flex items-center justify-center w-6 h-6 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-default)] text-[var(--accent-tech)]">
                 <Bot className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
-              <span className="text-xs font-semibold text-[#F4F4F5] flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
                 <span>AI 盘口研判与量化纪律总结</span>
-                <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[#111114] text-[#A1A1AA] border border-white/10 font-mono">
+                <span className="text-xs px-2 py-0.5 rounded-[4px] bg-[var(--surface-card)] text-[var(--text-secondary)] border border-[var(--border-default)] font-mono">
                   多维实测推导
                 </span>
               </span>
             </div>
-            <span className="text-xs text-[#A1A1AA] flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span className="text-xs text-[var(--text-secondary)] flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
               <span>动态交叉验证 · 拒绝假数据</span>
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
-            <div className="bg-[#111114] p-3.5 rounded-[8px] border border-white/[0.06]">
-              <span className="font-semibold text-[#F4F4F5] flex items-center gap-1.5 mb-1">
-                <Activity className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <div className="bg-[var(--surface-card)] p-3.5 rounded-[8px] border border-[var(--border-subtle)]">
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 mb-1">
+                <Activity className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
                 多周期量能真实研判
               </span>
-              <p className="text-[#D4D4D8] leading-relaxed">{aiSummary.volume_analysis}</p>
+              <p className="text-[var(--text-primary)] leading-relaxed">{aiSummary.volume_analysis}</p>
             </div>
 
-            <div className="bg-[#111114] p-3.5 rounded-[8px] border border-white/[0.06]">
-              <span className="font-semibold text-[#F4F4F5] flex items-center gap-1.5 mb-1">
-                <Gauge className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <div className="bg-[var(--surface-card)] p-3.5 rounded-[8px] border border-[var(--border-subtle)]">
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 mb-1">
+                <Gauge className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
                 多空温度与梯队情绪
               </span>
-              <p className="text-[#D4D4D8] leading-relaxed">{aiSummary.breadth_analysis}</p>
+              <p className="text-[var(--text-primary)] leading-relaxed">{aiSummary.breadth_analysis}</p>
             </div>
 
-            <div className="bg-[#111114] p-3.5 rounded-[8px] border border-white/[0.06]">
-              <span className="font-semibold text-[#F4F4F5] flex items-center gap-1.5 mb-1">
-                <Scale className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <div className="bg-[var(--surface-card)] p-3.5 rounded-[8px] border border-[var(--border-subtle)]">
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 mb-1">
+                <Scale className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
                 中军大盘与主线赛道
               </span>
-              <p className="text-[#D4D4D8] leading-relaxed">{aiSummary.defense_analysis}</p>
+              <p className="text-[var(--text-primary)] leading-relaxed">{aiSummary.defense_analysis}</p>
             </div>
 
-            <div className="bg-[#111114] p-3.5 rounded-[8px] border border-[#F43F5E]/30">
-              <span className="font-semibold text-[#F43F5E] flex items-center gap-1.5 mb-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#F43F5E]" aria-hidden="true" />
+            <div className="bg-[var(--surface-card)] p-3.5 rounded-[8px] border border-[var(--quant-up)]/30">
+              <span className="font-semibold text-[var(--quant-up)] flex items-center gap-1.5 mb-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--quant-up)]" aria-hidden="true" />
                 短线接力纪律与仓位指导
               </span>
-              <p className="text-[#D4D4D8] leading-relaxed">{aiSummary.tactical_guidance}</p>
+              <p className="text-[var(--text-primary)] leading-relaxed">{aiSummary.tactical_guidance}</p>
             </div>
           </div>
         </div>
