@@ -41,7 +41,7 @@ export default function ChatPage() {
             href="/"
             aria-label="关闭对话回到首页"
             title="关闭对话回到首页"
-            className="flex items-center gap-1 px-3 py-1.5 rounded-[8px] bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition-colors border border-[var(--border-default)] cursor-pointer"
+            className="flex shrink-0 whitespace-nowrap items-center gap-1 px-3 py-1.5 rounded-[8px] bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition-colors border border-[var(--border-default)] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
             <span>关闭</span>

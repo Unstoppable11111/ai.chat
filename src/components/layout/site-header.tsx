@@ -194,13 +194,13 @@ export function SiteHeader() {
       <div className="container-shell">
         <div className="flex h-14 min-w-0 items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <HoverPrefetchLink href="/" className="flex min-w-0 shrink items-center gap-2.5 group">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] group-hover:border-[var(--border-hover)] transition-colors">
-              <Terminal className="h-4 w-4 text-[var(--accent-tech)]" aria-hidden="true" />
+          <HoverPrefetchLink href="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5 group">
+            <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] group-hover:border-[var(--border-hover)] transition-colors">
+              <Terminal className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--accent-tech)]" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="whitespace-nowrap text-xs font-semibold tracking-[0.14em] text-[var(--text-primary)] sm:text-sm">
+                <p className="truncate text-[11px] font-semibold tracking-[0.06em] text-[var(--text-primary)] sm:text-sm sm:tracking-[0.14em]">
                   {siteConfig.title}
                 </p>
                 <span className="hidden sm:inline-flex items-center gap-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--text-secondary)]">
@@ -318,7 +318,7 @@ export function SiteHeader() {
           </nav>
 
           {/* Right Utility Cluster */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {user ? (
               <div className="relative" ref={userMenuRef}>
                 <button
@@ -446,13 +446,12 @@ export function SiteHeader() {
                   </div>
                 )}
               </div>
-            ) : isLoading ? (
-              <div className="h-9 w-9 sm:w-24 rounded-[8px] bg-[var(--surface-card)] animate-pulse border border-[var(--border-subtle)] shrink-0" />
             ) : (
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--cta-primary-bg)] px-2.5 sm:px-3 text-xs font-semibold text-[var(--cta-primary-fg)] hover:opacity-90 cursor-pointer"
+                disabled={isLoading}
+                className="flex h-8 sm:h-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--cta-primary-bg)] px-2 sm:px-3 text-xs font-semibold text-[var(--cta-primary-fg)] hover:opacity-90 cursor-pointer disabled:opacity-80"
                 title="登录 / 注册"
                 aria-label="登录或注册"
               >
@@ -464,7 +463,7 @@ export function SiteHeader() {
             {/* Ctrl+K Search Trigger */}
             <button
               type="button"
-              className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] px-2.5 sm:px-3 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="flex h-8 w-8 sm:h-9 sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] sm:px-3 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-menu"))}
               aria-label="打开搜索菜单"
               title="搜索与快捷指令 (Ctrl+K)"
@@ -480,7 +479,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
               aria-label="切换明暗主题"
               title="切换明暗主题"
             >
@@ -493,7 +492,7 @@ export function SiteHeader() {
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-hover)] xl:hidden cursor-pointer"
+                  className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-hover)] xl:hidden cursor-pointer"
                   aria-label="展开导航"
                 >
                   <Menu className="h-4 w-4" aria-hidden="true" />

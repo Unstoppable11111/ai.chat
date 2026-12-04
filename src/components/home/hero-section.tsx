@@ -50,7 +50,7 @@ export function HeroSection({ stats }: { stats: HeroStats }) {
         {/* Hero Headline & Actions */}
         <div className="mt-7 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl space-y-3.5">
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12] [text-wrap:balance]">
+            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl lg:text-[2.75rem] leading-[1.2] lg:leading-[1.12] break-words [text-wrap:balance]">
               <TextAnimate animation="slideUp" by="text" once as="span" className="block">
                 全栈工程实验室、A股量化投研与 AI 创作工作台
               </TextAnimate>

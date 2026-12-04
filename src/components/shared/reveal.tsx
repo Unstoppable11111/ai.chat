@@ -26,10 +26,10 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  duration = 0.42,
+  duration = 0.24,
   once = true,
   direction = "up",
-  distance = 16,
+  distance = 10,
   x,
   y,
   scale = 0.99,
@@ -74,7 +74,7 @@ export function Reveal({
         y: 0,
         scale: 1,
       }}
-      viewport={{ once, amount: 0.08, margin: "0px 0px -48px 0px" }}
+      viewport={{ once, amount: 0.01, margin: "0px 0px -16px 0px" }}
       transition={{
         duration,
         delay,

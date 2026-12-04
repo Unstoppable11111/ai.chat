@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Clock, Eye, Heart } from "lucide-react";
@@ -22,6 +23,7 @@ export function ModernBlogCard({
   const viewsCount = item.views ?? 0;
   const likesCount = item.likes ?? 0;
   const minutes = item.readingMinutes ?? 5;
+  const [imgSrc, setImgSrc] = useState(item.cover || "/images/placeholders/panel-1.svg");
 
   return (
     <motion.div
@@ -36,10 +38,11 @@ export function ModernBlogCard({
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]">
             <Image
-              src={item.cover}
+              src={imgSrc}
               alt={item.title}
               fill
               unoptimized
+              onError={() => setImgSrc("/images/placeholders/panel-1.svg")}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
