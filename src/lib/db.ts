@@ -17,9 +17,12 @@ export function getDbPool(): mysql.Pool | null {
         database: process.env.DB_DATABASE || "ai_studio",
         waitForConnections: true,
         connectionLimit: 10,
-        queueLimit: 0,
+        queueLimit: 20,
         charset: "utf8mb4",
         connectTimeout: 2000,
+        enableKeepAlive: true,
+        keepAliveInitialDelay: 10000,
+        idleTimeout: 30000,
       });
     } catch {
       pool = null;
@@ -29,17 +32,34 @@ export function getDbPool(): mysql.Pool | null {
   return pool;
 }
 
+const QUERY_TIMEOUT_MS = 2500;
+
 export async function executeQuery<T = unknown>(
   sql: string,
-  values: (string | number | boolean | null | undefined | Date | Buffer)[] = []
+  values: (string | number | boolean | null | undefined | Date | Buffer)[] = [],
+  timeoutMs = QUERY_TIMEOUT_MS
 ): Promise<T[] | null> {
   const currentPool = getDbPool();
   if (!currentPool) {
     return null;
   }
 
-  const [results] = await currentPool.execute(sql, values.map(value => value ?? null));
-  return results as T[];
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    const queryPromise = currentPool
+      .execute(sql, values.map(value => value ?? null))
+      .then(([results]) => results as T[]);
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error(`MySQL query timeout after ${timeoutMs}ms`));
+      }, timeoutMs);
+    });
+
+    return await Promise.race([queryPromise, timeoutPromise]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function executeWrite(sql: string, values: (string | number | boolean | null | Date)[] = []): Promise<mysql.ResultSetHeader> {

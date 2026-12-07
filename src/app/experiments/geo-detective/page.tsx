@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/shared/page-shell";
-import { PageIntro } from "@/components/shared/page-intro";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { GeoDetectiveGame } from "@/components/experiments/geo-detective-game";
-import { Compass, Globe, MapPin, Search } from "lucide-react";
+import { ExperimentPageFrame } from "@/components/shared/experiment-page-frame";
+import { GeoDetectiveLoader } from "@/components/experiments/loaders/geo-detective-loader";
 
 export const metadata: Metadata = {
   title: "地理大侦探·街景寻踪 · Geo Detective",
@@ -14,47 +11,23 @@ export const metadata: Metadata = {
 
 export default function GeoDetectivePage() {
   return (
-    <PageShell>
-      <PageIntro>
-        {/* 顶部标签 */}
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[#38BDF8] text-xs font-mono font-medium">
-              <Compass className="w-3.5 h-3.5 text-[#38BDF8] animate-pulse" />
-              <span>GEOLOCATION PUZZLE // HAVERSINE SPATIAL DISTANCE</span>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Globe className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>全球高精实景库</span>
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
-                <MapPin className="h-3.5 w-3.5 text-[#10B981]" />
-                <span>实时经纬度换算</span>
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
-                <Search className="h-3.5 w-3.5 text-amber-600" />
-                <span>多维度环境线索推断</span>
-              </span>
-            </div>
-          </div>
-
-          <SectionHeading
-            level={1}
-            eyebrow="空间探案竞猜 · PLAYGROUND"
-            title="地理大侦探 · 街景寻踪"
-            description="置身于世界各地的神秘街景之中，观察阳光阴影、植被气候、车道线与文字招牌等蛛丝马迹，在世界地图上插下旗帜预测你的真实位置，比拼谁是真正的空间福尔摩斯！"
-          />
-        </div>
-
-        {/* 核心游戏组件 */}
-        <div className="mt-6">
-          <GeoDetectiveGame />
-        </div>
-      </PageIntro>
-    </PageShell>
+    <ExperimentPageFrame
+      theme="geo"
+      breadcrumbs={[
+        { label: "首页", href: "/" },
+        { label: "创意技术实验室", href: "/experiments" },
+        { label: "地理大侦探" },
+      ]}
+      kicker="空间探案竞猜 · GEOLOCATION PUZZLE"
+      title="地理大侦探 · 全球街景寻踪"
+      subtitle="通过建筑形制、植被气候、道路标志与日照方位研判线索，在等距圆柱投影世界海图上标定猜测坐标，系统将以 Haversine 大圆距离算法计算公里误差并评分。"
+      metrics={[
+        { label: "测距模型", value: "Haversine 地球大圆距离" },
+        { label: "题库回合", value: "5 轮 · 满分 25,000 分" },
+        { label: "投影系统", value: "全大洲矢量海图投影" },
+      ]}
+    >
+      <GeoDetectiveLoader />
+    </ExperimentPageFrame>
   );
 }

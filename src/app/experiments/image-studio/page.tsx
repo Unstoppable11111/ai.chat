@@ -1,60 +1,33 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/shared/page-shell";
-import { PageIntro } from "@/components/shared/page-intro";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { ImageStudio } from "@/components/experiments/image-studio";
-import { Sparkles, Cpu, Zap, ShieldCheck } from "lucide-react";
+import { ExperimentPageFrame } from "@/components/shared/experiment-page-frame";
+import { ImageStudioLoader } from "@/components/experiments/loaders/image-studio-loader";
 
 export const metadata: Metadata = {
   title: "AI 创意视觉工坊 · 双通道 FLUX 极速生图负载均衡",
   description:
-    "结合 Cloudflare Workers AI 与 Pollinations.ai 的双通道高可用 AI 生图工坊。支持 FLUX.1 真实神经渲染、轮询负载均衡与毫秒级故障自动容灾降级。",
+    "结合本站专线、Cloudflare Workers AI 与 Pollinations.ai 的多通道高可用 AI 生图工坊。支持多风格预览、画幅比例控制、故障自动容灾降级与画廊管理。",
   alternates: { canonical: "/experiments/image-studio" },
 };
 
 export default function ImageStudioPage() {
   return (
-    <PageShell>
-      <PageIntro>
-        {/* 顶部标签 */}
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#38BDF8] dark:text-purple-400 text-xs font-mono font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-[#38BDF8] dark:text-purple-400 animate-pulse" />
-              <span>FLUX.1 DUAL ENGINE // CLOUDFLARE AI + POLLINATIONS</span>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 dark:border-slate-800 rounded-full px-3.5 py-1 bg-[#111114] dark:bg-slate-900/60 backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Cpu className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>CF FLUX 极速推理</span>
-              </span>
-              <span className="text-slate-300 dark:text-[#D4D4D8]">|</span>
-              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-                <span>双通道智能负载均衡</span>
-              </span>
-              <span className="text-slate-300 dark:text-[#D4D4D8]">|</span>
-              <span className="flex items-center gap-1.5 text-pink-600 font-semibold">
-                <Zap className="h-3.5 w-3.5 text-pink-600" />
-                <span>全自动容灾切换</span>
-              </span>
-            </div>
-          </div>
-
-          <SectionHeading
-            level={1}
-            eyebrow="AI 视觉实验室 · CREATIVE AI STUDIO"
-            title="AI 创意视觉工坊"
-            description="基于 Cloudflare Workers AI 极速算力与 Pollinations FLUX.1 真实推理引擎的双通道高可用生图工坊。支持中英双语提示词、多风格艺术预设与画幅自由切换，自动执行负载轮询与毫秒级故障容灾。"
-          />
-        </div>
-
-        {/* 核心工作台 */}
-        <div className="mt-4">
-          <ImageStudio />
-        </div>
-      </PageIntro>
-    </PageShell>
+    <ExperimentPageFrame
+      theme="studio"
+      breadcrumbs={[
+        { label: "首页", href: "/" },
+        { label: "创意实验室", href: "/experiments" },
+        { label: "AI 创意视觉工坊" },
+      ]}
+      kicker="Premium AI Creative Studio · FLUX & 多引擎智能调度"
+      title="AI 创意视觉工坊"
+      subtitle="为视觉概念、产品海报与风格探索打造的生成式创意工作台。内置本站专线、Cloudflare Workers AI 与 Pollinations 智能负载均衡与自动容灾切换。"
+      metrics={[
+        { label: "推理引擎矩阵", value: "本站专线 · CF Workers AI · FLUX" },
+        { label: "每日体验配额", value: "每人每日 3 张（0 点重置）" },
+        { label: "容灾能力", value: "双通道轮询与毫秒级自动故障切换" },
+      ]}
+    >
+      <ImageStudioLoader />
+    </ExperimentPageFrame>
   );
 }

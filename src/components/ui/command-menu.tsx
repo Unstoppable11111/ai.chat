@@ -116,7 +116,7 @@ export function CommandMenu() {
             role="dialog"
             aria-modal="true"
             aria-label="搜索页面与文章"
-            className="w-full max-w-2xl overflow-hidden rounded-[16px] border border-[var(--border-default)] bg-[var(--surface-elevated)] shadow-[var(--shadow-lift)]"
+            className="w-full max-w-2xl overflow-hidden rounded-[22px] border border-[var(--border-default)] bg-[var(--surface-elevated)] shadow-[var(--shadow-lift)]"
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}

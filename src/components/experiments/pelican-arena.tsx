@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { motion } from "motion/react";
 import {
   Trophy,
   Sparkles,
   ExternalLink,
   Maximize2,
   Shuffle,
-  Check,
   Code,
-  Copy,
   Zap,
   Palette,
   Laugh,
@@ -17,7 +16,11 @@ import {
   X,
   Layers,
   Award,
+  ChevronLeft,
+  ChevronRight,
+  Play,
 } from "lucide-react";
+import { CopyButton } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
 
 export interface ModelEntry {
@@ -31,8 +34,6 @@ export interface ModelEntry {
   lines: number;
   sizeKB: number;
   title: string;
-  themeColor: string;
-  bgGradient: string;
   features: string[];
   critique: string;
   defaultBadge: string;
@@ -50,10 +51,9 @@ export const MODELS: ModelEntry[] = [
     lines: 285,
     sizeKB: 13.2,
     title: "鹈鹕骑自行车 · 2D动画",
-    themeColor: "#0284c7",
-    bgGradient: "from-sky-500/10 to-blue-600/10",
     features: ["多层次路面景深", "脚踏板曲柄联动", "拟态悬浮卡片舞台"],
-    critique: "结构规整，具备出色的工程实现规范。腿部关节与脚踏板在圆周运动中保持了合理的物理连杆关系，路面标线后退动效增强了速度感。",
+    critique:
+      "结构规整，腿部关节与脚踏板在圆周运动中保持了合理的物理连杆关系，路面标线后退动效增强了行进速度感。",
     defaultBadge: "最佳机械连杆",
   },
   {
@@ -67,11 +67,10 @@ export const MODELS: ModelEntry[] = [
     lines: 270,
     sizeKB: 16.2,
     title: "骑自行车的鹈鹕 · SVG 动画",
-    themeColor: "#8b5cf6",
-    bgGradient: "from-violet-500/10 to-purple-600/10",
-    features: ["暗夜科技舞台", "渐变羽毛纹理", "平滑车轮辐条动量"],
-    critique: "画风精细度极高。暗黑舞台下的色彩对比浓郁，鹈鹕身体与大喙拥有丰富的渐变微光，车把、车架以及辐条均绘制得极为细致。",
-    defaultBadge: "最高审美画工",
+    features: ["暗夜舞台质感", "渐变羽毛纹理", "平滑车轮辐条动量"],
+    critique:
+      "画风精细度高。深色舞台下的层次对比清晰，鹈鹕身体、大喙、车把与辐条细节均刻画得较为完整。",
+    defaultBadge: "高精细画工",
   },
   {
     id: "gpt",
@@ -84,10 +83,9 @@ export const MODELS: ModelEntry[] = [
     lines: 142,
     sizeKB: 10.1,
     title: "鹈鹕的海边骑行",
-    themeColor: "#10b981",
-    bgGradient: "from-emerald-500/10 to-teal-600/10",
     features: ["沙滩椰树场景", "波浪起伏动效", "海滨氛围感全景"],
-    critique: "场景化理解能力出众。不仅准确绘制了骑车的鹈鹕，还自主发散补充了烈日、椰子树与波光粼粼的海浪，故事感与趣味性拉满。",
+    critique:
+      "场景化理解能力出众。除主体鹈鹕与自行车外，自主补充了烈日、椰树与波浪背景，叙事趣味性强。",
     defaultBadge: "最佳情境构建",
   },
   {
@@ -101,10 +99,9 @@ export const MODELS: ModelEntry[] = [
     lines: 498,
     sizeKB: 20.2,
     title: "竞速破风鹈鹕 · 2D动力学",
-    themeColor: "#0284c7",
-    bgGradient: "from-sky-500/10 to-indigo-600/10",
-    features: ["逆向动力学踏板连杆", "果冻弹性喉囊震颤", "复古风镜与视差破风"],
-    critique: "最新生成的标杆级物理动力学表现。双足踏板曲柄实现严格的 360° 圆周闭环踩踏，半透明巨喙喉囊具备极具弹性的微颤动效，配合地面飞掠标线与防风镜光泽，兼备机械严谨度与灵动生命力。",
+    features: ["逆向动力学踏板连杆", "弹性喉囊微颤", "复古风镜与视差破风"],
+    critique:
+      "双足踏板曲柄实现 360° 圆周闭环踩踏，半透明喉囊具备微颤弹性，配合地面飞掠标线兼备严谨度与生命力。",
     defaultBadge: "最佳动力学联动",
   },
   {
@@ -114,66 +111,141 @@ export const MODELS: ModelEntry[] = [
     country: "US",
     flag: "🇺🇸",
     countryName: "国外模型",
-    src: "/gork.html",
+    src: "/grok.html",
     lines: 52,
     sizeKB: 2.0,
     title: "鹈鹕骑车",
-    themeColor: "#f59e0b",
-    bgGradient: "from-amber-500/10 to-orange-600/10",
-    features: ["极致极简代码 (仅50余行)", "超长幽默大嘴", "纯几何极简矢量"],
-    critique: "纯粹的极简主义与解构风格。仅用 50 余行代码勾勒出鹈鹕长嘴与自行车的纯几何轮廓，以最小的代码量传达核心特征，诙谐抽象。",
-    defaultBadge: "代码极简整活",
+    features: ["极简代码 (仅 52 行)", "幽默夸张长喙", "纯几何极简矢量"],
+    critique:
+      "纯粹的极简主义解构风格。以约 50 行代码勾勒鹈鹕长嘴与自行车的几何轮廓，轻巧直观且充满幽默感。",
+    defaultBadge: "极简代码整活",
   },
 ];
 
 const UNIFIED_PROMPT = "创建一个HTML，内容是SVG绘制一个鹈鹕骑自行车的2D动画";
 
 const FUN_TAGS = [
-  { id: "art", label: "最佳画工", icon: Palette, color: "text-[#38BDF8] bg-[#38BDF8]/12" },
-  { id: "motion", label: "最丝滑动态", icon: Zap, color: "text-amber-600 bg-[#F59E0B]/12" },
-  { id: "humor", label: "抽象/幽默", icon: Laugh, color: "text-[#F43F5E] bg-[#F43F5E]/12" },
-  { id: "code", label: "极简工程", icon: Code, color: "text-[#10B981] bg-[#10B981]/12" },
+  { id: "art", label: "最佳画工", icon: Palette },
+  { id: "motion", label: "丝滑动态", icon: Zap },
+  { id: "humor", label: "幽默抽象", icon: Laugh },
+  { id: "code", label: "极简工程", icon: Code },
 ];
+
+/**
+ * 视口感知的严格沙盒 iframe（避免首屏同时运行 5 个重型 SVG/JS 动画）
+ */
+function LazySandboxFrame({
+  src,
+  title,
+  eager = false,
+  interactive = false,
+}: {
+  src: string;
+  title: string;
+  eager?: boolean;
+  interactive?: boolean;
+}) {
+  const holderRef = useRef<HTMLDivElement>(null);
+  const [shouldMount, setShouldMount] = useState(eager);
+
+  useEffect(() => {
+    if (shouldMount) return;
+    const el = holderRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      const timer = window.setTimeout(() => setShouldMount(true), 0);
+      return () => window.clearTimeout(timer);
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldMount(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "140px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [shouldMount]);
+
+  return (
+    <div ref={holderRef} className="relative w-full h-full bg-[var(--surface-recessed)]">
+      {shouldMount ? (
+        <iframe
+          src={src}
+          title={title}
+          className={cn(
+            "w-full h-full border-0 select-none",
+            !interactive && "pointer-events-none"
+          )}
+          sandbox="allow-scripts"
+          loading="lazy"
+        />
+      ) : (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+          <Play className="h-5 w-5 text-[var(--accent-bronze)]" aria-hidden="true" />
+          <span>滚动至视口自动加载动画沙箱</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PelicanArena() {
   const [activeTab, setActiveTab] = useState<"gallery" | "battle" | "specs">("gallery");
-  const [copied, setCopied] = useState(false);
   const [fullscreenModel, setFullscreenModel] = useState<ModelEntry | null>(null);
 
-  // 盲测对决状态
-  const [battlePair, setBattlePair] = useState<[ModelEntry, ModelEntry]>(() => [MODELS[0], MODELS[2]]);
+  const [battlePair, setBattlePair] = useState<[ModelEntry, ModelEntry]>(() => [
+    MODELS[0],
+    MODELS[2],
+  ]);
   const [revealed, setRevealed] = useState(false);
   const [userChoice, setUserChoice] = useState<string | null>(null);
-  const [battleStats, setBattleStats] = useState<Record<string, number>>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const saved = localStorage.getItem("chenyc_pelican_battle_stats");
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [battleStats, setBattleStats] = useState<Record<string, number>>({});
+  const [tagVotes, setTagVotes] = useState<Record<string, Record<string, number>>>({});
 
-  // 趣味勋章投票统计 (本地持久化)
-  const [tagVotes, setTagVotes] = useState<Record<string, Record<string, number>>>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const saved = localStorage.getItem("chenyc_pelican_votes");
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  // 异步恢复 localStorage，避免 SSR 水合不一致且符合 React 19 ESLint 规范
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const savedBattle = localStorage.getItem("chenyc_pelican_battle_stats");
+        if (savedBattle) setBattleStats(JSON.parse(savedBattle) as Record<string, number>);
+        const savedVotes = localStorage.getItem("chenyc_pelican_votes");
+        if (savedVotes)
+          setTagVotes(JSON.parse(savedVotes) as Record<string, Record<string, number>>);
+      } catch {
+        // 忽略本地存储读取异常
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreenModel) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFullscreenModel(null);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const idx = MODELS.findIndex((m) => m.id === fullscreenModel.id);
+        const nextIdx =
+          e.key === "ArrowRight"
+            ? (idx + 1) % MODELS.length
+            : (idx - 1 + MODELS.length) % MODELS.length;
+        setFullscreenModel(MODELS[nextIdx]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fullscreenModel]);
 
   const handleVoteTag = (modelId: string, tagId: string) => {
     setTagVotes((prev) => {
       const modelVotes = prev[modelId] || {};
-      const current = modelVotes[tagId] || 0;
       const updated = {
         ...prev,
         [modelId]: {
           ...modelVotes,
-          [tagId]: current + 1,
+          [tagId]: (modelVotes[tagId] || 0) + 1,
         },
       };
       try {
@@ -183,7 +255,6 @@ export function PelicanArena() {
     });
   };
 
-  // 生成新的随机盲测对决
   const pickNewBattle = () => {
     const shuffled = [...MODELS].sort(() => Math.random() - 0.5);
     setBattlePair([shuffled[0], shuffled[1]]);
@@ -195,8 +266,7 @@ export function PelicanArena() {
     setUserChoice(chosenId);
     setRevealed(true);
     setBattleStats((prev) => {
-      const current = prev[chosenId] || 0;
-      const updated = { ...prev, [chosenId]: current + 1 };
+      const updated = { ...prev, [chosenId]: (prev[chosenId] || 0) + 1 };
       try {
         localStorage.setItem("chenyc_pelican_battle_stats", JSON.stringify(updated));
       } catch {}
@@ -204,107 +274,93 @@ export function PelicanArena() {
     });
   };
 
-  const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(UNIFIED_PROMPT);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
-  };
+  const tabs: Array<{
+    id: "gallery" | "battle" | "specs";
+    label: string;
+    badge?: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: "gallery", label: "五模全景画廊", badge: "5", icon: Layers },
+    { id: "battle", label: "1v1 匿名盲测", badge: "PK", icon: Shuffle },
+    { id: "specs", label: "工程规格对比", icon: Award },
+  ];
 
   return (
-    <div className="w-full space-y-10">
-      {/* 顶部统一 Prompt 卡片 */}
-      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-white via-slate-50/50 to-cyan-50/30 p-6 md:p-8 shadow-sm backdrop-blur-md">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
+    <div className="w-full space-y-8">
+      <section className="rounded-[24px] border border-[color-mix(in_srgb,var(--accent-gold)_28%,var(--border-subtle))] bg-[var(--surface-ivory)] p-6 sm:p-7 shadow-[var(--shadow-soft)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-[#38BDF8]">
-                <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
-                统一测试提示词 (Prompt Benchmark)
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/12 px-3 py-0.5 text-xs font-medium text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                统一盲测提示词
               </span>
-              <span className="inline-flex items-center rounded-full bg-[#18181C] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#A1A1AA]">
-                5 大模型同场竞技
-              </span>
-              <span className="inline-flex items-center rounded-full bg-[#F59E0B]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#F59E0B]">
-                3 国外 + 2 国内
+              <span className="rounded-full bg-[var(--surface-recessed)] px-2.5 py-0.5 text-[11px] font-mono text-[var(--text-secondary)]">
+                5 款模型 · Zero-Shot SVG
               </span>
             </div>
-            <h2 className="text-xl md:text-2xl font-bold tracking-tight text-[#F4F4F5] font-mono">
+
+            <h2
+              data-testid="pelican-prompt-heading"
+              className="text-lg sm:text-xl font-semibold tracking-tight text-[var(--text-primary)] font-mono"
+            >
               &ldquo;{UNIFIED_PROMPT}&rdquo;
             </h2>
-            <p className="text-xs md:text-sm text-[#A1A1AA] leading-relaxed max-w-3xl">
-              「鹈鹕骑自行车」被称为大语言模型生成矢量动画的试金石（The Pelican Benchmark）。它极为考验大模型对
-              <strong>生物解剖特征</strong>（大嘴囊袋）、<strong>复杂机械连杆</strong>（脚踏板圆周踩踏、曲柄联动）以及
-              <strong>空间运动拓扑</strong>的协同渲染能力。
+
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+              「鹈鹕骑自行车」考验模型对生物解剖特征（巨喙喉囊）、机械曲柄连杆（脚踏圆周联动）以及矢量动画协同渲染的综合能力。全部预览均运行在严格的{" "}
+              <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--surface-recessed)]">
+                sandbox=&quot;allow-scripts&quot;
+              </code>{" "}
+              独立沙箱中。
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={copyPrompt}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#111114] px-4 py-2.5 text-xs font-medium text-[#D4D4D8] shadow-xs hover:border-cyan-500/40 hover:text-[#38BDF8] hover:shadow-sm transition-all cursor-pointer"
-            >
-              {copied ? <Check className="h-4 w-4 text-[#10B981]" /> : <Copy className="h-4 w-4 text-[#A1A1AA]" />}
-              <span>{copied ? "已复制提示词" : "复制该 Prompt"}</span>
-            </button>
+          <div className="shrink-0">
+            <CopyButton value={UNIFIED_PROMPT} label="复制统一提示词" />
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 选项卡导航 */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div className="inline-flex rounded-2xl bg-[#18181C] p-1.5 shadow-inner">
-          <button
-            type="button"
-            onClick={() => setActiveTab("gallery")}
-            className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2 text-xs md:text-sm font-medium transition-all cursor-pointer",
-              activeTab === "gallery"
-                ? "bg-[#111114] text-[#F4F4F5] shadow-sm"
-                : "text-[#A1A1AA] hover:text-[#F4F4F5]"
-            )}
-          >
-            <Layers className="h-4 w-4 text-[#38BDF8]" />
-            <span>五模全景画廊</span>
-            <span className="rounded-full bg-[#38BDF8]/12 px-2 py-0.5 text-[10px] font-mono text-[#38BDF8]">5</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("battle")}
-            className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2 text-xs md:text-sm font-medium transition-all cursor-pointer",
-              activeTab === "battle"
-                ? "bg-[#111114] text-[#F4F4F5] shadow-sm"
-                : "text-[#A1A1AA] hover:text-[#F4F4F5]"
-            )}
-          >
-            <Shuffle className="h-4 w-4 text-amber-600" />
-            <span>双模盲测对决</span>
-            <span className="rounded-full bg-[#F59E0B]/12 px-2 py-0.5 text-[10px] font-mono text-[#F59E0B]">PK</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("specs")}
-            className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2 text-xs md:text-sm font-medium transition-all cursor-pointer",
-              activeTab === "specs"
-                ? "bg-[#111114] text-[#F4F4F5] shadow-sm"
-                : "text-[#A1A1AA] hover:text-[#F4F4F5]"
-            )}
-          >
-            <Award className="h-4 w-4 text-[#38BDF8]" />
-            <span>技术指标横评</span>
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+        <div className="inline-flex flex-wrap rounded-2xl bg-[var(--surface-recessed)] p-1 border border-[var(--border-subtle)]">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "relative flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                  active ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="pelican-tab-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-xl bg-[var(--surface-card)] shadow-xs border border-[var(--border-subtle)]"
+                  />
+                )}
+                <Icon className="relative z-10 h-4 w-4 text-[var(--accent-bronze)]" aria-hidden="true" />
+                <span className="relative z-10">{tab.label}</span>
+                {tab.badge && (
+                  <span className="relative z-10 rounded-full bg-[var(--surface-recessed)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-secondary)]">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#A1A1AA] font-mono">
-          <span>打分数据实时保存在本地浏览器</span>
-        </div>
+        <span className="text-xs font-mono text-[var(--text-muted)]">
+          投票与盲测战绩保存在当前浏览器本地
+        </span>
       </div>
 
-      {/* 视图一：五模全景画廊 */}
       {activeTab === "gallery" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {MODELS.map((model) => {
@@ -312,29 +368,37 @@ export function PelicanArena() {
             const totalVotes = Object.values(votes).reduce((a, b) => a + b, 0);
 
             return (
-              <div
+              <article
                 key={model.id}
-                className="group flex flex-col rounded-[26px] border border-white/10 bg-[#111114] shadow-sm hover:shadow-md hover:border-white/15 transition-all duration-300 overflow-hidden"
+                className="group flex flex-col rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] transition-colors overflow-hidden"
               >
-                {/* 顶部标题栏 */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-[#0D0D10]">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl" title={model.countryName}>{model.flag}</span>
-                    <div>
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-lg shrink-0" title={model.countryName}>
+                      {model.flag}
+                    </span>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="font-bold text-[#E4E4E7] text-sm">{model.name}</h3>
-                        <span className="text-[10px] font-mono text-[#A1A1AA]">({model.country})</span>
+                        <h3 className="font-semibold text-[var(--text-primary)] text-sm">
+                          {model.name}
+                        </h3>
+                        <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                          {model.lines} 行
+                        </span>
                       </div>
-                      <p className="text-[11px] text-[#A1A1AA] truncate max-w-[170px]">{model.provider}</p>
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                        {model.provider}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => setFullscreenModel(model)}
-                      className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#D4D4D8] hover:bg-[#18181C] transition-colors cursor-pointer"
-                      title="放大预览"
+                      className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-recessed)] cursor-pointer"
+                      title="全屏赏析"
+                      aria-label={`全屏查看 ${model.name}`}
                     >
                       <Maximize2 className="h-4 w-4" />
                     </button>
@@ -342,58 +406,51 @@ export function PelicanArena() {
                       href={model.src}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#38BDF8] hover:bg-[#38BDF8]/12 transition-colors"
-                      title="在新窗口打开独立 HTML"
+                      className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-tech)] hover:bg-[var(--surface-recessed)]"
+                      title="新窗口打开静态作品"
+                      aria-label={`新窗口打开 ${model.name}`}
                     >
                       <ExternalLink className="h-4 w-4" />
                     </a>
                   </div>
                 </div>
 
-                {/* 实时动画沙箱容器 */}
-                <div className="relative aspect-[4/3] w-full bg-slate-900/5 overflow-hidden border-b border-slate-100">
-                  <iframe
-                    src={model.src}
-                    title={`${model.name} - 鹈鹕骑车`}
-                    className="w-full h-full border-0 pointer-events-none select-none"
-                    sandbox="allow-scripts allow-same-origin"
-                    loading="lazy"
-                  />
-                  {/* 点击覆盖层：点击直接打开大图 */}
-                  <div
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--border-subtle)]">
+                  <LazySandboxFrame src={model.src} title={`${model.name} - 鹈鹕骑车`} />
+                  <button
+                    type="button"
                     onClick={() => setFullscreenModel(model)}
                     className="absolute inset-0 bg-transparent hover:bg-black/10 transition-colors cursor-pointer flex items-center justify-center group/btn"
+                    aria-label={`放大预览 ${model.name} 作品`}
                   >
-                    <span className="opacity-0 group-hover/btn:opacity-100 px-3 py-1.5 rounded-full bg-[#111114] text-[#E4E4E7] text-xs font-medium shadow-md backdrop-blur-sm transition-opacity flex items-center gap-1.5">
-                      <Maximize2 className="h-3.5 w-3.5 text-[#38BDF8]" />
-                      全屏大赏
+                    <span className="opacity-0 group-hover/btn:opacity-100 rounded-full bg-[var(--surface-card)]/95 border border-[var(--border-default)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-md transition-opacity flex items-center gap-1.5">
+                      <Maximize2 className="h-3.5 w-3.5 text-[var(--accent-tech)]" />
+                      全屏预览
                     </span>
-                  </div>
+                  </button>
                 </div>
 
-                {/* 模型特征与点评 */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap gap-1.5">
                       {model.features.map((f, i) => (
                         <span
                           key={i}
-                          className="px-2 py-0.5 rounded-md bg-[#18181C] text-[10px] font-medium text-[#A1A1AA]"
+                          className="px-2 py-0.5 rounded-md bg-[var(--surface-recessed)] text-[10px] font-medium text-[var(--text-secondary)]"
                         >
                           {f}
                         </span>
                       ))}
                     </div>
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                       {model.critique}
                     </p>
                   </div>
 
-                  {/* 趣味勋章互动 */}
-                  <div className="pt-3 border-t border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-[#A1A1AA] font-medium">
-                      <span>趣味打分</span>
-                      <span className="font-mono text-[10px] text-[#A1A1AA]">已获得 {totalVotes} 票</span>
+                  <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                      <span>趣味投票</span>
+                      <span className="font-mono tabular-nums">{totalVotes} 票</span>
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
                       {FUN_TAGS.map((tag) => {
@@ -405,39 +462,42 @@ export function PelicanArena() {
                             type="button"
                             onClick={() => handleVoteTag(model.id, tag.id)}
                             className={cn(
-                              "flex items-center justify-between px-2.5 py-1.5 rounded-xl border border-white/10 text-[11px] font-medium transition-all hover:border-white/15 ] active:scale-[0.98] cursor-pointer",
-                              count > 0 ? "bg-[#0D0D10] text-[#E4E4E7] font-semibold" : "text-[#A1A1AA]"
+                              "flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition-colors cursor-pointer",
+                              count > 0
+                                ? "border-[var(--accent-gold)]/45 bg-[var(--accent-gold)]/10 text-[var(--text-primary)]"
+                                : "border-[var(--border-subtle)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]"
                             )}
                           >
                             <span className="flex items-center gap-1.5">
-                              <Icon className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                              <Icon className="h-3 w-3" aria-hidden="true" />
                               <span>{tag.label}</span>
                             </span>
-                            <span className="font-mono text-[10px] text-[#A1A1AA]">{count}</span>
+                            <span className="font-mono text-[10px] tabular-nums">{count}</span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       )}
 
-      {/* 视图二：双模盲测对决 */}
       {activeTab === "battle" && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--surface-ivory)] border border-[color-mix(in_srgb,var(--accent-gold)_30%,var(--border-subtle))]">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white font-bold shadow-sm">
-                <Shuffle className="h-5 w-5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-gold)]/20 text-[var(--accent-bronze)]">
+                <Shuffle className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="font-bold text-[#F59E0B] text-sm">盲测规则 (Blind Test)</h3>
-                <p className="text-xs text-[#F59E0B]">
-                  双模名称已隐去。请只看动效与画风，选出你心中最优秀的鹈鹕，投票后立即翻牌揭晓！
+                <h3 className="font-semibold text-[var(--text-primary)] text-sm">
+                  匿名盲测对决 (Blind Arena)
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  模型身份已隐去，请仅凭动态流畅度与结构合理性投票，投票后即刻翻牌揭晓。
                 </p>
               </div>
             </div>
@@ -445,10 +505,10 @@ export function PelicanArena() {
             <button
               type="button"
               onClick={pickNewBattle}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#111114] border border-amber-300 text-xs font-semibold text-[#F59E0B] shadow-xs hover:bg-[#F59E0B]/12 cursor-pointer"
+              className="btn-studio-secondary px-4 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <RotateCw className="h-3.5 w-3.5" />
-              <span>换一组对决</span>
+              <span>随机换一组</span>
             </button>
           </div>
 
@@ -459,78 +519,78 @@ export function PelicanArena() {
 
               return (
                 <div
-                  key={model.id + idx}
+                  key={`${model.id}-${idx}`}
                   className={cn(
-                    "flex flex-col rounded-[28px] border bg-[#111114] shadow-sm overflow-hidden transition-all duration-500",
-                    isSelected ? "ring-2 ring-cyan-500 border-cyan-500 shadow-lg" : "border-white/10"
+                    "flex flex-col rounded-[24px] border bg-[var(--surface-card)] shadow-[var(--shadow-soft)] overflow-hidden transition-all",
+                    isSelected
+                      ? "ring-2 ring-[var(--accent-tech)] border-[var(--accent-tech)]"
+                      : "border-[var(--border-subtle)]"
                   )}
                 >
-                  {/* 对决顶部 */}
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-[#0D0D10]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-white font-mono text-xs font-bold">
+                  <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--surface-canvas)] font-mono text-xs font-bold">
                         {idx === 0 ? "A" : "B"}
                       </span>
-                      <div>
-                        {revealed ? (
-                          <div className="flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
-                            <span className="text-lg">{model.flag}</span>
-                            <span className="font-bold text-[#E4E4E7] text-sm">{model.name}</span>
-                            <span className="text-[10px] px-2 py-0.5 rounded bg-[#38BDF8]/12 text-[#38BDF8] font-medium">
-                              {model.countryName}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="font-bold text-[#D4D4D8] text-sm">神秘模型 {label}</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {revealed && (
-                        <a
-                          href={model.src}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-[#38BDF8] hover:underline flex items-center gap-1"
-                        >
-                          <span>查看源码</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
+                      {revealed ? (
+                        <div className="flex items-center gap-2">
+                          <span>{model.flag}</span>
+                          <span className="font-semibold text-[var(--text-primary)] text-sm">
+                            {model.name}
+                          </span>
+                          <span className="text-[11px] rounded-full bg-[var(--surface-recessed)] px-2 py-0.5 text-[var(--text-secondary)]">
+                            {model.countryName}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="font-semibold text-[var(--text-primary)] text-sm">
+                          神秘模型 {label}
+                        </span>
                       )}
                     </div>
+
+                    {revealed && (
+                      <a
+                        href={model.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-[var(--accent-tech)] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>独立打开</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
                   </div>
 
-                  {/* 动画舞台 */}
-                  <div className="relative aspect-[4/3] w-full bg-slate-900/5">
-                    <iframe
-                      src={model.src}
-                      title={`盲测 ${label}`}
-                      className="w-full h-full border-0 pointer-events-none select-none"
-                      sandbox="allow-scripts allow-same-origin"
-                    />
+                  <div className="relative aspect-[4/3] w-full border-b border-[var(--border-subtle)]">
+                    <LazySandboxFrame src={model.src} title={`盲测 ${label}`} eager />
                   </div>
 
-                  {/* 投票与揭晓区域 */}
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     {revealed ? (
-                      <div className="space-y-3 animate-in fade-in zoom-in-95">
-                        <div className="p-3.5 rounded-2xl bg-[#0D0D10] border border-slate-100 space-y-1.5">
+                      <div className="space-y-2.5">
+                        <div className="p-3 rounded-xl bg-[var(--surface-recessed)] border border-[var(--border-subtle)] space-y-1">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="font-semibold text-[#D4D4D8]">{model.provider}</span>
-                            <span className="font-mono text-[#A1A1AA]">{model.lines} 行代码 · {model.sizeKB} KB</span>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              {model.provider}
+                            </span>
+                            <span className="font-mono text-[var(--text-muted)]">
+                              {model.lines} 行 · {model.sizeKB} KB
+                            </span>
                           </div>
-                          <p className="text-xs text-[#A1A1AA]">{model.critique}</p>
+                          <p className="text-xs text-[var(--text-secondary)]">{model.critique}</p>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-[#A1A1AA] px-1">
-                          <span>累计盲测得票</span>
-                          <span className="font-mono font-bold text-[#E4E4E7]">{battleStats[model.id] || 0} 票</span>
+                        <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] px-1">
+                          <span>累计盲测胜场</span>
+                          <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+                            {battleStats[model.id] || 0} 票
+                          </span>
                         </div>
                       </div>
                     ) : (
-                      <div className="py-2 text-center text-xs text-[#A1A1AA]">
-                        观察两边的动作连贯度、羽毛与车架绘制细节
-                      </div>
+                      <p className="py-2 text-center text-xs text-[var(--text-muted)]">
+                        观察两侧动作连贯度、脚踏曲柄与轮廓构图
+                      </p>
                     )}
 
                     <button
@@ -538,16 +598,22 @@ export function PelicanArena() {
                       disabled={revealed}
                       onClick={() => handleVoteBattle(model.id)}
                       className={cn(
-                        "w-full py-3 px-4 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer",
+                        "w-full py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer",
                         revealed
                           ? isSelected
-                            ? "bg-cyan-600 text-white font-semibold shadow-md"
-                            : "bg-[#18181C] text-[#A1A1AA] cursor-not-allowed"
-                          : "bg-slate-900 hover:bg-cyan-600 text-white shadow-sm hover:shadow"
+                            ? "bg-[var(--accent-tech)] text-white"
+                            : "bg-[var(--surface-recessed)] text-[var(--text-muted)] cursor-not-allowed"
+                          : "btn-studio-primary"
                       )}
                     >
-                      <Trophy className="h-4 w-4" />
-                      <span>{revealed ? (isSelected ? "你的投票选择 ✓" : "未选此项") : `为 ${label} 投一票`}</span>
+                      <Trophy className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {revealed
+                          ? isSelected
+                            ? "已投票给此作品 ✓"
+                            : "未选此项"
+                          : `投票给 ${label}`}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -557,54 +623,58 @@ export function PelicanArena() {
         </div>
       )}
 
-      {/* 视图三：技术参数横评 */}
       {activeTab === "specs" && (
-        <div className="overflow-hidden rounded-[26px] border border-white/10 bg-[#111114] shadow-sm">
-          <div className="p-6 border-b border-slate-100 bg-[#0D0D10]">
-            <h3 className="text-base font-bold text-[#E4E4E7]">5 大模型 SVG 动画实现机制横向对比</h3>
-            <p className="text-xs text-[#A1A1AA] mt-1">
-              通过统一提示词提取的代码指标、动效方案与风格流派对比
+        <div className="overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]">
+          <div className="p-5 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+            <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+              5 款模型 SVG 动画实现规格对比
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
+              统一 Zero-Shot 提示词下的代码规模、体积开销与运动学表现横向对照。
             </p>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#18181C] text-[#A1A1AA] font-mono text-[11px] uppercase border-b border-white/10">
+              <thead className="bg-[var(--surface-recessed)] text-[var(--text-muted)] font-mono text-[11px] uppercase border-b border-[var(--border-subtle)]">
                 <tr>
-                  <th className="px-5 py-3.5">模型名称</th>
-                  <th className="px-5 py-3.5">阵营</th>
-                  <th className="px-5 py-3.5">代码行数</th>
-                  <th className="px-5 py-3.5">文件体积</th>
-                  <th className="px-5 py-3.5">视觉流派</th>
-                  <th className="px-5 py-3.5">特色连杆动量</th>
-                  <th className="px-5 py-3.5 text-right">独立作品</th>
+                  <th className="px-5 py-3">模型</th>
+                  <th className="px-5 py-3">阵营</th>
+                  <th className="px-5 py-3">代码行数</th>
+                  <th className="px-5 py-3">文件体积</th>
+                  <th className="px-5 py-3">核心风格</th>
+                  <th className="px-5 py-3">综合评语</th>
+                  <th className="px-5 py-3 text-right">独立作品</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-[#D4D4D8]">
+              <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
                 {MODELS.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#0D0D10] transition-colors">
-                    <td className="px-5 py-4 font-semibold text-[#F4F4F5] flex items-center gap-2">
-                      <span>{m.flag}</span>
-                      <span>{m.name}</span>
+                  <tr key={m.id} className="hover:bg-[var(--surface-elevated)] transition-colors">
+                    <td className="px-5 py-3.5 font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <span className="mr-1.5">{m.flag}</span>
+                      {m.name}
                     </td>
-                    <td className="px-5 py-4">
-                      <span className={cn(
-                        "px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                        m.country === "CN" ? "bg-[#F43F5E]/12 text-[#F43F5E] border border-[#F43F5E]/30" : "bg-[#38BDF8]/12 text-[#38BDF8] border border-[#38BDF8]/30"
-                      )}>
+                    <td className="px-5 py-3.5 whitespace-nowrap">
+                      <span className="rounded-full bg-[var(--surface-recessed)] px-2.5 py-0.5 text-[11px] font-medium">
                         {m.countryName}
                       </span>
                     </td>
-                    <td className="px-5 py-4 font-mono font-medium">{m.lines} 行</td>
-                    <td className="px-5 py-4 font-mono text-[#A1A1AA]">{m.sizeKB} KB</td>
-                    <td className="px-5 py-4 text-xs">{m.defaultBadge}</td>
-                    <td className="px-5 py-4 text-xs text-[#A1A1AA] max-w-xs">{m.critique}</td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-5 py-3.5 font-mono tabular-nums whitespace-nowrap">
+                      {m.lines} 行
+                    </td>
+                    <td className="px-5 py-3.5 font-mono tabular-nums whitespace-nowrap">
+                      {m.sizeKB} KB
+                    </td>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-[var(--text-primary)]">
+                      {m.defaultBadge}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs max-w-xs">{m.critique}</td>
+                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <a
                         href={m.src}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-[#38BDF8] hover:text-[#38BDF8] font-medium hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-tech)] hover:underline"
                       >
                         <span>预览</span>
                         <ExternalLink className="h-3 w-3" />
@@ -618,69 +688,87 @@ export function PelicanArena() {
         </div>
       )}
 
-      {/* 全屏放大 Modal 弹层 */}
       {fullscreenModel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6 animate-in fade-in duration-200">
-          <div className="relative flex flex-col w-full max-w-5xl h-[88vh] rounded-3xl bg-[#111114] shadow-2xl overflow-hidden">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#0D0D10]">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{fullscreenModel.flag}</span>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6"
+          onClick={() => setFullscreenModel(null)}
+        >
+          <div
+            className="relative flex flex-col w-full max-w-5xl h-[86vh] rounded-3xl bg-[var(--surface-card)] border border-[var(--border-default)] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xl">{fullscreenModel.flag}</span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-[#F4F4F5] text-base">{fullscreenModel.name}</h3>
-                    <span className="text-xs text-[#A1A1AA]">· {fullscreenModel.title}</span>
-                  </div>
-                  <p className="text-xs text-[#A1A1AA]">{fullscreenModel.provider}</p>
+                  <h3 className="font-semibold text-[var(--text-primary)] text-sm sm:text-base">
+                    {fullscreenModel.name} · {fullscreenModel.title}
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {fullscreenModel.provider} · {fullscreenModel.lines} 行 · {fullscreenModel.sizeKB} KB
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={fullscreenModel.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-xl text-[#A1A1AA] hover:bg-[#18181C] transition-colors text-xs flex items-center gap-1.5"
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = MODELS.findIndex((m) => m.id === fullscreenModel.id);
+                    setFullscreenModel(MODELS[(idx - 1 + MODELS.length) % MODELS.length]);
+                  }}
+                  className="p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  aria-label="上一个模型"
                 >
-                  <ExternalLink className="h-4 w-4" />
-                  <span className="hidden sm:inline">新窗口打开</span>
-                </a>
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = MODELS.findIndex((m) => m.id === fullscreenModel.id);
+                    setFullscreenModel(MODELS[(idx + 1) % MODELS.length]);
+                  }}
+                  className="p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  aria-label="下一个模型"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setFullscreenModel(null)}
-                  className="p-2 rounded-xl text-[#A1A1AA] hover:bg-[#18181C] transition-colors cursor-pointer"
+                  className="p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  aria-label="关闭全屏预览"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Modal Content - Iframe */}
-            <div className="flex-1 w-full bg-slate-950/5 relative">
-              <iframe
+            <div className="flex-1 w-full">
+              <LazySandboxFrame
+                key={fullscreenModel.id}
                 src={fullscreenModel.src}
                 title={`${fullscreenModel.name} 全屏演示`}
-                className="w-full h-full border-0"
-                sandbox="allow-scripts allow-same-origin"
+                eager
+                interactive
               />
             </div>
 
-            {/* Modal Footer - 切换按钮 */}
-            <div className="flex items-center justify-between px-6 py-3 border-t border-white/10 bg-[#111114] text-xs">
-              <span className="text-[#A1A1AA] hidden sm:inline">
-                支持在弹窗内直接切换其他模型效果：
+            <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] overflow-x-auto no-scrollbar">
+              <span className="text-xs text-[var(--text-muted)] hidden sm:inline shrink-0">
+                支持方向键 ← / → 切换作品，Esc 关闭
               </span>
-              <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
+              <div className="flex items-center gap-1.5">
                 {MODELS.map((m) => (
                   <button
                     key={m.id}
                     type="button"
                     onClick={() => setFullscreenModel(m)}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg font-medium transition-all text-xs shrink-0 cursor-pointer",
+                      "px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 cursor-pointer transition-colors",
                       m.id === fullscreenModel.id
-                        ? "bg-slate-900 text-white font-semibold"
-                        : "bg-[#18181C] text-[#A1A1AA] hover:bg-[#18181C]"
+                        ? "bg-[var(--text-primary)] text-[var(--surface-canvas)]"
+                        : "bg-[var(--surface-recessed)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     )}
                   >
                     {m.flag} {m.name}

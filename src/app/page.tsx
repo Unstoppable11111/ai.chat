@@ -5,6 +5,7 @@ import { SelectedProjects } from "@/components/home/editorial/selected-projects"
 import { EngineeringJournal } from "@/components/home/editorial/engineering-journal";
 import { StudioAboutContact } from "@/components/home/editorial/studio-about-contact";
 import { PageIntro } from "@/components/shared/page-intro";
+import { promptLibrary } from "@/data/site";
 import {
   listPublishedPostSummaries,
   postListItem,
@@ -28,6 +29,7 @@ export default async function HomePage() {
   const buildLogs = buildLogPosts.slice(0, 5).map(postListItem);
   const newsList = newsPosts.slice(0, 3).map(postListItem);
   const projects = projectPosts.slice(0, 3).map(projectListItem);
+  const featuredPrompts = promptLibrary.slice(0, 3);
 
   return (
     <div className="page-flow overflow-x-clip">
@@ -42,7 +44,11 @@ export default async function HomePage() {
         />
         <FeaturedProducts />
         <SelectedProjects items={projects} />
-        <EngineeringJournal buildLogs={buildLogs} newsList={newsList} />
+        <EngineeringJournal
+          buildLogs={buildLogs}
+          newsList={newsList}
+          featuredPrompts={featuredPrompts}
+        />
         <StudioAboutContact />
       </PageIntro>
     </div>

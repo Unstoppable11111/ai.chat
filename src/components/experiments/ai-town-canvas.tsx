@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
+import { useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   Users,
-  MessageSquare,
-  Sparkles,
   Maximize2,
   Minimize2,
   Play,
@@ -15,14 +13,21 @@ import {
   Megaphone,
   Moon,
   Sun,
+  Sunset,
   Send,
   X,
-  Compass,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
 } from "lucide-react";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
+import { useInViewport, usePageVisible } from "@/components/motion/studio-motion";
+import { cn } from "@/lib/utils";
 
 interface Agent {
   id: string;
   name: string;
+  shortName: string;
   role: string;
   color: string;
   x: number;
@@ -30,569 +35,800 @@ interface Agent {
   targetX: number;
   targetY: number;
   speed: number;
-  state: "WALKING" | "IDLE" | "TALKING";
   speechBubble: string | null;
   bubbleTimer: number;
   dialogueHistory: string[];
   bio: string;
 }
 
-const TOWN_LOCATIONS = [
-  { name: "☕ 极客咖啡馆", x: 120, y: 140, w: 100, h: 70, color: "rgba(180,83,9,0.25)" },
-  { name: "⚡ 奇点实验室", x: 380, y: 120, w: 110, h: 80, color: "rgba(2,132,199,0.25)" },
-  { name: "📈 量化投研所", x: 130, y: 340, w: 100, h: 75, color: "rgba(16,185,129,0.25)" },
-  { name: "🛰 卫星雷达站", x: 400, y: 350, w: 100, h: 75, color: "rgba(139,92,246,0.25)" },
-  { name: "⛲ 中央喷泉广场", x: 260, y: 240, w: 90, h: 70, color: "rgba(56,189,248,0.2)" },
+const WORLD_W = 960;
+const WORLD_H = 600;
+
+interface TownLocation {
+  id: string;
+  name: string;
+  sub: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  accent: string;
+}
+
+const TOWN_LOCATIONS: TownLocation[] = [
+  { id: "cafe", name: "极客咖啡馆", sub: "Café", x: 110, y: 110, w: 170, h: 115, accent: "#d97706" },
+  { id: "lab", name: "奇点实验室", sub: "AI Lab", x: 650, y: 100, w: 190, h: 120, accent: "#0284c7" },
+  { id: "fountain", name: "中央喷泉广场", sub: "Plaza", x: 390, y: 240, w: 180, h: 120, accent: "#0ea5e9" },
+  { id: "quant", name: "量化投研所", sub: "Quant", x: 120, y: 390, w: 175, h: 115, accent: "#10b981" },
+  { id: "radar", name: "卫星雷达站", sub: "Telemetry", x: 660, y: 385, w: 180, h: 115, accent: "#8b5cf6" },
 ];
 
-const INITIAL_AGENTS: Agent[] = [
+const INITIAL_AGENTS: ReadonlyArray<Agent> = [
   {
     id: "agent-1",
     name: "爱丽丝 (Alice)",
+    shortName: "爱丽丝",
     role: "多模态 AI 架构师",
     color: "#38bdf8",
-    x: 150,
-    y: 160,
-    targetX: 390,
-    targetY: 150,
-    speed: 1.2,
-    state: "WALKING",
-    speechBubble: "正在构思新的视觉 Tokenizer...",
-    bubbleTimer: 180,
-    dialogueHistory: ["你好呀！我正在测试最新的多模态扩散注意力算法。"],
-    bio: "专注大模型多模态架构设计，常年在奇点实验室和咖啡馆之间穿梭。",
+    x: 200,
+    y: 190,
+    targetX: 720,
+    targetY: 180,
+    speed: 1.25,
+    speechBubble: "正在优化多模态注意力权重",
+    bubbleTimer: 220,
+    dialogueHistory: ["你好！我正在奇点实验室和咖啡馆之间验证视觉编码器。"],
+    bio: "专注大模型多模态架构设计，喜欢手冲咖啡与图形学推导。",
   },
   {
     id: "agent-2",
     name: "鲍勃 (Bob)",
-    role: "赛博全栈黑客",
-    color: "#22c55e",
-    x: 280,
-    y: 250,
-    targetX: 160,
-    targetY: 360,
-    speed: 1.0,
-    state: "WALKING",
-    speechBubble: "准备去量化所看看高频行情...",
-    bubbleTimer: 200,
-    dialogueHistory: ["嘿！刚写完一个自动化渗透探针，打算去喝杯咖啡。"],
-    bio: "极客网络安全专家，擅长逆向工程与低延迟网络协议优化。",
+    shortName: "鲍勃",
+    role: "安全与全栈工程师",
+    color: "#34d399",
+    x: 470,
+    y: 300,
+    targetX: 210,
+    targetY: 440,
+    speed: 1.05,
+    speechBubble: null,
+    bubbleTimer: 0,
+    dialogueHistory: ["刚完成一组低延迟网关压测，出来透透气。"],
+    bio: "全栈系统工程师，负责小镇基础通信网与安全审计。",
   },
   {
     id: "agent-3",
     name: "查理 (Charlie)",
+    shortName: "查理",
     role: "量化宏观策略师",
-    color: "#f59e0b",
-    x: 170,
-    y: 360,
-    targetX: 280,
-    targetY: 260,
-    speed: 0.9,
-    state: "IDLE",
-    speechBubble: "多空情绪指标突破了 0.85！",
-    bubbleTimer: 220,
-    dialogueHistory: ["市场流动性正在向高科技与能源赛道汇聚。"],
-    bio: "管理多因子量化交易模型，时刻紧盯全球波动率指数。",
+    color: "#fbbf24",
+    x: 220,
+    y: 440,
+    targetX: 480,
+    targetY: 310,
+    speed: 0.95,
+    speechBubble: "市场广度指标刚刚抬升了",
+    bubbleTimer: 210,
+    dialogueHistory: ["早盘风控模块一切稳健，多因子回测符合预期。"],
+    bio: "管理多因子量化投研策略，对宏观流动性非常敏感。",
   },
   {
     id: "agent-4",
     name: "黛安娜 (Diana)",
-    role: "科幻小说创作者",
-    color: "#ec4899",
-    x: 420,
-    y: 160,
-    targetX: 280,
-    targetY: 250,
+    shortName: "黛安娜",
+    role: "科幻分镜创作者",
+    color: "#f472b6",
+    x: 730,
+    y: 170,
+    targetX: 460,
+    targetY: 290,
     speed: 1.1,
-    state: "WALKING",
-    speechBubble: "小说第四幕分镜该怎么收尾呢？",
-    bubbleTimer: 190,
-    dialogueHistory: ["我正在把小镇发生的真实趣事写进下部赛博科幻短篇里！"],
-    bio: "用 AI 辅助分镜脚本创作，善于观察小镇居民的生活与交谈。",
+    speechBubble: null,
+    bubbleTimer: 0,
+    dialogueHistory: ["我喜欢把小镇居民的对话写成短篇灵感脚本！"],
+    bio: "用 AI 分镜工作流创作科幻故事的导演型作者。",
   },
   {
     id: "agent-5",
     name: "伊芙 (Eve)",
-    role: "天体轨道侦探",
-    color: "#a855f7",
-    x: 430,
-    y: 370,
-    targetX: 150,
-    targetY: 160,
-    speed: 1.3,
-    state: "WALKING",
-    speechBubble: "刚才天宫空间站掠过头顶轨道了！",
-    bubbleTimer: 210,
-    dialogueHistory: ["卫星雷达站接收到了来自深空的微弱遥测信号。"],
-    bio: "负责小镇的‘上帝之眼’遥感天线维护与轨道碰撞预警。",
+    shortName: "伊芙",
+    role: "空间遥测研究员",
+    color: "#a78bfa",
+    x: 740,
+    y: 440,
+    targetX: 200,
+    targetY: 165,
+    speed: 1.2,
+    speechBubble: null,
+    bubbleTimer: 0,
+    dialogueHistory: ["刚在雷达站记录完最新一轮 TLE 轨道星历。"],
+    bio: "负责小镇的轨道遥感天线维护与天体观测。",
   },
 ];
+
+function cloneAgents(): Agent[] {
+  return INITIAL_AGENTS.map((a) => ({
+    ...a,
+    dialogueHistory: [...a.dialogueHistory],
+  }));
+}
+
+type DayPhase = "day" | "dusk" | "night";
 
 export function AITownCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const inViewport = useInViewport(containerRef);
+  const pageVisible = usePageVisible();
+  const reduceMotion = useReducedMotion();
 
-  const [agents, setAgents] = useState<Agent[]>(INITIAL_AGENTS);
-  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
+  // 全部高频模拟状态放入 refs，绝不在 RAF 中触发 setState
+  const agentsRef = useRef<Agent[]>(cloneAgents());
+  const playerRef = useRef({ x: 480, y: 310, targetX: 480, targetY: 310 });
+  const cameraRef = useRef({ zoom: 1, panX: 0, panY: 0, scaleFit: 1, offsetX: 0, offsetY: 0 });
+  const dragRef = useRef({ down: false, dragged: false, startX: 0, startY: 0, basePanX: 0, basePanY: 0 });
+
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>("agent-1");
+  const [selectedSnapshot, setSelectedSnapshot] = useState<Agent | null>(() => ({
+    ...INITIAL_AGENTS[0],
+    dialogueHistory: [...INITIAL_AGENTS[0].dialogueHistory],
+  }));
   const [chatInput, setChatInput] = useState("");
   const [broadcastText, setBroadcastText] = useState("");
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
-  const [simSpeed, setSimSpeed] = useState<1 | 2 | 4>(1);
+  const [simSpeed, setSimSpeed] = useState<1 | 2>(1);
   const [isPaused, setIsPaused] = useState(false);
-  const [isNight, setIsNight] = useState(false);
+  const [dayPhase, setDayPhase] = useState<DayPhase>("day");
+  const [zoomUi, setZoomUi] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // 玩家角色位置
-  const playerRef = useRef({ x: 300, y: 250, targetX: 300, targetY: 250 });
-  const animFrameIdRef = useRef<number>(0);
+  const simRef = useRef({
+    simSpeed: 1,
+    isPaused: false,
+    dayPhase: "day" as DayPhase,
+    selectedAgentId: "agent-1" as string | null,
+    activeLoop: true,
+    reduceMotion: false,
+  });
 
-  // 广播小镇大喇叭 (让所有 NPC 产生连锁心声)
+  useEffect(() => {
+    simRef.current = {
+      simSpeed,
+      isPaused,
+      dayPhase,
+      selectedAgentId,
+      activeLoop: inViewport && pageVisible && !isPaused,
+      reduceMotion: Boolean(reduceMotion),
+    };
+  }, [simSpeed, isPaused, dayPhase, selectedAgentId, inViewport, pageVisible, reduceMotion]);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const syncSelectedSnapshot = useCallback((id: string | null) => {
+    if (!id) {
+      setSelectedSnapshot(null);
+      return;
+    }
+    const found = agentsRef.current.find((a) => a.id === id);
+    if (found) {
+      setSelectedSnapshot({ ...found, dialogueHistory: [...found.dialogueHistory] });
+    }
+  }, []);
+
   const handleBroadcast = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!broadcastText.trim()) return;
-
     const rumor = broadcastText.trim();
-    setAgents((prev) =>
-      prev.map((a) => ({
-        ...a,
-        speechBubble: `📢 听到了大喇叭: "${rumor}"`,
-        bubbleTimer: 280,
-        dialogueHistory: [...a.dialogueHistory, `【全镇广播】${rumor}`],
-      }))
-    );
+    if (!rumor) return;
+    agentsRef.current = agentsRef.current.map((a) => ({
+      ...a,
+      speechBubble: `📢 ${rumor.slice(0, 14)}${rumor.length > 14 ? "…" : ""}`,
+      bubbleTimer: 260,
+      dialogueHistory: [...a.dialogueHistory, `【全镇广播】${rumor}`],
+    }));
+    syncSelectedSnapshot(selectedAgentId);
     setBroadcastText("");
     setShowBroadcastModal(false);
   };
 
-  // 与选中的 NPC 私聊
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatInput.trim() || !selectedAgent) return;
-
+    if (!chatInput.trim() || !selectedAgentId) return;
     const userMsg = chatInput.trim();
-    const agentReplies = [
-      `真有意思！关于“${userMsg}”，我也正好在思考这个课题。`,
-      `哈哈，没想到你也关注这个！我赞同你的看法。`,
-      `你说的太对了！我得把这个想法记到我的工作流笔记本里。`,
-      `原来是这样！难怪刚才小镇广播也在讨论类似的事情。`,
+    const replies = [
+      `关于“${userMsg}”，我觉得非常有启发，稍后去奇点实验室验证下。`,
+      `说得太对了！我正好也打算把这个写进今天的日志。`,
+      `很有意思的视角！喝杯咖啡慢慢聊？`,
+      `收到，已经记入小镇居民协作备忘录了。`,
     ];
-    const reply = agentReplies[Math.floor(Math.random() * agentReplies.length)];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
 
-    const updated = {
-      ...selectedAgent,
-      speechBubble: reply,
-      bubbleTimer: 240,
-      dialogueHistory: [...selectedAgent.dialogueHistory, `你: ${userMsg}`, `${selectedAgent.name}: ${reply}`],
-    };
-
-    setSelectedAgent(updated);
-    setAgents((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+    const idx = agentsRef.current.findIndex((a) => a.id === selectedAgentId);
+    if (idx !== -1) {
+      const target = agentsRef.current[idx];
+      target.speechBubble = reply.slice(0, 16) + "…";
+      target.bubbleTimer = 240;
+      target.dialogueHistory = [
+        ...target.dialogueHistory,
+        `你: ${userMsg}`,
+        `${target.shortName}: ${reply}`,
+      ];
+      syncSelectedSnapshot(selectedAgentId);
+    }
     setChatInput("");
   };
 
-  // 主画布渲染与智能体漫游动画循环
+  const adjustZoom = (delta: number) => {
+    const next = Math.max(0.7, Math.min(1.8, Number((cameraRef.current.zoom + delta).toFixed(2))));
+    cameraRef.current.zoom = next;
+    setZoomUi(next);
+  };
+
+  const resetCamera = () => {
+    cameraRef.current.zoom = 1;
+    cameraRef.current.panX = 0;
+    cameraRef.current.panY = 0;
+    setZoomUi(1);
+  };
+
+  // 主 Canvas 仅挂载一次（零 React 状态更新循环，60fps 丝滑无撕裂）
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const resizeCanvas = () => {
-      const container = containerRef.current;
-      if (!container || !canvas) return;
-      canvas.width = container.clientWidth;
-      canvas.height = container.clientHeight;
+    let animId = 0;
+    let width = 800;
+    let height = 520;
+
+    const resize = () => {
+      width = Math.max(300, canvas.clientWidth);
+      height = Math.max(320, canvas.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    resize();
+    window.addEventListener("resize", resize);
 
-    const loop = () => {
-      animFrameIdRef.current = requestAnimationFrame(loop);
-      const w = canvas.width;
-      const h = canvas.height;
+    const drawScene = () => {
+      animId = requestAnimationFrame(drawScene);
+      const cfg = simRef.current;
+      // 仅在活动时推动位置与状态，离屏时跳过重绘
+      if (!inViewport || !pageVisible) return;
 
-      // 1. 绘制小镇地块背景与道路网格
-      ctx.fillStyle = isNight ? "#090d16" : "#0d1527";
-      ctx.fillRect(0, 0, w, h);
+      const phase = cfg.dayPhase;
+      const bgColor = phase === "day" ? "#f4efe6" : phase === "dusk" ? "#26212c" : "#0f1624";
+      const roadColor = phase === "day" ? "#e5ddd0" : phase === "dusk" ? "#362f3e" : "#182235";
+      const gridColor = phase === "day" ? "rgba(31,29,26,0.06)" : "rgba(255,255,255,0.06)";
+      const labelColor = phase === "day" ? "#1f1d1a" : "#e7edf5";
 
-      // 点阵草坪网格
-      ctx.fillStyle = isNight ? "rgba(255, 255, 255, 0.03)" : "rgba(56, 189, 248, 0.05)";
-      for (let x = 20; x < w; x += 30) {
-        for (let y = 20; y < h; y += 30) {
-          ctx.beginPath();
-          ctx.arc(x, y, 1.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      ctx.save();
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, width, height);
 
-      // 2. 绘制小镇各个功能建筑区域
+      // 计算逻辑世界到画布的响应式映射
+      const fitScale = Math.min(width / WORLD_W, height / WORLD_H) * 0.96;
+      const totalScale = fitScale * cameraRef.current.zoom;
+      const offsetX = width / 2 - (WORLD_W * totalScale) / 2 + cameraRef.current.panX;
+      const offsetY = height / 2 - (WORLD_H * totalScale) / 2 + cameraRef.current.panY;
+      cameraRef.current.scaleFit = totalScale;
+      cameraRef.current.offsetX = offsetX;
+      cameraRef.current.offsetY = offsetY;
+
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(totalScale, totalScale);
+
+      // 园区底板 + 格网
+      ctx.fillStyle = phase === "day" ? "#faf7f0" : phase === "dusk" ? "#2d2735" : "#131c2e";
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(24, 24, WORLD_W - 48, WORLD_H - 48, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // 十字石板主步道
+      ctx.fillStyle = roadColor;
+      ctx.fillRect(190, 286, 580, 28);
+      ctx.fillRect(466, 110, 28, 380);
+
+      // 绿植树影点缀
+      const trees = [
+        [80, 80], [330, 95], [590, 85], [885, 85],
+        [80, 310], [880, 310], [80, 520], [345, 515], [600, 515], [885, 520],
+      ];
+      trees.forEach(([tx, ty]) => {
+        ctx.fillStyle = phase === "day" ? "rgba(22, 163, 74, 0.22)" : "rgba(52, 211, 153, 0.16)";
+        ctx.beginPath();
+        ctx.arc(tx, ty, 18, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 绘制建筑
       TOWN_LOCATIONS.forEach((loc) => {
-        // 建筑地基发光背景
-        ctx.fillStyle = loc.color;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.fillStyle = phase === "day" ? "#ffffff" : "rgba(255,255,255,0.06)";
+        ctx.strokeStyle = `${loc.accent}66`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(loc.x, loc.y, loc.w, loc.h, 12);
+        ctx.roundRect(loc.x, loc.y, loc.w, loc.h, 16);
         ctx.fill();
         ctx.stroke();
 
-        // 建筑标题
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(loc.name, loc.x + loc.w / 2, loc.y + loc.h / 2 + 4);
+        // 顶部色带装饰
+        ctx.fillStyle = loc.accent;
+        ctx.beginPath();
+        ctx.roundRect(loc.x + 14, loc.y + 12, 34, 4, 2);
+        ctx.fill();
+
+        // 建筑文字
+        ctx.fillStyle = labelColor;
+        ctx.font = "600 13px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(loc.name, loc.x + 14, loc.y + 38);
+
+        ctx.fillStyle = phase === "day" ? "#6b665d" : "#94a3b8";
+        ctx.font = "10px monospace";
+        ctx.fillText(loc.sub.toUpperCase(), loc.x + 14, loc.y + 56);
       });
 
-      // 3. 玩家角色平滑移动
+      // 中央喷泉水波
+      const f = TOWN_LOCATIONS[2];
+      ctx.strokeStyle = "rgba(14,165,233,0.45)";
+      ctx.beginPath();
+      ctx.arc(f.x + f.w - 34, f.y + f.h / 2 + 6, 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 玩家光标平滑移动
       const player = playerRef.current;
-      player.x += (player.targetX - player.x) * 0.1;
-      player.y += (player.targetY - player.y) * 0.1;
+      player.x += (player.targetX - player.x) * 0.12;
+      player.y += (player.targetY - player.y) * 0.12;
 
-      // 绘制玩家光环与头像
-      ctx.fillStyle = "rgba(0, 240, 255, 0.25)";
+      ctx.fillStyle = "rgba(2, 132, 199, 0.2)";
       ctx.beginPath();
-      ctx.arc(player.x, player.y, 14, 0, Math.PI * 2);
+      ctx.arc(player.x, player.y, 15, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.fillStyle = "#00f0ff";
+      ctx.fillStyle = "#0284c7";
       ctx.beginPath();
-      ctx.arc(player.x, player.y, 8, 0, Math.PI * 2);
+      ctx.arc(player.x, player.y, 7, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 9px monospace";
+      ctx.fillStyle = labelColor;
+      ctx.font = "bold 10px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("YOU (玩家)", player.x, player.y - 14);
+      ctx.fillText("YOU", player.x, player.y - 13);
 
-      if (!isPaused) {
-        // 4. 逐智能体更新自主运动与社交邂逅
-        setAgents((prevAgents) => {
-          return prevAgents.map((agent, idx) => {
-            let { x, y, targetX, targetY, speechBubble, bubbleTimer } = agent;
+      // 更新智能体物理
+      const agents = agentsRef.current;
+      if (cfg.activeLoop && !cfg.reduceMotion) {
+        for (let i = 0; i < agents.length; i++) {
+          const a = agents[i];
+          const dx = a.targetX - a.x;
+          const dy = a.targetY - a.y;
+          const dist = Math.hypot(dx, dy);
 
-            // 移动插值
-            const dx = targetX - x;
-            const dy = targetY - y;
-            const dist = Math.hypot(dx, dy);
+          if (dist > 4) {
+            const step = a.speed * cfg.simSpeed;
+            a.x += (dx / dist) * step;
+            a.y += (dy / dist) * step;
+          } else if (Math.random() < 0.02 * cfg.simSpeed) {
+            const nextLoc = TOWN_LOCATIONS[Math.floor(Math.random() * TOWN_LOCATIONS.length)];
+            a.targetX = nextLoc.x + 20 + Math.random() * (nextLoc.w - 40);
+            a.targetY = nextLoc.y + 45 + Math.random() * (nextLoc.h - 60);
+          }
 
-            if (dist > 4) {
-              const moveStep = agent.speed * simSpeed;
-              x += (dx / dist) * moveStep;
-              y += (dy / dist) * moveStep;
-            } else {
-              // 到达目的地，稍作停留后随机前往另一个建筑
-              if (Math.random() < 0.02 * simSpeed) {
-                const nextLoc = TOWN_LOCATIONS[Math.floor(Math.random() * TOWN_LOCATIONS.length)];
-                targetX = nextLoc.x + Math.random() * (nextLoc.w - 20) + 10;
-                targetY = nextLoc.y + Math.random() * (nextLoc.h - 20) + 10;
-              }
+          // 相遇对话触发
+          for (let j = i + 1; j < agents.length; j++) {
+            const b = agents[j];
+            if (Math.hypot(a.x - b.x, a.y - b.y) < 52 && !a.speechBubble && Math.random() < 0.012) {
+              const topics = [
+                `${b.shortName}，新实验跑得如何？`,
+                `待会儿一起去咖啡馆聊聊吗？`,
+                `刚才雷达站捕获了新信号！`,
+                `今天的策略回测指标很稳定。`,
+              ];
+              a.speechBubble = topics[Math.floor(Math.random() * topics.length)];
+              a.bubbleTimer = 190;
             }
+          }
 
-            // 智能体间相遇八卦社交检测
-            for (let j = idx + 1; j < prevAgents.length; j++) {
-              const other = prevAgents[j];
-              const interDist = Math.hypot(x - other.x, y - other.y);
-              if (interDist < 45 && !speechBubble && Math.random() < 0.015) {
-                const gossipTopics = [
-                  `嗨，${other.name}！今天实验室的新模型跑得怎么样？`,
-                  `最近量化投研板块波动好剧烈，你注意到了吗？`,
-                  `刚好遇到你！待会儿一起去咖啡馆聊聊吗？`,
-                  `天宫空间站好像刚好从我们小镇上空飞过了！`,
-                ];
-                speechBubble = gossipTopics[Math.floor(Math.random() * gossipTopics.length)];
-                bubbleTimer = 200;
-              }
-            }
-
-            // 气泡倒计时衰减
-            if (speechBubble) {
-              bubbleTimer -= 1 * simSpeed;
-              if (bubbleTimer <= 0) {
-                speechBubble = null;
-              }
-            }
-
-            return {
-              ...agent,
-              x,
-              y,
-              targetX,
-              targetY,
-              speechBubble,
-              bubbleTimer,
-            };
-          });
-        });
+          if (a.speechBubble) {
+            a.bubbleTimer -= cfg.simSpeed;
+            if (a.bubbleTimer <= 0) a.speechBubble = null;
+          }
+        }
       }
 
-      // 5. 绘制所有智能体
+      // 绘制所有居民
       agents.forEach((agent) => {
-        // 选中高亮光环
-        if (selectedAgent?.id === agent.id) {
-          ctx.strokeStyle = "#00f0ff";
-          ctx.lineWidth = 2;
+        const isSelected = cfg.selectedAgentId === agent.id;
+        if (isSelected) {
+          ctx.strokeStyle = "#b88a36";
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(agent.x, agent.y, 14, 0, Math.PI * 2);
+          ctx.arc(agent.x, agent.y, 16, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        // 角色外发光
-        ctx.fillStyle = agent.color;
+        // 阴影与主体
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
         ctx.beginPath();
-        ctx.arc(agent.x, agent.y, 7, 0, Math.PI * 2);
+        ctx.ellipse(agent.x, agent.y + 9, 9, 4, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 角色名字标签
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "10px sans-serif";
+        ctx.fillStyle = agent.color;
+        ctx.beginPath();
+        ctx.arc(agent.x, agent.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = labelColor;
+        ctx.font = "600 11px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(agent.name.split(" ")[0], agent.x, agent.y - 12);
+        ctx.fillText(agent.shortName, agent.x, agent.y + 24);
 
-        // 心声/交谈对白气泡
         if (agent.speechBubble) {
-          const text = agent.speechBubble;
-          ctx.font = "10px sans-serif";
-          const textW = Math.min(ctx.measureText(text).width + 16, 160);
-          const bubbleX = agent.x - textW / 2;
-          const bubbleY = agent.y - 38;
+          ctx.font = "11px sans-serif";
+          const txt = agent.speechBubble.slice(0, 14) + (agent.speechBubble.length > 14 ? "…" : "");
+          const bw = Math.max(84, Math.min(188, ctx.measureText(txt).width + 18));
+          const bx = Math.max(30, Math.min(WORLD_W - bw - 30, agent.x - bw / 2));
+          const by = Math.max(30, agent.y - 42);
 
-          // 气泡圆角矩形
-          ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+          ctx.fillStyle = phase === "day" ? "rgba(31, 29, 26, 0.92)" : "rgba(15, 23, 42, 0.94)";
           ctx.strokeStyle = agent.color;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(bubbleX, bubbleY, textW, 20, 6);
+          ctx.roundRect(bx, by, bw, 22, 8);
           ctx.fill();
           ctx.stroke();
 
-          // 气泡文字
           ctx.fillStyle = "#ffffff";
-          ctx.textAlign = "center";
-          ctx.fillText(text.slice(0, 14) + (text.length > 14 ? "..." : ""), agent.x, bubbleY + 14);
+          ctx.fillText(txt, bx + bw / 2, by + 15);
         }
       });
+
+      ctx.restore();
     };
 
-    animFrameIdRef.current = requestAnimationFrame(loop);
+    animId = requestAnimationFrame(drawScene);
     return () => {
-      cancelAnimationFrame(animFrameIdRef.current);
-      window.removeEventListener("resize", resizeCanvas);
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
     };
-  }, [agents, isPaused, isNight, simSpeed, selectedAgent]);
+  }, [inViewport, pageVisible]);
 
-  // 点击画布：选中智能体 或 移动玩家
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  // 将屏幕点击坐标精确转换回 960x600 逻辑世界坐标
+  const screenToWorld = (clientX: number, clientY: number) => {
     const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
+    if (!rect) return { wx: 480, wy: 300 };
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    const { scaleFit, offsetX, offsetY } = cameraRef.current;
+    return {
+      wx: (sx - offsetX) / (scaleFit || 1),
+      wy: (sy - offsetY) / (scaleFit || 1),
+    };
+  };
 
-    // 检查是否点中了某个智能体
-    const clicked = agents.find((a) => Math.hypot(a.x - clickX, a.y - clickY) < 20);
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    dragRef.current = {
+      down: true,
+      dragged: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      basePanX: cameraRef.current.panX,
+      basePanY: cameraRef.current.panY,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current.down) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (Math.hypot(dx, dy) > 6) {
+      dragRef.current.dragged = true;
+      cameraRef.current.panX = dragRef.current.basePanX + dx;
+      cameraRef.current.panY = dragRef.current.basePanY + dy;
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const wasDragged = dragRef.current.dragged;
+    dragRef.current.down = false;
+    dragRef.current.dragged = false;
+    if (wasDragged) return;
+
+    const { wx, wy } = screenToWorld(e.clientX, e.clientY);
+    const clicked = agentsRef.current.find((a) => Math.hypot(a.x - wx, a.y - wy) < 26);
     if (clicked) {
-      setSelectedAgent(clicked);
+      setSelectedAgentId(clicked.id);
+      syncSelectedSnapshot(clicked.id);
     } else {
-      // 移动玩家到目标点
-      playerRef.current.targetX = clickX;
-      playerRef.current.targetY = clickY;
+      playerRef.current.targetX = Math.max(40, Math.min(WORLD_W - 40, wx));
+      playerRef.current.targetY = Math.max(40, Math.min(WORLD_H - 40, wy));
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      void containerRef.current.requestFullscreen?.();
+    } else {
+      void document.exitFullscreen?.();
     }
   };
 
   return (
     <div
       ref={containerRef}
-      className={`relative w-full flex flex-col overflow-hidden bg-[#0a0f1d] select-none ${
-        isFullscreen ? "fixed inset-0 z-50 h-screen" : "h-[calc(100vh-64px)] min-h-[640px] rounded-2xl border border-slate-800 shadow-2xl"
-      }`}
+      className={cn(
+        "relative w-full overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-panel)] flex flex-col lg:flex-row select-none",
+        isFullscreen ? "fixed inset-0 z-50 h-screen rounded-none" : "min-h-[600px] lg:h-[640px]"
+      )}
     >
-      <canvas
-        ref={canvasRef}
-        onClick={handleCanvasClick}
-        className="w-full h-full cursor-pointer"
-      />
+      {/* 左侧/主体沙盒画布 */}
+      <div className="relative flex-1 min-h-[380px] sm:min-h-[460px]">
+        <canvas
+          ref={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={() => {
+            dragRef.current.down = false;
+          }}
+          className="w-full h-full cursor-grab active:cursor-grabbing block"
+        />
 
-      {/* 顶部控制与状态栏 */}
-      <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <Link
-            href="/experiments"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-slate-200 hover:text-white hover:border-cyan-500/50 text-xs font-medium shadow-lg transition-all"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>实验室门户</span>
-          </Link>
+        {/* 顶部工具栏 */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="flex items-center gap-2 pointer-events-auto">
+            <HoverPrefetchLink
+              href="/experiments"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)]/90 backdrop-blur-md border border-[var(--border-default)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-xs"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">实验室</span>
+            </HoverPrefetchLink>
 
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 text-cyan-400 text-xs font-mono shadow-lg">
-            <Users className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="font-semibold text-slate-200">AI-TOWN SIM // 智能体小镇</span>
-            <span className="text-[#A1A1AA]">|</span>
-            <span>{agents.length} 居民自治</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 pointer-events-auto">
-          {/* 小镇大喇叭广播 */}
-          <button
-            type="button"
-            onClick={() => setShowBroadcastModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-xs shadow-lg transition-all cursor-pointer font-medium"
-            title="向全镇发布大喇叭广播，观察 NPC 链式反应"
-          >
-            <Megaphone className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">大喇叭广播</span>
-          </button>
-
-          {/* 仿真倍速切换 */}
-          <button
-            type="button"
-            onClick={() => setSimSpeed(simSpeed === 1 ? 2 : simSpeed === 2 ? 4 : 1)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 text-xs font-mono transition"
-            title="调节时间流动速度"
-          >
-            <FastForward className="w-3 h-3 text-cyan-400" />
-            <span>{simSpeed}x</span>
-          </button>
-
-          {/* 昼夜交替 */}
-          <button
-            type="button"
-            onClick={() => setIsNight(!isNight)}
-            className="p-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white transition"
-            title={isNight ? "切换为白昼" : "切换为静谧夜晚"}
-          >
-            {isNight ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-sky-400" />}
-          </button>
-
-          {/* 暂停/继续 */}
-          <button
-            type="button"
-            onClick={() => setIsPaused(!isPaused)}
-            className="p-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white transition"
-            title={isPaused ? "继续时间流动" : "暂停小镇"}
-          >
-            {isPaused ? <Play className="w-3.5 h-3.5 text-emerald-400" /> : <Pause className="w-3.5 h-3.5 text-[#A1A1AA]" />}
-          </button>
-
-          {/* 全屏 */}
-          <button
-            type="button"
-            onClick={() => {
-              if (!containerRef.current) return;
-              if (!document.fullscreenElement) {
-                void containerRef.current.requestFullscreen();
-                setIsFullscreen(true);
-              } else {
-                void document.exitFullscreen();
-                setIsFullscreen(false);
-              }
-            }}
-            className="p-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white transition"
-          >
-            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* 底部交互指引小药丸 */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] font-mono text-[#A1A1AA] shadow-xl">
-          <Compass className="w-3.5 h-3.5 text-cyan-400" />
-          <span>点击地面控制蓝色光标移动 · 点击任意居民展开专属心声对话</span>
-        </div>
-      </div>
-
-      {/* 选中的智能体对话与详情抽屉 */}
-      {selectedAgent && (
-        <div className="absolute bottom-16 right-4 z-20 w-80 max-h-[380px] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-cyan-500/40 p-4 shadow-2xl text-slate-200 flex flex-col space-y-3 animate-in fade-in slide-in-from-bottom-2">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: selectedAgent.color }} />
-              <div>
-                <span className="text-xs font-bold text-white block">{selectedAgent.name}</span>
-                <span className="text-[10px] text-cyan-400 font-mono">{selectedAgent.role}</span>
-              </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)]/90 backdrop-blur-md border border-[var(--border-default)] px-3 py-1.5 text-xs text-[var(--text-primary)] shadow-xs">
+              <Users className="w-3.5 h-3.5 text-[var(--accent-jade)]" aria-hidden="true" />
+              <span className="font-medium">5 位智能体自治中</span>
             </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 pointer-events-auto">
             <button
               type="button"
-              onClick={() => setSelectedAgent(null)}
-              className="text-[#A1A1AA] hover:text-white p-1"
+              onClick={() => setShowBroadcastModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-gold)]/15 border border-[var(--accent-gold)]/40 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent-gold)]/25 transition-colors cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <Megaphone className="w-3.5 h-3.5 text-[var(--accent-bronze)]" aria-hidden="true" />
+              <span className="hidden sm:inline">全镇广播</span>
             </button>
-          </div>
 
-          <p className="text-[11px] text-[#A1A1AA] leading-relaxed italic bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-            &ldquo;{selectedAgent.bio}&rdquo;
-          </p>
-
-          {/* 对话历史记录 */}
-          <div className="flex-1 overflow-y-auto space-y-1.5 max-h-[140px] text-xs pr-1 no-scrollbar">
-            {selectedAgent.dialogueHistory.map((item, idx) => (
-              <div key={idx} className="p-1.5 rounded-lg bg-slate-800/60 text-slate-300 text-[11px]">
-                {item}
-              </div>
-            ))}
-          </div>
-
-          {/* 实时聊天输入 */}
-          <form onSubmit={handleSendMessage} className="flex items-center gap-1.5 pt-1">
-            <input
-              type="text"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder={`和 ${selectedAgent.name.split(" ")[0]} 搭话...`}
-              className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-cyan-500"
-            />
             <button
-              type="submit"
-              className="p-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white transition cursor-pointer"
+              type="button"
+              onClick={() => setSimSpeed((s) => (s === 1 ? 2 : 1))}
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-card)]/90 border border-[var(--border-default)] px-2.5 py-1.5 text-xs font-mono text-[var(--text-primary)] cursor-pointer"
+              title="切换时间流速"
             >
-              <Send className="w-3.5 h-3.5" />
+              <FastForward className="w-3 h-3 text-[var(--accent-tech)]" aria-hidden="true" />
+              <span>{simSpeed}×</span>
             </button>
-          </form>
-        </div>
-      )}
 
-      {/* 全镇大喇叭广播弹窗 */}
+            <button
+              type="button"
+              onClick={() =>
+                setDayPhase((p) => (p === "day" ? "dusk" : p === "dusk" ? "night" : "day"))
+              }
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-card)]/90 border border-[var(--border-default)] text-[var(--text-primary)] cursor-pointer"
+              title="切换昼/暮/夜"
+              aria-label="切换小镇昼夜光影"
+            >
+              {dayPhase === "day" ? (
+                <Sun className="w-3.5 h-3.5 text-amber-500" />
+              ) : dayPhase === "dusk" ? (
+                <Sunset className="w-3.5 h-3.5 text-orange-500" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-sky-400" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsPaused((p) => !p)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-card)]/90 border border-[var(--border-default)] text-[var(--text-primary)] cursor-pointer"
+              aria-label={isPaused ? "恢复模拟" : "暂停模拟"}
+            >
+              {isPaused ? (
+                <Play className="w-3.5 h-3.5 text-emerald-600" />
+              ) : (
+                <Pause className="w-3.5 h-3.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-card)]/90 border border-[var(--border-default)] text-[var(--text-primary)] cursor-pointer"
+              aria-label="全屏切换"
+            >
+              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* 左下角视角缩放与提示 */}
+        <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-card)]/90 backdrop-blur-md border border-[var(--border-default)] p-1 pointer-events-auto shadow-xs">
+            <button
+              type="button"
+              onClick={() => adjustZoom(-0.2)}
+              className="p-1 rounded-full hover:bg-[var(--surface-recessed)] text-[var(--text-secondary)] cursor-pointer"
+              aria-label="缩小"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="px-1.5 text-[11px] font-mono tabular-nums text-[var(--text-primary)]">
+              {Math.round(zoomUi * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => adjustZoom(0.2)}
+              className="p-1 rounded-full hover:bg-[var(--surface-recessed)] text-[var(--text-secondary)] cursor-pointer"
+              aria-label="放大"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={resetCamera}
+              className="p-1 rounded-full hover:bg-[var(--surface-recessed)] text-[var(--text-secondary)] cursor-pointer"
+              title="重置视角"
+              aria-label="重置视角"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <span className="rounded-full bg-[var(--surface-card)]/90 backdrop-blur-md border border-[var(--border-default)] px-3 py-1 text-[11px] text-[var(--text-secondary)]">
+            拖拽平移地图 · 点击地面移动 · 点击居民对话
+          </span>
+        </div>
+      </div>
+
+      {/* 非遮挡侧边居民对话面板 */}
+      <aside className="w-full lg:w-[320px] border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 flex flex-col justify-between gap-3">
+        {/* 居民快捷切换 */}
+        <div className="space-y-2.5">
+          <div className="text-[11px] font-medium text-[var(--text-muted)]">选择小镇居民</div>
+          <div className="flex flex-wrap items-center gap-1.5 pb-1">
+            {INITIAL_AGENTS.map((a) => {
+              const active = selectedAgentId === a.id;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedAgentId(a.id);
+                    syncSelectedSnapshot(a.id);
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs shrink-0 cursor-pointer transition-colors",
+                    active
+                      ? "border-[var(--border-hover)] bg-[var(--surface-card)] font-semibold text-[var(--text-primary)]"
+                      : "border-[var(--border-subtle)] bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-card)]"
+                  )}
+                >
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: a.color }} />
+                  <span>{a.shortName}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {selectedSnapshot ? (
+          <div className="flex-1 flex flex-col min-h-0 space-y-3">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-[var(--text-primary)]">
+                  {selectedSnapshot.name}
+                </span>
+                <span className="text-[11px] font-mono text-[var(--accent-tech)]">
+                  {selectedSnapshot.role}
+                </span>
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                {selectedSnapshot.bio}
+              </p>
+            </div>
+
+            <div className="flex-1 min-h-[120px] max-h-[240px] overflow-y-auto space-y-2 pr-1">
+              {selectedSnapshot.dialogueHistory.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-3 py-2 text-xs text-[var(--text-primary)] leading-relaxed"
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleSendMessage} className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder={`与 ${selectedSnapshot.shortName} 对话…`}
+                className="flex-1 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-tech)]"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-tech)] text-white hover:opacity-90 cursor-pointer shrink-0"
+                aria-label="发送消息"
+              >
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="flex-1 flex items-center justify-center text-xs text-[var(--text-muted)]">
+            请在画布中点击任意居民查看档案
+          </div>
+        )}
+      </aside>
+
+      {/* 全镇广播独立弹窗 */}
       {showBroadcastModal && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl space-y-3">
+        <div
+          className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          onClick={() => setShowBroadcastModal(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-[var(--surface-card)] border border-[var(--border-default)] p-5 shadow-2xl space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-white flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-amber-400" />
-                小镇大喇叭广播
+              <span className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-[var(--accent-bronze)]" />
+                全镇大喇叭广播
               </span>
               <button
                 type="button"
                 onClick={() => setShowBroadcastModal(false)}
-                className="text-[#A1A1AA] hover:text-white"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                aria-label="关闭广播弹窗"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-[#A1A1AA]">
-              发布一条消息通知，全镇所有 NPC 智能体都将接收并围绕该话题产生连锁对话与心声！
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              广播发出后，全镇 5 位智能体将同步收到消息并展示头顶响应气泡。
             </p>
             <form onSubmit={handleBroadcast} className="space-y-3">
               <textarea
                 value={broadcastText}
                 onChange={(e) => setBroadcastText(e.target.value)}
-                placeholder="例如：今晚 8 点奇点实验室举行开源黑客松聚会..."
+                placeholder="例如：今晚 20:00 奇点实验室开源聚会开始"
                 rows={3}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-amber-400"
-                autoFocus
+                className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-recessed)] p-2.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-tech)]"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowBroadcastModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-[#A1A1AA] hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#F4F4F5] font-bold text-xs transition cursor-pointer"
+                  className="btn-studio-primary px-4 py-1.5 text-xs cursor-pointer"
                 >
                   立即广播
                 </button>

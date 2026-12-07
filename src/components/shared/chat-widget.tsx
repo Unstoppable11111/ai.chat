@@ -188,7 +188,7 @@ export function ChatWidget() {
         <div
           role="dialog"
           aria-label="JARVIS 主动对话邀请"
-          className="fixed bottom-[5.5rem] right-4 sm:bottom-[6.25rem] sm:right-6 z-40 w-[290px] sm:w-[320px] rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-panel)]"
+          className="fixed bottom-[5.5rem] right-4 sm:bottom-[6.25rem] sm:right-6 z-40 w-[290px] sm:w-[320px] rounded-[18px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-panel)]"
         >
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ export function ChatWidget() {
             setProactiveBubble(null);
             setOpen(true);
           }}
-          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 items-center justify-center cursor-pointer group select-none rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-elevated)] hover:border-[var(--border-hover)] shadow-[var(--shadow-panel)]"
+          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 items-center justify-center cursor-pointer group select-none rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] hover:border-[var(--border-hover)] shadow-[var(--shadow-panel)] transition-transform duration-200 hover:-translate-y-0.5"
         >
           <RobotPet waving={hasUnreadReply || Boolean(proactiveBubble)} size={48} className="relative h-12 w-12" />
           {hasUnreadReply && (
@@ -294,7 +294,7 @@ export function ChatWidget() {
               setTimeout(() => trigger.current?.focus(), 0);
             }
           }}
-          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[16px] border-t border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-lift)] sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[16px] sm:border sm:border-[var(--border-default)]"
+          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[22px] border-t border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-lift)] sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[22px] sm:border sm:border-[var(--border-default)]"
         >
           <div className="w-10 h-1 rounded-full bg-[var(--border-hover)] mx-auto mt-2 shrink-0 sm:hidden" />
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import Link from "next/link";
+import { useReducedMotion } from "motion/react";
 import {
   Terminal as TerminalIcon,
   ArrowLeft,
@@ -9,12 +9,14 @@ import {
   Minimize2,
   Volume2,
   VolumeX,
-  Sparkles,
   ShieldAlert,
-  Flame,
-  Radio,
-  HelpCircle,
+  RotateCcw,
+  CheckCircle2,
+  Crosshair,
 } from "lucide-react";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
+import { useInViewport, usePageVisible } from "@/components/motion/studio-motion";
+import { cn } from "@/lib/utils";
 
 interface NodeTarget {
   id: string;
@@ -22,104 +24,186 @@ interface NodeTarget {
   name: string;
   status: "LOCKED" | "PROBED" | "HACKED";
   ports: number[];
-  defense: number; // 0 - 100
+  defense: number;
   bounty: string;
 }
 
-const INITIAL_NODES: NodeTarget[] = [
-  { id: "NODE-01", ip: "192.168.10.4", name: "荒坂卫星地面中继站", status: "LOCKED", ports: [22, 80], defense: 30, bounty: "获取轨道通信密钥" },
-  { id: "NODE-02", ip: "10.0.84.112", name: "康陶量子防御网关", status: "LOCKED", ports: [443, 8080], defense: 65, bounty: "拦截反导防御协议" },
-  { id: "NODE-03", ip: "172.16.204.5", name: "军用科技自主AI核心", status: "LOCKED", ports: [9000, 9999], defense: 90, bounty: "提取奇点算法源码" },
+const INITIAL_NODES: ReadonlyArray<NodeTarget> = [
+  {
+    id: "NODE-01",
+    ip: "192.168.10.4",
+    name: "卫星地面中继节点",
+    status: "LOCKED",
+    ports: [22, 80],
+    defense: 30,
+    bounty: "获取轨道通信模拟密钥",
+  },
+  {
+    id: "NODE-02",
+    ip: "10.0.84.112",
+    name: "量子防御校验网关",
+    status: "LOCKED",
+    ports: [443, 8080],
+    defense: 65,
+    bounty: "解除仿真防御协议",
+  },
+  {
+    id: "NODE-03",
+    ip: "172.16.204.5",
+    name: "自主推理算力核心",
+    status: "LOCKED",
+    ports: [9000, 9999],
+    defense: 90,
+    bounty: "提取奇点演练证书",
+  },
+];
+
+function cloneInitialNodes(): NodeTarget[] {
+  return INITIAL_NODES.map((n) => ({ ...n, ports: [...n.ports] }));
+}
+
+interface LogEntry {
+  type: "input" | "output" | "error" | "system";
+  text: string;
+}
+
+const INITIAL_HISTORY: LogEntry[] = [
+  { type: "system", text: "----------------------------------------" },
+  { type: "system", text: "CYBER SANDBOX TERMINAL v4.2 // 本地攻防演练" },
+  { type: "system", text: "纯前端沙盒：所有 IP 与节点均处于本地内存" },
+  { type: "system", text: "输入 'help' 查看命令，或点击右侧节点交互" },
+  { type: "system", text: "----------------------------------------" },
 ];
 
 export function CyberHackTerminal() {
-  const [history, setHistory] = useState<Array<{ type: "input" | "output" | "error" | "system" | "matrix"; text: string }>>([
-    { type: "system", text: "==========================================================" },
-    { type: "system", text: "  CYBERNETICS PENETRATION SUITE // 赛博渗透控制终端 v4.0.8" },
-    { type: "system", text: "  CHEN TECH STUDIO // 黑客任务初始化完毕" },
-    { type: "system", text: "  输入 'help' 获取所有命令，或点击下方快捷按键快速渗透" },
-    { type: "system", text: "==========================================================" },
-  ]);
-
+  const [history, setHistory] = useState<LogEntry[]>(INITIAL_HISTORY);
   const [inputVal, setInputVal] = useState("");
-  const [nodes, setNodes] = useState<NodeTarget[]>(INITIAL_NODES);
-  const [theme, setTheme] = useState<"cyan" | "green" | "amber">("cyan");
+  const [nodes, setNodes] = useState<NodeTarget[]>(cloneInitialNodes);
+  const [activeTargetId, setActiveTargetId] = useState<string>("NODE-01");
+  const [theme, setTheme] = useState<"green" | "cyan" | "amber">("green");
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [showMatrix, setShowMatrix] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [traceLevel, setTraceLevel] = useState(0); // 0 - 100 追踪警报
+  const [traceLevel, setTraceLevel] = useState(0);
   const [isHackingActive, setIsHackingActive] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const matrixCanvasRef = useRef<HTMLCanvasElement>(null);
-  const terminalEndRef = useRef<HTMLDivElement>(null);
+  const logBoxRef = useRef<HTMLDivElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const timeoutsRef = useRef<Set<number>>(new Set());
+  const intervalsRef = useRef<Set<number>>(new Set());
 
-  // 极客蜂鸣音效合成器 (Web Audio API，纯计算无音频素材依赖)
-  const playBeep = useCallback((freq = 880, duration = 0.05, type: OscillatorType = "sine") => {
-    if (!isAudioEnabled) return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
+  const inViewport = useInViewport(containerRef);
+  const pageVisible = usePageVisible();
+  const reduceMotion = useReducedMotion();
+
+  // 清理所有定时器与 AudioContext
+  useEffect(() => {
+    const timeouts = timeoutsRef.current;
+    const intervals = intervalsRef.current;
+    return () => {
+      timeouts.forEach((id) => window.clearTimeout(id));
+      intervals.forEach((id) => window.clearInterval(id));
+      timeouts.clear();
+      intervals.clear();
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        void audioCtxRef.current.close().catch(() => {});
       }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === "suspended") void ctx.resume();
+    };
+  }, []);
 
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch {
-      // 忽略音频限制
-    }
-  }, [isAudioEnabled]);
-
-  // 终端自动滚动到底部
+  // 同步全屏状态
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [history]);
+    const onFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === containerRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
 
-  // 数字雨动画
+  // 仅滚动终端输出容器本身，不劫持主页面 scrollIntoView
   useEffect(() => {
-    if (!showMatrix) return;
+    const box = logBoxRef.current;
+    if (!box) return;
+    box.scrollTop = box.scrollHeight;
+  }, [history, isHackingActive]);
+
+  const playBeep = useCallback(
+    (freq = 880, duration = 0.05, type: OscillatorType = "sine") => {
+      if (!isAudioEnabled) return;
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new AudioCtx();
+        }
+        const ctx = audioCtxRef.current;
+        if (ctx.state === "suspended") void ctx.resume();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {
+        // 忽略音频限制
+      }
+    },
+    [isAudioEnabled]
+  );
+
+  // 背景数字雨（支持 DPR + 离屏暂停 + reduceMotion）
+  useEffect(() => {
+    if (!showMatrix || reduceMotion || !inViewport || !pageVisible) return;
     const canvas = matrixCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     let animId = 0;
+    let logicalW = 600;
+    let logicalH = 400;
+    let drops: number[] = [];
+    const fontSize = 14;
+
     const resize = () => {
-      canvas.width = canvas.clientWidth;
-      canvas.height = canvas.clientHeight;
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      logicalW = Math.max(200, parent.clientWidth);
+      logicalH = Math.max(200, parent.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(logicalW * dpr);
+      canvas.height = Math.round(logicalH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const columns = Math.max(8, Math.floor(logicalW / fontSize));
+      drops = new Array(columns).fill(1);
     };
     resize();
     window.addEventListener("resize", resize);
 
-    const chars = "0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ";
-    const fontSize = 14;
-    const columns = Math.floor(canvas.width / fontSize);
-    const drops = new Array(columns).fill(1);
+    const chars = "0123456789ABCDEFﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ";
 
     const draw = () => {
-      ctx.fillStyle = "rgba(4, 8, 16, 0.08)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(8, 13, 12, 0.1)";
+      ctx.fillRect(0, 0, logicalW, logicalH);
 
-      ctx.fillStyle = theme === "cyan" ? "#00f0ff" : theme === "green" ? "#22c55e" : "#f59e0b";
+      ctx.fillStyle =
+        theme === "green" ? "#34d399" : theme === "cyan" ? "#38bdf8" : "#fbbf24";
       ctx.font = `${fontSize}px monospace`;
 
       for (let i = 0; i < drops.length; i++) {
         const text = chars[Math.floor(Math.random() * chars.length)];
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        if (drops[i] * fontSize > logicalH && Math.random() > 0.975) {
           drops[i] = 0;
         }
         drops[i]++;
@@ -132,147 +216,225 @@ export function CyberHackTerminal() {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, [showMatrix, theme]);
+  }, [showMatrix, theme, inViewport, pageVisible, reduceMotion]);
 
-  // 执行终端命令
-  const executeCommand = (cmdStr: string) => {
-    const raw = cmdStr.trim();
-    if (!raw) return;
-    playBeep(620, 0.04, "square");
+  const handleResetSandbox = useCallback(() => {
+    timeoutsRef.current.forEach((id) => window.clearTimeout(id));
+    intervalsRef.current.forEach((id) => window.clearInterval(id));
+    timeoutsRef.current.clear();
+    intervalsRef.current.clear();
+    setNodes(cloneInitialNodes());
+    setTraceLevel(0);
+    setIsHackingActive(false);
+    setActiveTargetId("NODE-01");
+    setHistory([
+      ...INITIAL_HISTORY,
+      { type: "system", text: "[*] 沙盒环境与节点状态已完全重置。" },
+    ]);
+  }, []);
 
-    const parts = raw.split(/\s+/);
-    const command = parts[0].toLowerCase();
-    const args = parts.slice(1);
+  const executeCommand = useCallback(
+    (cmdStr: string) => {
+      const raw = cmdStr.trim();
+      if (!raw) return;
+      playBeep(620, 0.04, "square");
 
-    const newLogs: Array<{ type: "input" | "output" | "error" | "system" | "matrix"; text: string }> = [
-      { type: "input", text: `root@cyberspace:~# ${raw}` },
-    ];
+      const parts = raw.split(/\s+/);
+      const command = parts[0].toLowerCase();
+      const args = parts.slice(1);
 
-    switch (command) {
-      case "help":
-      case "?":
-        newLogs.push(
-          { type: "system", text: "--- AVAILABLE COMMANDS (可用渗透指令) ---" },
-          { type: "output", text: "  scan          : 深度扫描局域网目标服务器与隐蔽子网" },
-          { type: "output", text: "  nodes         : 查看所有扫描到的防御节点情报与状态" },
-          { type: "output", text: "  probe <id>    : 探测目标端口漏洞 (例: probe NODE-01)" },
-          { type: "output", text: "  nuke <id>     : 发起分布式拒绝服务与缓冲区溢出爆破" },
-          { type: "output", text: "  matrix        : 切换后台全息赛博数字雨背景" },
-          { type: "output", text: "  trace         : 探测敌方反黑客反向追踪进度" },
-          { type: "output", text: "  theme <color> : 切换 CRT 荧光色彩 (cyan / green / amber)" },
-          { type: "output", text: "  clear         : 清屏" },
-          { type: "system", text: "------------------------------------------------" }
-        );
-        break;
+      const newLogs: LogEntry[] = [
+        { type: "input", text: `analyst@sandbox:~# ${raw}` },
+      ];
 
-      case "scan":
-        playBeep(980, 0.1, "sawtooth");
-        newLogs.push({ type: "system", text: "[*] 正在向子网 192.168.0.0/16 广播 SYN/ACK 隐蔽握手探针..." });
-        setTimeout(() => {
-          setHistory((prev) => [
-            ...prev,
-            { type: "output", text: "[+] 发现 3 个在线主机节点! 输入 'nodes' 查看清单与防御矩阵。" },
-          ]);
-          playBeep(1200, 0.08);
-        }, 600);
-        break;
-
-      case "nodes":
-        newLogs.push({ type: "system", text: "--- TARGET NETWORK NODES (目标节点矩阵) ---" });
-        nodes.forEach((n) => {
-          newLogs.push({
-            type: "output",
-            text: `[${n.id}] ${n.ip.padEnd(14)} | ${n.name} | 防御值: ${n.defense}% | 状态: ${n.status}`,
-          });
-        });
-        break;
-
-      case "probe": {
-        const targetId = args[0]?.toUpperCase();
-        const found = nodes.find((n) => n.id === targetId);
-        if (!found) {
-          newLogs.push({ type: "error", text: `[-] 找不到指定节点 ID: ${args[0] || "未指定"}。用法: probe NODE-01` });
-        } else {
-          found.status = "PROBED";
-          setNodes([...nodes]);
-          playBeep(750, 0.08);
+      switch (command) {
+        case "help":
+        case "?":
           newLogs.push(
-            { type: "system", text: `[*] 正在探测 ${found.id} (${found.ip}) 的开放端口...` },
-            { type: "output", text: `[+] 开放端口: [ ${found.ports.join(", ")} ]` },
-            { type: "output", text: `[+] 漏洞指纹: CVE-2026-8894 (量子内存越界读取)` },
-            { type: "output", text: `[!] 建议攻击: 输入 'nuke ${found.id}' 实施漏洞溢出利用` }
+            { type: "system", text: "--- 本地演练终端可用命令 ---" },
+            { type: "output", text: "  scan          : 扫描沙盒局域网虚拟主机列表" },
+            { type: "output", text: "  nodes         : 查看当前全部节点防御与端口状态" },
+            { type: "output", text: "  probe <id>    : 探测端口与漏洞指纹 (如 probe NODE-01)" },
+            { type: "output", text: "  nuke <id>     : 模拟溢出验证与节点接管 (如 nuke NODE-01)" },
+            { type: "output", text: "  trace         : 查看当前反向追踪演练雷达指数" },
+            { type: "output", text: "  matrix        : 开关全息矩阵数字雨背景" },
+            { type: "output", text: "  theme <color> : 切换荧光主题 (green / cyan / amber)" },
+            { type: "output", text: "  reset / clear : 重置演练节点 / 清空屏幕" }
           );
+          break;
+
+        case "scan": {
+          playBeep(960, 0.08, "sawtooth");
+          newLogs.push({
+            type: "system",
+            text: "[*] 正在向虚拟子网 192.168.0.0/16 广播 SYN 模拟探针...",
+          });
+          const tid = window.setTimeout(() => {
+            timeoutsRef.current.delete(tid);
+            setHistory((prev) => [
+              ...prev,
+              {
+                type: "output",
+                text: "[+] 扫描完成：发现 3 个演练节点 (NODE-01 ~ NODE-03)。输入 'nodes' 查看详细拓扑。",
+              },
+            ]);
+            playBeep(1180, 0.07);
+          }, 480);
+          timeoutsRef.current.add(tid);
+          break;
         }
-        break;
-      }
 
-      case "nuke": {
-        const targetId = args[0]?.toUpperCase();
-        const found = nodes.find((n) => n.id === targetId);
-        if (!found) {
-          newLogs.push({ type: "error", text: `[-] 目标不存在: ${args[0] || "未指定"}。用法: nuke NODE-01` });
-        } else if (found.status === "HACKED") {
-          newLogs.push({ type: "system", text: `[!] 节点 ${found.id} 已经被成功攻陷接管，无需重复渗透。` });
-        } else {
-          setIsHackingActive(true);
-          newLogs.push({ type: "system", text: `[⚡] 发起多线程溢出攻击: ${found.name} (${found.ip})...` });
+        case "nodes":
+          newLogs.push({ type: "system", text: "--- 模拟节点清单 ---" });
+          nodes.forEach((n) => {
+            newLogs.push({
+              type: "output",
+              text: `[${n.id}] ${n.ip.padEnd(14)} | ${n.name} | 防御: ${n.defense}% | 状态: ${n.status}`,
+            });
+          });
+          break;
 
-          // 模拟破解密码滚动
-          let count = 0;
-          const interval = setInterval(() => {
-            count++;
-            playBeep(300 + count * 80, 0.03, "triangle");
-            if (count >= 5) {
-              clearInterval(interval);
-              setIsHackingActive(false);
-              found.status = "HACKED";
-              found.defense = 0;
-              setNodes([...nodes]);
-              setTraceLevel((prev) => Math.min(100, prev + 25));
-              setHistory((h) => [
-                ...h,
-                { type: "system", text: `[SUCCESS] 破解完成! 获得 root 权限与奖金: ${found.bounty}` },
-                { type: "output", text: `[!] 警报: 反向追踪等级上升至 ${Math.min(100, traceLevel + 25)}%!` },
-              ]);
+        case "probe": {
+          const targetId = (args[0] || activeTargetId).toUpperCase();
+          const found = nodes.find((n) => n.id === targetId);
+          if (!found) {
+            newLogs.push({
+              type: "error",
+              text: `[-] 未找到节点: ${targetId}。可用节点: NODE-01, NODE-02, NODE-03`,
+            });
+          } else {
+            setActiveTargetId(found.id);
+            setNodes((prev) =>
+              prev.map((n) =>
+                n.id === found.id && n.status === "LOCKED"
+                  ? { ...n, status: "PROBED" }
+                  : n
+              )
+            );
+            playBeep(740, 0.08);
+            newLogs.push(
+              { type: "system", text: `[*] 正在探测 ${found.id} (${found.ip}) 模拟端口...` },
+              { type: "output", text: `[+] 开放端口: [ ${found.ports.join(", ")} ]` },
+              { type: "output", text: `[+] 模拟漏洞特征: SANDBOX-CVE-4092` },
+              { type: "output", text: `[!] 可执行 'nuke ${found.id}' 继续完成漏洞验证。` }
+            );
+          }
+          break;
+        }
+
+        case "nuke": {
+          const targetId = (args[0] || activeTargetId).toUpperCase();
+          const found = nodes.find((n) => n.id === targetId);
+          if (!found) {
+            newLogs.push({
+              type: "error",
+              text: `[-] 目标节点不存在: ${targetId}`,
+            });
+          } else if (found.status === "HACKED") {
+            newLogs.push({
+              type: "system",
+              text: `[!] 节点 ${found.id} 已完成演练接管。`,
+            });
+          } else {
+            setActiveTargetId(found.id);
+            setIsHackingActive(true);
+            newLogs.push({
+              type: "system",
+              text: `[>] 启动本地内存溢出仿真: ${found.name} (${found.ip})...`,
+            });
+
+            let step = 0;
+            const iid = window.setInterval(() => {
+              step++;
+              playBeep(320 + step * 80, 0.03, "triangle");
+              if (step >= 5) {
+                window.clearInterval(iid);
+                intervalsRef.current.delete(iid);
+                setIsHackingActive(false);
+                setNodes((prev) =>
+                  prev.map((n) =>
+                    n.id === found.id ? { ...n, status: "HACKED", defense: 0 } : n
+                  )
+                );
+                setTraceLevel((prev) => {
+                  const nextTrace = Math.min(100, prev + 25);
+                  setHistory((h) => [
+                    ...h,
+                    {
+                      type: "system",
+                      text: `[SUCCESS] ${found.id} 沙盒演练通过：${found.bounty}`,
+                    },
+                    {
+                      type: "output",
+                      text: `[!] 反向追踪雷达读数更新至 ${nextTrace}%`,
+                    },
+                  ]);
+                  return nextTrace;
+                });
+              }
+            }, 340);
+            intervalsRef.current.add(iid);
+          }
+          break;
+        }
+
+        case "matrix":
+          setShowMatrix((prev) => {
+            const next = !prev;
+            setHistory((h) => [
+              ...h,
+              { type: "system", text: `[*] 数字雨背景已${next ? "开启" : "关闭"}` },
+            ]);
+            return next;
+          });
+          break;
+
+        case "trace":
+          newLogs.push(
+            { type: "system", text: `[*] 当前追踪警戒等级: ${traceLevel}%` },
+            {
+              type: "output",
+              text:
+                traceLevel >= 75
+                  ? "[WARN] 模拟警报接近阈值，建议执行 'reset' 重置演练场。"
+                  : "[OK] 沙盒链路伪装正常。",
             }
-          }, 400);
+          );
+          break;
+
+        case "theme": {
+          const t = args[0]?.toLowerCase();
+          if (t === "green" || t === "cyan" || t === "amber") {
+            setTheme(t);
+            newLogs.push({ type: "system", text: `[*] CRT 荧光已切换至 ${t.toUpperCase()}` });
+          } else {
+            newLogs.push({
+              type: "error",
+              text: "[-] 支持参数: green | cyan | amber",
+            });
+          }
+          break;
         }
-        break;
+
+        case "reset":
+          handleResetSandbox();
+          return;
+
+        case "clear":
+          setHistory([]);
+          return;
+
+        default:
+          newLogs.push({
+            type: "error",
+            text: `[-] 未知命令 '${command}'，输入 'help' 查看帮助。`,
+          });
       }
 
-      case "matrix":
-        setShowMatrix((prev) => !prev);
-        newLogs.push({ type: "system", text: `[*] 赛博数字雨背景已 ${!showMatrix ? "开启" : "关闭"}` });
-        break;
-
-      case "trace":
-        newLogs.push(
-          { type: "system", text: `[*] 反向网络追踪侦测器: 当前威胁指数 [ ${traceLevel}% ]` },
-          { type: "output", text: traceLevel >= 80 ? "[CRITICAL] 敌方网监即将锁定你的真实 IP，建议清理踪迹!" : "[NORMAL] 链路加密层运行良好。" }
-        );
-        break;
-
-      case "theme": {
-        const t = args[0]?.toLowerCase();
-        if (t === "cyan" || t === "green" || t === "amber") {
-          setTheme(t);
-          newLogs.push({ type: "system", text: `[*] 终端 CRT 磷光色彩已切换为: ${t.toUpperCase()}` });
-        } else {
-          newLogs.push({ type: "error", text: "[-] 无效主题。支持: theme cyan | theme green | theme amber" });
-        }
-        break;
-      }
-
-      case "clear":
-        setHistory([]);
-        return;
-
-      default:
-        newLogs.push({ type: "error", text: `[-] 无法识别的指令: '${command}'。输入 'help' 查看所有可用指令。` });
-    }
-
-    setHistory((prev) => [...prev, ...newLogs]);
-  };
+      setHistory((prev) => [...prev, ...newLogs]);
+    },
+    [activeTargetId, handleResetSandbox, nodes, playBeep, traceLevel]
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -281,184 +443,299 @@ export function CyberHackTerminal() {
     setInputVal("");
   };
 
+  const toggleFullscreen = () => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      void containerRef.current.requestFullscreen?.();
+    } else {
+      void document.exitFullscreen?.();
+    }
+  };
+
   const themeColors = {
-    cyan: { text: "text-cyan-400", border: "border-cyan-500/30", bg: "bg-cyan-500/10", shadow: "shadow-cyan-500/20" },
-    green: { text: "text-emerald-400", border: "border-emerald-500/30", bg: "bg-emerald-500/10", shadow: "shadow-emerald-500/20" },
-    amber: { text: "text-amber-400", border: "border-amber-500/30", bg: "bg-amber-500/10", shadow: "shadow-amber-500/20" },
+    green: { text: "text-emerald-400", border: "border-emerald-500/35", bg: "bg-emerald-500/15" },
+    cyan: { text: "text-sky-400", border: "border-sky-500/35", bg: "bg-sky-500/15" },
+    amber: { text: "text-amber-400", border: "border-amber-500/35", bg: "bg-amber-500/15" },
   }[theme];
+
+  const hackedCount = nodes.filter((n) => n.status === "HACKED").length;
 
   return (
     <div
       ref={containerRef}
-      className={`relative w-full flex flex-col overflow-hidden bg-[#040812] font-mono text-xs select-none ${
-        isFullscreen ? "fixed inset-0 z-50 h-screen" : "h-[calc(100vh-64px)] min-h-[640px] rounded-2xl border border-slate-800 shadow-2xl"
-      }`}
+      className={cn(
+        "relative w-full overflow-hidden bg-[#0a0f0e] text-slate-200 font-mono text-xs select-none flex flex-col",
+        isFullscreen
+          ? "fixed inset-0 z-50 h-screen"
+          : "min-h-[600px] lg:h-[640px] rounded-[22px] border border-emerald-500/20 shadow-[var(--shadow-panel)]"
+      )}
     >
-      {/* 赛博数字雨背景 Canvas */}
       {showMatrix && (
         <canvas
           ref={matrixCanvasRef}
-          className="absolute inset-0 w-full h-full pointer-events-none opacity-25 z-0"
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-20 z-0"
         />
       )}
 
-      {/* 顶部极客状态与控制栏 */}
-      <div className="relative z-10 flex items-center justify-between border-b border-slate-800/80 bg-slate-900/90 px-4 py-2.5 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <Link
+      {/* 顶部控制栏 */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/15 bg-[#0d1413]/95 px-4 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <HoverPrefetchLink
             href="/experiments"
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white text-xs transition"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-slate-200 hover:bg-white/10 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">实验室门户</span>
-          </Link>
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">实验室</span>
+          </HoverPrefetchLink>
 
           <div className="flex items-center gap-2">
-            <TerminalIcon className={`w-4 h-4 ${themeColors.text}`} />
-            <span className="font-bold tracking-wider text-slate-200">CYBER-TERMINAL // HACK-SIM</span>
+            <TerminalIcon className={cn("w-4 h-4", themeColors.text)} aria-hidden="true" />
+            <span className="font-semibold text-slate-100">SANDBOX-CLI</span>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-800">
-            <ShieldAlert className={`w-3.5 h-3.5 ${traceLevel > 50 ? "text-rose-500 animate-pulse" : "text-emerald-400"}`} />
-            <span className="text-[#A1A1AA]">TRACE:</span>
-            <span className={traceLevel > 50 ? "text-rose-400 font-bold" : "text-slate-200"}>{traceLevel}%</span>
-          </div>
+          <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-950/50 px-2.5 py-0.5 text-[10px] text-emerald-300">
+            纯本地安全模拟
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* 主题色彩切换 */}
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setTheme(theme === "cyan" ? "green" : theme === "green" ? "amber" : "cyan")}
-            className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs transition uppercase"
-            title="切换 CRT 荧光色彩"
+            onClick={() =>
+              setTheme((t) => (t === "green" ? "cyan" : t === "cyan" ? "amber" : "green"))
+            }
+            className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/12 text-slate-200 hover:bg-white/10 text-[11px] uppercase cursor-pointer"
           >
-            CRT: {theme}
+            CRT:{theme}
           </button>
 
-          {/* 音效开关 */}
           <button
             type="button"
-            onClick={() => setIsAudioEnabled(!isAudioEnabled)}
-            className="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition"
-            title={isAudioEnabled ? "静音音效" : "开启键盘打字与渗透蜂鸣声"}
+            onClick={() => setIsAudioEnabled((v) => !v)}
+            className="p-1.5 rounded-lg bg-white/5 border border-white/12 text-slate-200 hover:bg-white/10 cursor-pointer"
+            title={isAudioEnabled ? "静音蜂鸣" : "开启蜂鸣音效"}
+            aria-label="切换音效"
           >
-            {isAudioEnabled ? <Volume2 className="w-3.5 h-3.5 text-cyan-400" /> : <VolumeX className="w-3.5 h-3.5 text-[#A1A1AA]" />}
+            {isAudioEnabled ? (
+              <Volume2 className={cn("w-3.5 h-3.5", themeColors.text)} />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+            )}
           </button>
 
-          {/* 全屏切换 */}
           <button
             type="button"
-            onClick={() => {
-              if (!containerRef.current) return;
-              if (!document.fullscreenElement) {
-                void containerRef.current.requestFullscreen();
-                setIsFullscreen(true);
-              } else {
-                void document.exitFullscreen();
-                setIsFullscreen(false);
-              }
-            }}
-            className="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition"
+            onClick={handleResetSandbox}
+            className="p-1.5 rounded-lg bg-white/5 border border-white/12 text-slate-200 hover:bg-white/10 cursor-pointer"
+            title="重置全部节点"
+            aria-label="重置全部节点"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="p-1.5 rounded-lg bg-white/5 border border-white/12 text-slate-200 hover:bg-white/10 cursor-pointer"
             title="全屏切换"
+            aria-label="全屏切换"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* 终端主屏幕滚屏输出区域 (CRT 显像管扫描线质感) */}
-      <div className="relative z-10 flex-1 overflow-y-auto p-4 space-y-1.5 no-scrollbar">
-        {history.map((log, index) => {
-          let colorClass = "text-slate-300";
-          if (log.type === "input") colorClass = `${themeColors.text} font-bold`;
-          if (log.type === "system") colorClass = "text-sky-400";
-          if (log.type === "error") colorClass = "text-rose-400 font-semibold";
-
-          return (
-            <div key={index} className={`leading-relaxed whitespace-pre-wrap ${colorClass}`}>
-              {log.text}
-            </div>
-          );
-        })}
-        {isHackingActive && (
-          <div className="text-amber-400 animate-pulse font-bold">
-            [+] BUFFER OVERFLOW IN PROGRESS... 正在逐字节覆写堆栈指针...
+      {/* 主分栏工作区 */}
+      <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
+        {/* 左侧 CLI 终端 */}
+        <div className="lg:col-span-8 flex flex-col min-h-[380px] border-b lg:border-b-0 lg:border-r border-emerald-500/15">
+          <div
+            ref={logBoxRef}
+            className="flex-1 overflow-y-auto p-4 space-y-1.5 no-scrollbar select-text"
+          >
+            {history.map((log, index) => {
+              let colorClass = "text-slate-300";
+              if (log.type === "input") colorClass = `${themeColors.text} font-bold`;
+              if (log.type === "system") colorClass = "text-sky-300";
+              if (log.type === "error") colorClass = "text-rose-400 font-semibold";
+              return (
+                <div key={index} className={cn("leading-relaxed whitespace-pre-wrap", colorClass)}>
+                  {log.text}
+                </div>
+              );
+            })}
+            {isHackingActive && (
+              <div className="text-amber-300 font-semibold">
+                [+] 正在演练溢出注入与指纹校验…
+              </div>
+            )}
           </div>
-        )}
-        <div ref={terminalEndRef} />
-      </div>
 
-      {/* 快捷命令按键栏 (针对移动端及快速上手) */}
-      <div className="relative z-10 px-3 py-1.5 bg-slate-900/80 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <span className="text-[10px] text-[#A1A1AA] font-bold uppercase shrink-0">快捷指令:</span>
-        <button
-          type="button"
-          onClick={() => executeCommand("scan")}
-          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0 transition"
-        >
-          🔍 scan (扫描)
-        </button>
-        <button
-          type="button"
-          onClick={() => executeCommand("nodes")}
-          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0 transition"
-        >
-          🌐 nodes (节点)
-        </button>
-        <button
-          type="button"
-          onClick={() => executeCommand("probe NODE-01")}
-          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0 transition"
-        >
-          🎯 probe 01 (探测)
-        </button>
-        <button
-          type="button"
-          onClick={() => executeCommand("nuke NODE-01")}
-          className="px-2.5 py-1 rounded bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs shrink-0 transition"
-        >
-          ⚡ nuke 01 (渗透)
-        </button>
-        <button
-          type="button"
-          onClick={() => executeCommand("matrix")}
-          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0 transition"
-        >
-          🌧️ matrix (数字雨)
-        </button>
-        <button
-          type="button"
-          onClick={() => executeCommand("help")}
-          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0 transition"
-        >
-          ❓ help (帮助)
-        </button>
-      </div>
+          {/* 快捷指令栏 */}
+          <div className="px-3 py-2 bg-[#0d1413]/90 border-t border-emerald-500/15 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span className="text-[10px] text-slate-400 shrink-0 mr-1">
+              当前目标 {activeTargetId}:
+            </span>
+            <button
+              type="button"
+              onClick={() => executeCommand("scan")}
+              className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 text-xs shrink-0 cursor-pointer"
+            >
+              scan
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand(`probe ${activeTargetId}`)}
+              className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 text-sky-300 text-xs shrink-0 cursor-pointer"
+            >
+              probe {activeTargetId}
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand(`nuke ${activeTargetId}`)}
+              disabled={isHackingActive}
+              className="px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/35 hover:bg-rose-500/25 text-rose-300 text-xs shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              nuke {activeTargetId}
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand("matrix")}
+              className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 text-emerald-300 text-xs shrink-0 cursor-pointer"
+            >
+              matrix
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand("help")}
+              className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 text-slate-300 text-xs shrink-0 cursor-pointer"
+            >
+              help
+            </button>
+          </div>
 
-      {/* 命令行输入表单 */}
-      <form
-        onSubmit={handleSubmit}
-        className="relative z-10 flex items-center gap-2 border-t border-slate-800 bg-slate-950 px-4 py-2.5"
-      >
-        <span className={`${themeColors.text} font-bold text-sm shrink-0`}>root@cyberspace:~#</span>
-        <input
-          type="text"
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
-          placeholder="输入渗透指令 (输入 help 获取指南)..."
-          className="flex-1 bg-transparent text-slate-100 focus-visible:outline-2 focus-visible:outline-[#38BDF8] font-mono text-xs placeholder:text-[#A1A1AA]"
-          autoFocus
-          spellCheck={false}
-          autoComplete="off"
-        />
-        <button
-          type="submit"
-          className={`px-3 py-1 rounded-lg ${themeColors.bg} border ${themeColors.border} ${themeColors.text} text-xs font-semibold hover:brightness-125 transition`}
-        >
-          EXEC
-        </button>
-      </form>
+          {/* 命令输入框（绝不使用 autoFocus 防止加载滚屏到底部） */}
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-2 border-t border-emerald-500/15 bg-[#080c0b] px-4 py-2.5"
+          >
+            <span className={cn("font-semibold shrink-0", themeColors.text)}>
+              analyst@sandbox:~#
+            </span>
+            <input
+              type="text"
+              value={inputVal}
+              onChange={(e) => setInputVal(e.target.value)}
+              placeholder="输入指令 (如 scan / probe NODE-01 / nuke NODE-01)…"
+              className="flex-1 bg-transparent text-slate-100 focus:outline-none text-xs placeholder:text-slate-500"
+              spellCheck={false}
+              autoComplete="off"
+              aria-label="终端命令输入"
+            />
+            <button
+              type="submit"
+              className={cn(
+                "px-3 py-1 rounded-md border text-xs font-semibold cursor-pointer",
+                themeColors.bg,
+                themeColors.border,
+                themeColors.text
+              )}
+            >
+              执行
+            </button>
+          </form>
+        </div>
+
+        {/* 右侧节点状态拓扑与追踪仪 */}
+        <aside className="lg:col-span-4 bg-[#0d1413]/75 p-4 flex flex-col justify-between gap-4 overflow-y-auto">
+          <div className="space-y-4">
+            {/* 追踪警报进度 */}
+            <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-slate-300">
+                  <ShieldAlert
+                    className={cn(
+                      "w-3.5 h-3.5",
+                      traceLevel >= 75 ? "text-rose-400" : "text-emerald-400"
+                    )}
+                    aria-hidden="true"
+                  />
+                  反向追踪警戒
+                </span>
+                <span className="tabular-nums font-semibold text-white">{traceLevel}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className={cn(
+                    "h-full transition-all duration-300",
+                    traceLevel >= 75 ? "bg-rose-500" : traceLevel >= 50 ? "bg-amber-400" : "bg-emerald-400"
+                  )}
+                  style={{ width: `${traceLevel}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-slate-400">
+                <span>已接管演练节点</span>
+                <span className="tabular-nums text-emerald-300">
+                  {hackedCount} / {nodes.length}
+                </span>
+              </div>
+            </div>
+
+            {/* 节点拓扑列表 */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span>演练靶机节点（点击选定目标）</span>
+                <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
+              </div>
+
+              {nodes.map((node) => {
+                const isSelected = activeTargetId === node.id;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setActiveTargetId(node.id)}
+                    className={cn(
+                      "w-full text-left rounded-xl border p-3 transition-colors cursor-pointer space-y-1.5",
+                      isSelected
+                        ? "border-emerald-400/45 bg-emerald-500/10"
+                        : "border-white/10 bg-black/25 hover:border-white/20"
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-100">
+                        {node.id} · {node.ip}
+                      </span>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                          node.status === "HACKED"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : node.status === "PROBED"
+                            ? "bg-sky-500/20 text-sky-300"
+                            : "bg-white/10 text-slate-300"
+                        )}
+                      >
+                        {node.status === "HACKED" && <CheckCircle2 className="w-3 h-3" />}
+                        {node.status}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300">{node.name}</p>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>端口: {node.ports.join(", ")}</span>
+                      <span>防御 {node.defense}%</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <p className="text-[10px] leading-relaxed text-slate-400 border-t border-white/10 pt-3">
+            提示：所有节点变更均在内存保存，刷新页面或点击右上角重置按钮即可恢复初始状态。
+          </p>
+        </aside>
+      </div>
     </div>
   );
 }

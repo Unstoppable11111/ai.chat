@@ -6,7 +6,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 import { ArticleShell } from "./article-shell";
 import { getTableOfContents, calculateReadingMinutes } from "@/lib/content";
 import { rehypeSourceAnchors } from "@/lib/markdown-core.mjs";
-import { listPublishedPosts, type PublishedPost } from "@/lib/posts-repository";
+import { listPublishedPostSummaries, type PublishedPost } from "@/lib/posts-repository";
 import Link from "next/link";
 import { formatDate, getReadingTimeText } from "@/lib/utils";
 import { siteConfig } from "@/data/site";
@@ -36,7 +36,7 @@ export function articleMetadata(post: PublishedPost): Metadata {
 }
 
 export async function PublishedArticle({ post }: { post: PublishedPost }) {
-  const related = (await listPublishedPosts())
+  const related = (await listPublishedPostSummaries())
     .filter((item) => item.slug !== post.slug)
     .map((item) => ({
       item,

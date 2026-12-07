@@ -40,9 +40,12 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Studio Colophon */}
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-primary)]">
-              CHEN TECH STUDIO
-            </p>
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[var(--accent-gold)]" aria-hidden="true" />
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-primary)]">
+                CHEN TECH STUDIO
+              </p>
+            </div>
             <p className="max-w-md text-sm leading-7 text-[var(--text-secondary)]">
               独立数字科技与创意工程工作室。专注于量化投研风控系统、AI 影视创作工作流、空间交互实验与长期沉淀的技术研究。
             </p>

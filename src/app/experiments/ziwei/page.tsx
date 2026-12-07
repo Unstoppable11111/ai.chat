@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/shared/page-shell";
-import { PageIntro } from "@/components/shared/page-intro";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { ZiweiStudio } from "@/components/experiments/ziwei-studio";
-import { Sparkles, Compass, HeartHandshake, ScrollText } from "lucide-react";
+import { ExperimentPageFrame } from "@/components/shared/experiment-page-frame";
+import { ZiweiAstrolabeVisual } from "@/components/ziwei/ziwei-astrolabe-visual";
+import { ZiweiLoader } from "@/components/experiments/loaders/ziwei-loader";
 
 export const metadata: Metadata = {
   title: "天纪紫微斗数 · AI 命盘精批与双人合盘全息系统",
@@ -14,45 +12,24 @@ export const metadata: Metadata = {
 
 export default function ZiweiPage() {
   return (
-    <PageShell>
-      <PageIntro>
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-600/25 text-[#F59E0B] dark:text-amber-300 text-xs font-mono font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-              <span>TIANJI ASTROLABE // 倪海厦《天纪》体系 + 《斗数全书》金标准盘引擎</span>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 dark:border-slate-800 rounded-full px-3.5 py-1 bg-[#111114] dark:bg-slate-900/60 backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-[#F59E0B] font-semibold">
-                <Compass className="h-3.5 w-3.5 text-[#F59E0B]" />
-                <span>真太阳时 & 十二宫三方四正</span>
-              </span>
-              <span className="text-slate-300 dark:text-[#D4D4D8]">|</span>
-              <span className="flex items-center gap-1.5 text-[#F43F5E] font-semibold">
-                <HeartHandshake className="h-3.5 w-3.5 text-[#F43F5E]" />
-                <span>双宫联参合盘五步法</span>
-              </span>
-              <span className="text-slate-300 dark:text-[#D4D4D8]">|</span>
-              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
-                <ScrollText className="h-3.5 w-3.5 text-[#10B981]" />
-                <span>游客免费 3 次 AI · 登录无限畅享</span>
-              </span>
-            </div>
-          </div>
-
-          <SectionHeading
-            level={1}
-            eyebrow="东方数理哲学实验室 · ZIWEI DOUSHU & SANJI SYSTEM"
-            title="天纪 · 紫微斗数全息命盘与 AI 宗师批断工坊"
-            description="深度融合倪海厦《天纪》三合派心法与《紫微斗数全书》《骨髓赋》古典法度。支持全国经度真太阳时与均时差校准、本命/大限/流年四化叠层、13 维确定性秒级断语、双人姻缘合盘、三大古籍全文检索与天纪·地纪·人纪五术学堂。"
-          />
-        </div>
-
-        <div className="mt-4">
-          <ZiweiStudio />
-        </div>
-      </PageIntro>
-    </PageShell>
+    <ExperimentPageFrame
+      theme="oriental"
+      breadcrumbs={[
+        { label: "首页", href: "/" },
+        { label: "创意实验室", href: "/experiments" },
+        { label: "天纪 · 紫微斗数" },
+      ]}
+      kicker="Oriental Astronomical Studio · 《天纪》三合心法与金标准盘引擎"
+      title="天纪 · 紫微斗数全息命盘与 AI 宗师批断"
+      subtitle="将现代东方天文星盘几何与古典数理法度结合：内置全国经度真太阳时与均时差推算、1986–1991 夏令时提醒、本命/大限/流年四化叠层、双人五步合盘及三大古籍全文检索。"
+      metrics={[
+        { label: "历法与真太阳时", value: "正月初一换年 · NOAA 均时差" },
+        { label: "三方四正推演", value: "本命 / 大限 / 流年四化" },
+        { label: "AI 宗师批断", value: "游客 3 次体验 · 登录畅享" },
+      ]}
+      heroRightSlot={<ZiweiAstrolabeVisual />}
+    >
+      <ZiweiLoader />
+    </ExperimentPageFrame>
   );
 }

@@ -10,7 +10,10 @@ export type ExperimentCategory =
   | "工业设计"
   | "网站视觉"
   | "品牌战役"
-  | "提示词研究";
+  | "提示词研究"
+  | "空间数字孪生"
+  | "架构调优"
+  | (string & {});
 
 export type ExperimentEntry = {
   slug: string;

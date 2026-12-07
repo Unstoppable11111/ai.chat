@@ -2,18 +2,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ExperimentsLoading() {
   return (
-    <div className="container-shell py-10 md:py-14" aria-busy="true" aria-label="工坊加载中">
-      <div className="mb-6 flex items-center gap-3 text-sm text-[var(--text-secondary)]">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--accent-tech)] border-t-transparent" />
-        <span>正在进入工坊，资源加载中…</span>
+    <div className="container-shell py-8 md:py-12" aria-busy="true" aria-label="实验室框架加载">
+      <div className="mb-8 space-y-3 border-b border-[var(--border-subtle)] pb-6">
+        <Skeleton className="h-3.5 w-36 rounded-full" />
+        <Skeleton className="h-9 w-72 max-w-full rounded-[10px]" />
+        <Skeleton className="h-4 w-[30rem] max-w-full rounded-[6px]" />
       </div>
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-48 rounded-[8px]" />
-          <Skeleton className="h-9 w-80 max-w-full rounded-[8px]" />
-          <Skeleton className="h-4 w-[28rem] max-w-full rounded-[6px]" />
-        </div>
-        <Skeleton className="h-[420px] w-full rounded-[16px]" />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Skeleton className="h-[300px] rounded-[24px] lg:col-span-7" />
+        <Skeleton className="h-[300px] rounded-[24px] lg:col-span-5" />
       </div>
     </div>
   );

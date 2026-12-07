@@ -79,7 +79,7 @@ const EXPERIMENT_ITEMS = [
     href: "/experiments/gods-eye",
     title: "上帝之眼",
     badge: "3D 遥感",
-    desc: "Cesium 4K 全球遥感与态势感知",
+    desc: "Cesium 3D 多源 4K 卫星遥感与态势大屏",
     icon: Globe2,
   },
   {
@@ -119,9 +119,9 @@ const EXPERIMENT_ITEMS = [
   },
   {
     href: "/experiments/pelican",
-    title: "鹈鹕盲测",
-    badge: "模型竞技",
-    desc: "大语言模型性能双盲对抗评测",
+    title: "鹈鹕竞技场",
+    badge: "模型盲测",
+    desc: "5 大模型 SVG 动画双盲对抗评测",
     icon: Trophy,
   },
 ] as const;
@@ -266,8 +266,10 @@ export function SiteHeader() {
                 >
                   <span>{item.label}</span>
                   {active && (
-                    <span
+                    <motion.span
+                      layoutId="studio-nav-underline"
                       aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       className="absolute inset-x-3 bottom-0.5 h-[1.5px] rounded-full bg-[var(--text-primary)]"
                     />
                   )}
@@ -298,8 +300,10 @@ export function SiteHeader() {
                   aria-hidden="true"
                 />
                 {isExperimentActive && (
-                  <span
+                  <motion.span
+                    layoutId="studio-nav-underline"
                     aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     className="absolute inset-x-3 bottom-0.5 h-[1.5px] rounded-full bg-[var(--text-primary)]"
                   />
                 )}
@@ -376,8 +380,10 @@ export function SiteHeader() {
                 >
                   <span>{item.label}</span>
                   {active && (
-                    <span
+                    <motion.span
+                      layoutId="studio-nav-underline"
                       aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       className="absolute inset-x-3 bottom-0.5 h-[1.5px] rounded-full bg-[var(--text-primary)]"
                     />
                   )}

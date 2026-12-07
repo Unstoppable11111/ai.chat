@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/shared/page-shell";
-import { PageIntro } from "@/components/shared/page-intro";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { FluidLab } from "@/components/experiments/fluid-lab";
-import { Droplets, Sparkles, Zap, ShieldCheck } from "lucide-react";
+import { ExperimentPageFrame } from "@/components/shared/experiment-page-frame";
+import { FluidLoader } from "@/components/experiments/loaders/fluid-loader";
 
 export const metadata: Metadata = {
   title: "霓虹流体与粒子动力学实验室 · Creative Fluid Lab",
@@ -14,47 +11,23 @@ export const metadata: Metadata = {
 
 export default function FluidExperimentPage() {
   return (
-    <PageShell>
-      <PageIntro>
-        {/* 顶部情报标签 */}
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[#38BDF8] text-xs font-mono font-medium">
-              <Droplets className="w-3.5 h-3.5 text-[#38BDF8] animate-pulse" />
-              <span>NAVIER-STOKES // 2D FLUID PARTICLE DYNAMICS</span>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>60 FPS 硬件加速</span>
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-                <span>零外网请求 · 纯本地运算</span>
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-[#38BDF8] font-semibold">
-                <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>全触屏多指支持</span>
-              </span>
-            </div>
-          </div>
-
-          <SectionHeading
-            level={1}
-            eyebrow="物理互动实验 · CREATIVE LAB"
-            title="霓虹流体与物理粒子实验室"
-            description="基于流体涡流与力场扩散模型的高性能物理画布。手指或鼠标划过屏幕即可激发丝滑流动的彩色霓虹光带与能量旋涡，支持实时调节粘度阻尼、涡度与喷涌密度。"
-          />
-        </div>
-
-        {/* 核心画布容器 */}
-        <div className="mt-6">
-          <FluidLab />
-        </div>
-      </PageIntro>
-    </PageShell>
+    <ExperimentPageFrame
+      theme="physics"
+      breadcrumbs={[
+        { label: "首页", href: "/" },
+        { label: "创意技术实验室", href: "/experiments" },
+        { label: "物理流体动力学" },
+      ]}
+      kicker="物理互动实验 · FLUID DYNAMICS"
+      title="动态流体与物理粒子艺术画布"
+      subtitle="基于涡度力场与阻尼扩散模型构建的实时 2D 流体画布。划动指尖或鼠标激发丝滑光带，调节粘度、涡流与光谱时画布状态将无缝保持，离屏时自动进入低功耗休眠。"
+      metrics={[
+        { label: "渲染与调度", value: "Retina DPR + 离屏休眠" },
+        { label: "物理调节", value: "粘度 / 涡度 / 密度热更新" },
+        { label: "粒子上限", value: "自适应 450–1,200 粒子" },
+      ]}
+    >
+      <FluidLoader />
+    </ExperimentPageFrame>
   );
 }

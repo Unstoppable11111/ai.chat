@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/shared/page-shell";
-import { PageIntro } from "@/components/shared/page-intro";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { CyberHackTerminal } from "@/components/experiments/cyber-hack-terminal";
-import { Terminal, Shield, Cpu, Lock } from "lucide-react";
+import { ExperimentPageFrame } from "@/components/shared/experiment-page-frame";
+import { CyberHackLoader } from "@/components/experiments/loaders/cyber-hack-loader";
 
 export const metadata: Metadata = {
   title: "赛博朋克黑客渗透模拟器 · Cyber Hack Simulator",
@@ -14,47 +11,23 @@ export const metadata: Metadata = {
 
 export default function CyberHackPage() {
   return (
-    <PageShell>
-      <PageIntro>
-        {/* 顶部军工科幻标签 */}
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[#38BDF8] text-xs font-mono font-medium">
-              <Terminal className="w-3.5 h-3.5 text-[#38BDF8] animate-pulse" />
-              <span>TERMINAL OS // DISTRIBUTED EXPLOIT SUITE</span>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono text-muted-foreground border border-white/10 rounded-full px-3.5 py-1 bg-[#111114] backdrop-blur-xs">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Cpu className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>Web Audio 蜂鸣声效</span>
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
-                <Shield className="h-3.5 w-3.5 text-[#10B981]" />
-                <span>反向追踪警报雷达</span>
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
-                <Lock className="h-3.5 w-3.5 text-amber-600" />
-                <span>缓冲区溢出攻防</span>
-              </span>
-            </div>
-          </div>
-
-          <SectionHeading
-            level={1}
-            eyebrow="极客黑客模拟 · INTERACTIVE LAB"
-            title="赛博朋克黑客渗透模拟器"
-            description="基于命令行终端的赛博网络攻防模拟器。输入黑客指令扫描局域网节点、探测开放端口与服务指纹、发动多线程漏洞溢出攻击，伴随 CRT 显像管扫描线与高科技合成蜂鸣声效。"
-          />
-        </div>
-
-        {/* 核心终端挂载 */}
-        <div className="mt-6">
-          <CyberHackTerminal />
-        </div>
-      </PageIntro>
-    </PageShell>
+    <ExperimentPageFrame
+      theme="terminal"
+      breadcrumbs={[
+        { label: "首页", href: "/" },
+        { label: "创意技术实验室", href: "/experiments" },
+        { label: "黑客攻防模拟终端" },
+      ]}
+      kicker="交互沙盒模拟 · SECURITY SANDBOX"
+      title="CRT 黑客渗透演练终端"
+      subtitle="克制的军工级交互终端美学，结合 Web Audio 合成提示音与可交互节点拓扑状态面板。所有扫描、探测与渗透演练均在本地浏览器沙盒内模拟完成，不涉及任何真实网络请求。"
+      metrics={[
+        { label: "运行环境", value: "纯本地前端沙盒模拟" },
+        { label: "交互模块", value: "CLI + 节点拓扑 + 追踪雷达" },
+        { label: "音效合成", value: "Web Audio API 零素材驱动" },
+      ]}
+    >
+      <CyberHackLoader />
+    </ExperimentPageFrame>
   );
 }

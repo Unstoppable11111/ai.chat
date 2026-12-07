@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import { ArrowUpRight, Clock, Eye, Heart } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { BuildLogEntry } from "@/lib/types";
@@ -33,8 +33,8 @@ export function ModernBlogCard({
       whileHover={reduceMotion ? undefined : { y: -4 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
     >
-      <SpotlightCard className="glass-panel flex flex-col h-full overflow-hidden rounded-[12px]">
-        <Link
+      <SpotlightCard className="glass-panel flex flex-col h-full overflow-hidden rounded-[20px]">
+        <HoverPrefetchLink
           href={`${basePath}/${item.slug}`}
           className="flex flex-col h-full"
         >
@@ -43,7 +43,6 @@ export function ModernBlogCard({
               src={imgSrc}
               alt={item.title}
               fill
-              unoptimized
               onError={() => setImgSrc("/images/blog-covers/enterprise-rag.webp")}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -52,7 +51,7 @@ export function ModernBlogCard({
 
             {item.tags?.[0] && (
               <div className="absolute top-3 left-3 z-10">
-                <span className="rounded-[6px] border border-white/15 bg-black/65 px-2.5 py-1 text-[11px] font-mono font-medium tracking-wide text-white backdrop-blur-md">
+                <span className="rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[11px] font-mono font-medium tracking-wide text-white backdrop-blur-md">
                   {item.tags[0]}
                 </span>
               </div>
@@ -94,7 +93,7 @@ export function ModernBlogCard({
               </span>
             </div>
           </div>
-        </Link>
+        </HoverPrefetchLink>
       </SpotlightCard>
     </motion.div>
   );

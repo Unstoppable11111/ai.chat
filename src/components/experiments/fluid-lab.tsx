@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
+import { useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   Sparkles,
@@ -12,20 +12,26 @@ import {
   Zap,
   Flame,
   Droplets,
-  HelpCircle,
+  Play,
+  Pause,
+  X,
 } from "lucide-react";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
+import { useInViewport, usePageVisible } from "@/components/motion/studio-motion";
+import { cn } from "@/lib/utils";
 
 interface ColorPalette {
   name: string;
+  desc: string;
   colors: string[];
 }
 
 const PALETTES: ColorPalette[] = [
-  { name: "赛博霓虹", colors: ["#00f0ff", "#ff007f", "#7928ca", "#3b82f6"] },
-  { name: "太阳风暴", colors: ["#ff4500", "#ff8c00", "#ffd700", "#ff1493"] },
-  { name: "翡翠深渊", colors: ["#00f2fe", "#4facfe", "#00b09b", "#96c93d"] },
-  { name: "极光冰洋", colors: ["#a18cd1", "#fbc2eb", "#8ec5fc", "#e0c3fc"] },
-  { name: "纯金粒子", colors: ["#f6d365", "#fda085", "#fbc2eb", "#ffffff"] },
+  { name: "深海丝绸", desc: "冷静邃蓝与银白微光", colors: ["#38BDF8", "#60A5FA", "#818CF8", "#E0F2FE"] },
+  { name: "琥珀墨韵", desc: "东方香槟金与暖铜流沙", colors: ["#D4A955", "#C77D44", "#F59E0B", "#FEF3C7"] },
+  { name: "极光青蓝", desc: "苍翠松石与浅青扩散", colors: ["#2DD4BF", "#06B6D4", "#34D399", "#CCFBF1"] },
+  { name: "朱砂烟霞", desc: "温润朱红与暮紫余晖", colors: ["#F43F5E", "#FB7185", "#A855F7", "#FFE4E6"] },
+  { name: "生光星云", desc: "薄荷微光与星河蓝紫", colors: ["#A78BFA", "#38BDF8", "#F472B6", "#EDE9FE"] },
 ];
 
 interface Particle {
@@ -42,19 +48,64 @@ interface Particle {
 export function FluidLab() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const inViewport = useInViewport(containerRef);
+  const pageVisible = usePageVisible();
+  const reduceMotion = useReducedMotion();
 
-  // 控制状态
+  // 控制状态（通过 paramsRef 热读取，调节滑块与配色绝不清空或重建画布）
   const [paletteIndex, setPaletteIndex] = useState(0);
-  const [viscosity, setViscosity] = useState(0.96); // 粘度/阻尼
-  const [particleDensity, setParticleDensity] = useState(12); // 单次划动释放粒子数
-  const [vorticityStrength, setVorticityStrength] = useState(1.2); // 涡流扰动
+  const [viscosity, setViscosity] = useState(0.96);
+  const [particleDensity, setParticleDensity] = useState(12);
+  const [vorticityStrength, setVorticityStrength] = useState(1.2);
+  const [isPaused, setIsPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showControls, setShowControls] = useState(true);
+  const [showControls, setShowControls] = useState(false);
   const [fps, setFps] = useState(60);
   const [activeParticles, setActiveParticles] = useState(0);
 
-  // 物理模拟引擎内部引用
   const particlesRef = useRef<Particle[]>([]);
+  const sizeRef = useRef({ width: 960, height: 560, maxParticles: 1200 });
+  const paramsRef = useRef({
+    paletteIndex: 0,
+    viscosity: 0.96,
+    particleDensity: 12,
+    vorticityStrength: 1.2,
+    isPaused: false,
+    activeLoop: true,
+    reduceMotion: false,
+  });
+
+  useEffect(() => {
+    paramsRef.current = {
+      paletteIndex,
+      viscosity,
+      particleDensity,
+      vorticityStrength,
+      isPaused,
+      activeLoop: inViewport && pageVisible && !isPaused,
+      reduceMotion: Boolean(reduceMotion),
+    };
+  }, [paletteIndex, viscosity, particleDensity, vorticityStrength, isPaused, inViewport, pageVisible, reduceMotion]);
+
+  // 桌面端默认打开控制面板，移动端默认收起，避免阻塞小屏视线
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (window.innerWidth >= 1024) {
+        setShowControls(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // 同步全屏状态（包括 Esc 退出）
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === containerRef.current);
+    };
+    document.addEventListener("fullscreenchange", handleFsChange);
+    return () => document.removeEventListener("fullscreenchange", handleFsChange);
+  }, []);
+
   const pointerRef = useRef({
     x: 0,
     y: 0,
@@ -66,78 +117,90 @@ export function FluidLab() {
     colorStep: 0,
   });
 
+  const pushParticleCapped = useCallback((pt: Particle) => {
+    const arr = particlesRef.current;
+    const cap = sizeRef.current.maxParticles;
+    if (arr.length >= cap) {
+      // 替换较老粒子保持上限
+      arr[Math.floor(Math.random() * arr.length)] = pt;
+      return;
+    }
+    arr.push(pt);
+  }, []);
+
   const clearCanvas = useCallback(() => {
     particlesRef.current = [];
+    setActiveParticles(0);
     const canvas = canvasRef.current;
     if (canvas) {
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
       if (ctx) {
-        ctx.fillStyle = "#060913";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#080c16";
+        ctx.fillRect(0, 0, sizeRef.current.width, sizeRef.current.height);
       }
     }
   }, []);
 
-  // 触发特定流体特效：爆炸漩涡
-  const triggerVortexBurst = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const currentColors = PALETTES[paletteIndex].colors;
+  // 使用 CSS 逻辑尺寸计算坐标，避免 Retina 2x 屏偏移到画布外
+  const triggerVortexBurst = useCallback(() => {
+    const { width, height } = sizeRef.current;
+    const cx = width / 2;
+    const cy = height / 2;
+    const currentColors = PALETTES[paramsRef.current.paletteIndex].colors;
+    const burstCount = Math.min(260, Math.floor(sizeRef.current.maxParticles * 0.3));
 
-    for (let i = 0; i < 280; i++) {
-      const angle = (i / 280) * Math.PI * 2 * 3;
-      const r = Math.random() * 80 + 10;
-      const speed = Math.random() * 8 + 4;
-      particlesRef.current.push({
+    for (let i = 0; i < burstCount; i++) {
+      const angle = (i / burstCount) * Math.PI * 2 * 3;
+      const r = Math.random() * Math.min(width, height) * 0.14 + 8;
+      const speed = Math.random() * 7 + 3.5;
+      pushParticleCapped({
         x: cx + Math.cos(angle) * r,
         y: cy + Math.sin(angle) * r,
-        vx: -Math.sin(angle) * speed + (Math.random() - 0.5) * 2,
-        vy: Math.cos(angle) * speed + (Math.random() - 0.5) * 2,
+        vx: -Math.sin(angle) * speed + (Math.random() - 0.5) * 1.8,
+        vy: Math.cos(angle) * speed + (Math.random() - 0.5) * 1.8,
         age: 0,
         maxAge: Math.random() * 80 + 60,
-        size: Math.random() * 4 + 2,
+        size: Math.random() * 3.5 + 1.8,
         color: currentColors[i % currentColors.length],
       });
     }
-  };
+    setActiveParticles(particlesRef.current.length);
+  }, [pushParticleCapped]);
 
-  // 触发反重力粒子升腾
-  const triggerAntiGravity = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const currentColors = PALETTES[paletteIndex].colors;
+  const triggerAntiGravity = useCallback(() => {
+    const { width, height } = sizeRef.current;
+    const currentColors = PALETTES[paramsRef.current.paletteIndex].colors;
+    const count = Math.min(280, Math.floor(sizeRef.current.maxParticles * 0.35));
 
-    for (let i = 0; i < 300; i++) {
-      particlesRef.current.push({
-        x: Math.random() * canvas.width,
-        y: canvas.height - 10 - Math.random() * 40,
-        vx: (Math.random() - 0.5) * 4,
-        vy: -(Math.random() * 7 + 4),
+    for (let i = 0; i < count; i++) {
+      pushParticleCapped({
+        x: Math.random() * width,
+        y: height - 12 - Math.random() * 36,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: -(Math.random() * 6.5 + 3.8),
         age: 0,
-        maxAge: Math.random() * 100 + 70,
-        size: Math.random() * 3.5 + 1.5,
+        maxAge: Math.random() * 95 + 65,
+        size: Math.random() * 3.2 + 1.5,
         color: currentColors[i % currentColors.length],
       });
     }
-  };
+    setActiveParticles(particlesRef.current.length);
+  }, [pushParticleCapped]);
 
-  const toggleFullscreen = () => {
+  const toggleFullscreen = useCallback(() => {
     if (!containerRef.current) return;
     if (!document.fullscreenElement) {
-      void containerRef.current.requestFullscreen();
-      setIsFullscreen(true);
+      void containerRef.current.requestFullscreen?.();
     } else {
-      void document.exitFullscreen();
-      setIsFullscreen(false);
+      void document.exitFullscreen?.();
     }
-  };
+  }, []);
 
-  // 物理模拟主动循环
+  // 画布仅初始化一次，生命周期内绝不随参数滑块重置
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
@@ -146,115 +209,147 @@ export function FluidLab() {
     let lastFpsTime = performance.now();
 
     const resizeCanvas = () => {
-      const container = containerRef.current;
-      if (!container || !canvas) return;
+      const w = Math.max(300, container.clientWidth);
+      const h = Math.max(360, container.clientHeight);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = container.clientWidth * dpr;
-      canvas.height = container.clientHeight * dpr;
-      ctx.scale(dpr, dpr);
-      ctx.fillStyle = "#060913";
-      ctx.fillRect(0, 0, container.clientWidth, container.clientHeight);
+      sizeRef.current = {
+        width: w,
+        height: h,
+        maxParticles: w < 768 ? 450 : 1200,
+      };
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#080c16";
+      ctx.fillRect(0, 0, w, h);
     };
 
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
+    // 初始投放一束柔和丝绸光粒子作为首屏静态/动效预览
+    const seedColors = PALETTES[paramsRef.current.paletteIndex].colors;
+    for (let i = 0; i < 90; i++) {
+      const t = (i / 90) * Math.PI * 2;
+      pushParticleCapped({
+        x: sizeRef.current.width * 0.5 + Math.cos(t) * 85,
+        y: sizeRef.current.height * 0.5 + Math.sin(t * 2) * 42,
+        vx: -Math.sin(t) * 2.4,
+        vy: Math.cos(t) * 2.4,
+        age: 0,
+        maxAge: 110,
+        size: 3,
+        color: seedColors[i % seedColors.length],
+      });
+    }
+
     const loop = () => {
       animId = requestAnimationFrame(loop);
-      const container = containerRef.current;
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
+      const cfg = paramsRef.current;
+      if (!cfg.activeLoop) return;
 
-      // 1. 半透明渐隐拖尾 (Fluid Trail Fade)
-      ctx.fillStyle = "rgba(6, 9, 19, 0.14)";
+      const w = sizeRef.current.width;
+      const h = sizeRef.current.height;
+
+      // 拖尾衰减
+      ctx.fillStyle = "rgba(8, 12, 22, 0.14)";
       ctx.fillRect(0, 0, w, h);
 
-      // 2. 指针移动时生成流体丝与粒子
+      // 指针流体释放
       const p = pointerRef.current;
-      const currentColors = PALETTES[paletteIndex].colors;
+      const currentColors = PALETTES[cfg.paletteIndex].colors;
       const speed = Math.hypot(p.vx, p.vy);
 
-      if (p.isDown || speed > 1) {
-        const emitCount = p.isDown ? particleDensity * 2 : Math.min(particleDensity, Math.floor(speed * 0.8));
+      if (p.isDown || speed > 1.1) {
+        const emitCount = p.isDown
+          ? cfg.particleDensity * 2
+          : Math.min(cfg.particleDensity, Math.floor(speed * 0.8));
         for (let i = 0; i < emitCount; i++) {
           p.colorStep += 0.05;
           const colorIdx = Math.floor(p.colorStep) % currentColors.length;
           const spreadAngle = Math.random() * Math.PI * 2;
-          const spreadSpeed = Math.random() * (speed * 0.4 + 2);
+          const spreadSpeed = Math.random() * (speed * 0.38 + 2);
 
-          particlesRef.current.push({
-            x: p.x + (Math.random() - 0.5) * 16,
-            y: p.y + (Math.random() - 0.5) * 16,
-            vx: p.vx * 0.45 + Math.cos(spreadAngle) * spreadSpeed,
-            vy: p.vy * 0.45 + Math.sin(spreadAngle) * spreadSpeed,
+          pushParticleCapped({
+            x: p.x + (Math.random() - 0.5) * 14,
+            y: p.y + (Math.random() - 0.5) * 14,
+            vx: p.vx * 0.42 + Math.cos(spreadAngle) * spreadSpeed,
+            vy: p.vy * 0.42 + Math.sin(spreadAngle) * spreadSpeed,
             age: 0,
-            maxAge: Math.random() * 70 + 40,
-            size: Math.random() * 4 + 1.5,
+            maxAge: Math.random() * 72 + 40,
+            size: Math.random() * 3.8 + 1.4,
             color: currentColors[colorIdx],
           });
         }
       }
 
-      // 指针速度自然阻尼衰减
       p.vx *= 0.88;
       p.vy *= 0.88;
 
-      // 3. 逐粒子物理模拟与流体力场
+      // 物理更新 + O(1) swap-pop 清理死亡粒子
       const particles = particlesRef.current;
       ctx.globalCompositeOperation = "lighter";
+      const motionFactor = cfg.reduceMotion ? 0.45 : 1;
 
-      for (let i = particles.length - 1; i >= 0; i--) {
+      let i = 0;
+      while (i < particles.length) {
         const pt = particles[i];
         pt.age++;
 
         if (pt.age >= pt.maxAge) {
-          particles.splice(i, 1);
+          particles[i] = particles[particles.length - 1];
+          particles.pop();
           continue;
         }
 
-        // 简化的涡度速度场 (Vorticity curl)
-        const curlX = Math.sin(pt.y * 0.015) * vorticityStrength;
-        const curlY = Math.cos(pt.x * 0.015) * vorticityStrength;
-        pt.vx = (pt.vx + curlX * 0.15) * viscosity;
-        pt.vy = (pt.vy + curlY * 0.15) * viscosity;
+        const curlX = Math.sin(pt.y * 0.015) * cfg.vorticityStrength * motionFactor;
+        const curlY = Math.cos(pt.x * 0.015) * cfg.vorticityStrength * motionFactor;
+        pt.vx = (pt.vx + curlX * 0.15) * cfg.viscosity;
+        pt.vy = (pt.vy + curlY * 0.15) * cfg.viscosity;
 
         pt.x += pt.vx;
         pt.y += pt.vy;
 
-        // 边界弹性反弹
-        if (pt.x < 0) { pt.x = 0; pt.vx *= -0.7; }
-        if (pt.x > w) { pt.x = w; pt.vx *= -0.7; }
-        if (pt.y < 0) { pt.y = 0; pt.vy *= -0.7; }
-        if (pt.y > h) { pt.y = h; pt.vy *= -0.7; }
+        if (pt.x < 0) {
+          pt.x = 0;
+          pt.vx *= -0.7;
+        } else if (pt.x > w) {
+          pt.x = w;
+          pt.vx *= -0.7;
+        }
+        if (pt.y < 0) {
+          pt.y = 0;
+          pt.vy *= -0.7;
+        } else if (pt.y > h) {
+          pt.y = h;
+          pt.vy *= -0.7;
+        }
 
-        // 渲染发光流体粒子
         const lifeRatio = 1 - pt.age / pt.maxAge;
-        const currentRadius = pt.size * lifeRatio;
+        const radius = Math.max(0.5, pt.size * lifeRatio);
 
         ctx.fillStyle = pt.color;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, Math.max(0.5, currentRadius), 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // 粒子连线 (当两粒子足够接近时产生丝状发光连接)
-        if (i > 0 && i % 3 === 0) {
+        if (i > 0 && i % 4 === 0) {
           const prevPt = particles[i - 1];
           const distSq = (pt.x - prevPt.x) ** 2 + (pt.y - prevPt.y) ** 2;
-          if (distSq < 1600) {
+          if (distSq < 1500) {
             ctx.strokeStyle = pt.color;
-            ctx.lineWidth = lifeRatio * 1.5;
+            ctx.lineWidth = lifeRatio * 1.3;
             ctx.beginPath();
             ctx.moveTo(pt.x, pt.y);
             ctx.lineTo(prevPt.x, prevPt.y);
             ctx.stroke();
           }
         }
+        i++;
       }
 
       ctx.globalCompositeOperation = "source-over";
 
-      // 4. 计算 FPS
       frameCount++;
       const now = performance.now();
       if (now - lastFpsTime >= 1000) {
@@ -271,9 +366,8 @@ export function FluidLab() {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resizeCanvas);
     };
-  }, [viscosity, particleDensity, vorticityStrength, paletteIndex]);
+  }, [pushParticleCapped]);
 
-  // 事件监听：鼠标与多点触控
   const handlePointerDown = (e: React.PointerEvent) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -308,9 +402,12 @@ export function FluidLab() {
   return (
     <div
       ref={containerRef}
-      className={`relative w-full overflow-hidden select-none touch-none bg-[#060913] ${
-        isFullscreen ? "fixed inset-0 z-50 h-screen" : "h-[calc(100vh-64px)] min-h-[640px] rounded-2xl border border-slate-800 shadow-2xl"
-      }`}
+      className={cn(
+        "relative w-full overflow-hidden select-none touch-none bg-[#080c16]",
+        isFullscreen
+          ? "fixed inset-0 z-50 h-screen"
+          : "h-[540px] sm:h-[600px] lg:h-[640px] rounded-[24px] border border-[var(--border-subtle)] shadow-[var(--shadow-panel)]"
+      )}
     >
       <canvas
         ref={canvasRef}
@@ -318,56 +415,64 @@ export function FluidLab() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className="w-full h-full cursor-crosshair"
+        className="w-full h-full cursor-crosshair block"
       />
 
-      {/* 顶部极客状态与控制栏 */}
-      <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+      {/* 顶部极简玻璃控制条 */}
+      <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto">
-          <Link
+          <HoverPrefetchLink
             href="/experiments"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-slate-200 hover:text-white hover:border-cyan-500/50 text-xs font-medium shadow-lg transition-all"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white hover:border-sky-400/50 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>实验室门户</span>
-          </Link>
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">实验室</span>
+          </HoverPrefetchLink>
 
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 text-cyan-400 text-xs font-mono shadow-lg">
-            <Sparkles className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
-            <span className="font-semibold text-slate-200">FLUID PHYS-LAB</span>
-            <span className="text-[#A1A1AA]">|</span>
-            <span>{fps} FPS</span>
-            <span className="text-[#A1A1AA]">|</span>
-            <span>{activeParticles.toLocaleString()} 粒子</span>
+          <div className="inline-flex items-center gap-2 rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 px-3.5 py-1.5 text-xs font-mono text-sky-300">
+            <Sparkles className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+            <span className="tabular-nums">{isPaused ? "PAUSED" : `${fps} FPS`}</span>
+            <span className="text-white/25">|</span>
+            <span className="tabular-nums text-slate-200">{activeParticles.toLocaleString()} 粒子</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pointer-events-auto">
-          {/* 特效快捷按钮 */}
+        <div className="flex items-center gap-1.5 pointer-events-auto">
           <button
             type="button"
             onClick={triggerVortexBurst}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 text-xs shadow-lg transition-all cursor-pointer"
-            title="激发中心旋涡能量爆发"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-amber-200 hover:border-amber-400/40 transition-colors cursor-pointer"
+            title="中心涡流爆发"
           >
-            <Flame className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">漩涡爆发</span>
+            <Flame className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+            <span className="hidden md:inline">中心涡流</span>
           </button>
 
           <button
             type="button"
             onClick={triggerAntiGravity}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 text-xs shadow-lg transition-all cursor-pointer"
-            title="反重力粒子升腾喷涌"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-sky-200 hover:border-sky-400/40 transition-colors cursor-pointer"
+            title="底部反重力升腾"
           >
-            <Zap className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden sm:inline">反重力升腾</span>
+            <Zap className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+            <span className="hidden md:inline">反重力升腾</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsPaused((v) => !v)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 text-slate-200 hover:text-white transition-colors cursor-pointer"
+            aria-label={isPaused ? "恢复流体模拟" : "暂停流体模拟"}
+            title={isPaused ? "继续" : "暂停"}
+          >
+            {isPaused ? <Play className="w-3.5 h-3.5 text-emerald-400" /> : <Pause className="w-3.5 h-3.5" />}
           </button>
 
           <button
             type="button"
             onClick={clearCanvas}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-slate-300 hover:text-white hover:border-cyan-500/50 shadow-lg transition-all cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 text-slate-200 hover:text-white transition-colors cursor-pointer"
+            aria-label="清空画布"
             title="清空画布"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -376,7 +481,8 @@ export function FluidLab() {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-slate-300 hover:text-white hover:border-cyan-500/50 shadow-lg transition-all cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/75 backdrop-blur-md border border-white/12 text-slate-200 hover:text-white transition-colors cursor-pointer"
+            aria-label={isFullscreen ? "退出全屏" : "全屏展示"}
             title="全屏切换"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -384,63 +490,78 @@ export function FluidLab() {
 
           <button
             type="button"
-            onClick={() => setShowControls(!showControls)}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-cyan-500/20 backdrop-blur-md border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 shadow-lg transition-all cursor-pointer"
-            title="参数调优面板"
+            onClick={() => setShowControls((v) => !v)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full backdrop-blur-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+              showControls
+                ? "bg-sky-500/25 border-sky-400/50 text-sky-200"
+                : "bg-slate-900/75 border-white/12 text-slate-200 hover:text-white"
+            )}
+            aria-expanded={showControls}
+            aria-label="切换物理参数抽屉"
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">参数</span>
           </button>
         </div>
       </div>
 
-      {/* 底部引导提示条 */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] font-mono text-[#A1A1AA] shadow-xl">
-          <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
-          <span>在屏幕上长按并划动手指或鼠标即可激发流体波纹与丝绸光束</span>
+      {/* 底部操作提示 */}
+      <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none max-w-[92%]">
+        <div className="rounded-full bg-slate-950/75 backdrop-blur-md border border-white/10 px-4 py-1.5 text-[11px] text-slate-300 text-center truncate">
+          划动鼠标或指尖激发流体丝绸光带 · 调参过程画布零重置
         </div>
       </div>
 
-      {/* 右侧流体物理控制浮层 */}
+      {/* 可收起物理参数抽屉（调节任意滑块保持当前画布与粒子连续） */}
       {showControls && (
-        <div className="absolute top-16 right-4 z-20 w-72 rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 p-4 shadow-2xl text-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <Droplets className="w-3.5 h-3.5 text-cyan-400" />
-              流体力学调优
+        <aside className="absolute top-14 right-3.5 z-20 w-[calc(100%-1.75rem)] max-w-[290px] rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-white/12 p-4 shadow-2xl text-slate-200 space-y-4">
+          <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+            <span className="text-xs font-semibold text-white flex items-center gap-1.5">
+              <Droplets className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+              流体力学调参
             </span>
-            <span className="text-[10px] text-cyan-400 font-mono">NAVIER-STOKES</span>
+            <button
+              type="button"
+              onClick={() => setShowControls(false)}
+              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              aria-label="收起参数面板"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {/* 预设配色方案 */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-              <span>着色光谱</span>
-              <span className="text-cyan-400 font-mono">{PALETTES[paletteIndex].name}</span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-slate-400">艺术光谱</span>
+              <span className="text-sky-300 font-medium">{PALETTES[paletteIndex].name}</span>
             </div>
-            <div className="grid grid-cols-5 gap-1.5 pt-1">
+            <div className="grid grid-cols-5 gap-1.5">
               {PALETTES.map((pal, idx) => (
                 <button
                   key={pal.name}
                   type="button"
                   onClick={() => setPaletteIndex(idx)}
-                  className={`h-6 rounded-lg transition-all cursor-pointer border ${
-                    paletteIndex === idx ? "border-white scale-105 shadow-md" : "border-transparent opacity-60 hover:opacity-100"
-                  }`}
+                  className={cn(
+                    "h-7 rounded-lg transition-all cursor-pointer border",
+                    paletteIndex === idx
+                      ? "border-white scale-105 shadow-md"
+                      : "border-white/10 opacity-65 hover:opacity-100"
+                  )}
                   style={{
                     background: `linear-gradient(135deg, ${pal.colors[0]}, ${pal.colors[1]})`,
                   }}
-                  title={pal.name}
+                  title={`${pal.name}：${pal.desc}`}
+                  aria-label={`选择配色 ${pal.name}`}
                 />
               ))}
             </div>
           </div>
 
-          {/* 粘度/阻尼 */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-              <span>流体粘度阻尼</span>
-              <span className="font-mono text-cyan-400">{viscosity.toFixed(2)}</span>
+          <label className="block space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-slate-400">流体粘度阻尼</span>
+              <span className="font-mono text-sky-300 tabular-nums">{viscosity.toFixed(2)}</span>
             </div>
             <input
               type="range"
@@ -449,15 +570,14 @@ export function FluidLab() {
               step="0.01"
               value={viscosity}
               onChange={(e) => setViscosity(parseFloat(e.target.value))}
-              className="w-full accent-cyan-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+              className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
             />
-          </div>
+          </label>
 
-          {/* 涡流扰动强度 */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-              <span>卷吸与涡流强度</span>
-              <span className="font-mono text-cyan-400">{vorticityStrength.toFixed(1)}x</span>
+          <label className="block space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-slate-400">涡度旋流强度</span>
+              <span className="font-mono text-sky-300 tabular-nums">{vorticityStrength.toFixed(1)}×</span>
             </div>
             <input
               type="range"
@@ -466,15 +586,14 @@ export function FluidLab() {
               step="0.2"
               value={vorticityStrength}
               onChange={(e) => setVorticityStrength(parseFloat(e.target.value))}
-              className="w-full accent-cyan-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+              className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
             />
-          </div>
+          </label>
 
-          {/* 粒子喷涌密度 */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-              <span>喷涌发射密度</span>
-              <span className="font-mono text-cyan-400">{particleDensity}</span>
+          <label className="block space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-slate-400">喷涌发射密度</span>
+              <span className="font-mono text-sky-300 tabular-nums">{particleDensity}</span>
             </div>
             <input
               type="range"
@@ -483,10 +602,10 @@ export function FluidLab() {
               step="2"
               value={particleDensity}
               onChange={(e) => setParticleDensity(parseInt(e.target.value, 10))}
-              className="w-full accent-cyan-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+              className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
             />
-          </div>
-        </div>
+          </label>
+        </aside>
       )}
     </div>
   );

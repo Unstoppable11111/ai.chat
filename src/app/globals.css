@@ -9,36 +9,43 @@
 .light {
   color-scheme: light;
 
-  /* 1. Editorial Light-First Architectural Surfaces (Inherited & Refined from Main) */
-  --surface-canvas: #f7f7f5;
+  /* 1. Editorial Light-First Architectural Surfaces (V2.0 Refined) */
+  --surface-canvas: #f8f7f4;
+  --surface-ivory: #faf8f3;
   --surface-recessed: #efece6;
-  --surface-stone: #e7e3da;
+  --surface-stone: #e7e2d8;
   --surface-card: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-obsidian: #111318;
-  --surface-obsidian-soft: #1a1d24;
+  --surface-obsidian: #14161c;
+  --surface-obsidian-soft: #1b1f28;
+  --surface-ink-brown: #231e1a;
+  --surface-navy: #0c1322;
 
   /* 2. Typography Ink */
-  --text-primary: #111318;
+  --text-primary: #14161c;
   --text-secondary: #4b5262;
   --text-muted: #767e8f;
   --text-disabled: #a1a8b6;
 
   /* 3. Hairline Borders */
-  --border-subtle: rgba(17, 19, 24, 0.08);
-  --border-default: rgba(17, 19, 24, 0.13);
-  --border-hover: rgba(17, 19, 24, 0.25);
-  --border-active: rgba(17, 19, 24, 0.36);
+  --border-subtle: rgba(20, 22, 28, 0.08);
+  --border-default: rgba(20, 22, 28, 0.13);
+  --border-hover: rgba(20, 22, 28, 0.25);
+  --border-active: rgba(20, 22, 28, 0.36);
   --border-focus: rgba(11, 107, 203, 0.65);
 
-  /* 4. Brand & Editorial Accents */
-  --cta-primary-bg: #111318;
-  --cta-primary-fg: #f7f7f5;
+  /* 4. Brand, Metallic & Editorial Accents */
+  --cta-primary-bg: #14161c;
+  --cta-primary-fg: #f8f7f4;
   --cta-secondary-bg: #efece6;
   --accent-tech: #0b6bcb;
   --accent-cyan: #0ea5e9;
   --accent-amber: #b45309;
   --accent-violet: #6d28d9;
+  --accent-gold: #b08d57;
+  --accent-bronze: #8e6e46;
+  --accent-cinnabar: #b83b2e;
+  --accent-jade: #1f7a5c;
   --status-live: #15803d;
 
   /* 5. A-Share Quant Semantics (Strict Red-Up / Green-Down) */
@@ -114,12 +121,15 @@
 
   /* Refined Warm Charcoal Graphite (Never flat #000) */
   --surface-canvas: #101216;
+  --surface-ivory: #16181f;
   --surface-recessed: #161920;
   --surface-stone: #1d212a;
   --surface-card: #181b22;
   --surface-elevated: #20242d;
   --surface-obsidian: #0c0d11;
   --surface-obsidian-soft: #161920;
+  --surface-ink-brown: #1b1714;
+  --surface-navy: #090f1c;
 
   --text-primary: #f2f1ec;
   --text-secondary: #a4a8b3;
@@ -139,6 +149,10 @@
   --accent-cyan: #38bdf8;
   --accent-amber: #f59e0b;
   --accent-violet: #a78bfa;
+  --accent-gold: #d4b47a;
+  --accent-bronze: #b79362;
+  --accent-cinnabar: #e05a4d;
+  --accent-jade: #34d399;
   --status-live: #22c55e;
 
   --quant-up: #f43f5e;
@@ -406,10 +420,64 @@ img {
 }
 
 .obsidian-stage {
-  background: var(--surface-obsidian);
+  background: linear-gradient(155deg, #171a22 0%, #111319 100%);
   color: #f4f3ee;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(212, 180, 122, 0.16);
   box-shadow: var(--shadow-panel);
+}
+
+.surface-editorial {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-oriental {
+  background: var(--surface-ivory);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 24%, var(--border-subtle));
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-console {
+  background: var(--surface-navy);
+  color: #e6ecf5;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  box-shadow: var(--shadow-panel);
+}
+
+.btn-studio-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--cta-primary-bg);
+  color: var(--cta-primary-fg);
+  font-weight: 500;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-studio-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btn-studio-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-studio-secondary:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-recessed);
 }
 
 .editorial-pill {

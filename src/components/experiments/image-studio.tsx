@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Sparkles,
   Wand2,
@@ -11,7 +12,6 @@ import {
   RefreshCw,
   Sliders,
   Layers,
-  Zap,
   Cpu,
   Maximize2,
   X,
@@ -21,7 +21,9 @@ import {
   ShieldCheck,
   Eye,
   EyeOff,
+  RotateCcw,
 } from "lucide-react";
+import { fetchPublicJsonWithCache } from "@/lib/client-cache";
 
 interface GenerationHistoryItem {
   id: string;
@@ -45,24 +47,25 @@ const INSPIRATION_PROMPTS = [
 ];
 
 const STYLES = [
-  { id: "none", name: "原味", desc: "纯粹遵循" },
-  { id: "cinematic", name: "电影光影", desc: "大片色调" },
-  { id: "anime", name: "二次元", desc: "新海诚风" },
-  { id: "photorealistic", name: "超写实", desc: "85mm质感" },
-  { id: "cyberpunk", name: "赛博朋克", desc: "霓虹光影" },
-  { id: "fantasy", name: "史诗奇幻", desc: "魔幻粒子" },
-  { id: "ink", name: "国风水墨", desc: "诗意留白" },
+  { id: "none", name: "原味直出", desc: "忠实提示词", swatch: "from-stone-300 to-stone-500" },
+  { id: "cinematic", name: "电影光影", desc: "宽银幕色调", swatch: "from-amber-600 via-stone-800 to-cyan-700" },
+  { id: "anime", name: "新海诚二次元", desc: "通透晴空光影", swatch: "from-sky-400 via-indigo-400 to-rose-300" },
+  { id: "photorealistic", name: "85mm 超写实", desc: "物理质感景深", swatch: "from-neutral-600 via-stone-400 to-amber-200" },
+  { id: "cyberpunk", name: "赛博霓虹", desc: "冷青与洋红对撞", swatch: "from-cyan-400 via-blue-600 to-fuchsia-600" },
+  { id: "fantasy", name: "史诗奇幻", desc: "圣光与粒子氛围", swatch: "from-violet-500 via-purple-700 to-amber-400" },
+  { id: "ink", name: "东方水墨", desc: "宣纸留白意境", swatch: "from-[#e7e2d8] via-[#8e6e46] to-[#231e1a]" },
 ];
 
 const ASPECT_RATIOS = [
-  { id: "1:1", label: "1:1", name: "方形" },
-  { id: "16:9", label: "16:9", name: "宽屏" },
-  { id: "9:16", label: "9:16", name: "竖屏" },
-  { id: "4:3", label: "4:3", name: "经典" },
-  { id: "3:4", label: "3:4", name: "海报" },
+  { id: "1:1", label: "1:1", name: "正方", boxClass: "w-4 h-4" },
+  { id: "16:9", label: "16:9", name: "横幅", boxClass: "w-5 h-3" },
+  { id: "9:16", label: "9:16", name: "竖屏", boxClass: "w-3 h-5" },
+  { id: "4:3", label: "4:3", name: "标准", boxClass: "w-4 h-3" },
+  { id: "3:4", label: "3:4", name: "海报", boxClass: "w-3 h-4" },
 ];
 
 export function ImageStudio() {
+  const reduceMotion = useReducedMotion();
   const [prompt, setPrompt] = useState("");
   const [selectedStyle, setSelectedStyle] = useState("cinematic");
   const [selectedRatio, setSelectedRatio] = useState("1:1");
@@ -77,82 +80,76 @@ export function ImageStudio() {
   const [balancerStatus, setBalancerStatus] = useState<{
     cloudflareConfigured: boolean;
     pollinationsAvailable: boolean;
-    geminiConfigured?: boolean;
+    geminiConfigured: boolean;
   }>({ cloudflareConfigured: true, pollinationsAvailable: true, geminiConfigured: true });
 
-  // Cloudflare 凭据配置状态（支持本地存储与一键同步）
   const [cfAccountId, setCfAccountId] = useState("");
   const [cfApiToken, setCfApiToken] = useState("");
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [showToken, setShowToken] = useState(false);
   const [isSavingCreds, setIsSavingCreds] = useState(false);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState("");
+  const generateAbortRef = useRef<AbortController | null>(null);
 
-  // 初始化加载负载均衡健康状态与凭证自动同步（遵循 React 19 规范）
   useEffect(() => {
     let active = true;
     const initStudio = async () => {
       let currentId = "";
       let currentToken = "";
-
       try {
         currentId = localStorage.getItem("chen_cf_account_id") || "";
         currentToken = localStorage.getItem("chen_cf_api_token") || "";
-      } catch {
-        // 容错处理
-      }
+      } catch {}
 
       if (active) {
         setCfAccountId(currentId);
         setCfApiToken(currentToken);
       }
 
-      try {
-        const res = await fetch("/api-generate-image");
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!active) return;
+      const data = await fetchPublicJsonWithCache<{
+        success?: boolean;
+        status?: {
+          cloudflareConfigured?: boolean;
+          pollinationsAvailable?: boolean;
+          geminiConfigured?: boolean;
+        };
+      }>("/api-generate-image", 60_000, 5000);
 
-        if (data.success && data.status) {
-          const isConfigured = Boolean(data.status.cloudflareConfigured);
-          setBalancerStatus({
-            cloudflareConfigured: isConfigured,
-            pollinationsAvailable: Boolean(data.status.pollinationsAvailable),
+      if (!active || !data?.success || !data.status) return;
+
+      const isConfigured = Boolean(data.status.cloudflareConfigured);
+      setBalancerStatus({
+        cloudflareConfigured: isConfigured,
+        pollinationsAvailable: Boolean(data.status.pollinationsAvailable),
+        geminiConfigured: Boolean(data.status.geminiConfigured ?? true),
+      });
+
+      if (!isConfigured && currentId && currentToken) {
+        try {
+          const syncRes = await fetch("/api-generate-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "save-credentials",
+              cfAccountId: currentId,
+              cfApiToken: currentToken,
+            }),
           });
-
-          // 若服务端尚未读取到凭证，自动静默同步写入服务器运行时，实现 0 门槛开箱即用
-          if (!isConfigured && currentId && currentToken) {
-            try {
-              const syncRes = await fetch("/api-generate-image", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  action: "save-credentials",
-                  cfAccountId: currentId,
-                  cfApiToken: currentToken,
-                }),
-              });
-              const syncData = await syncRes.json();
-              if (syncData.success && active) {
-                setBalancerStatus((prev) => ({ ...prev, cloudflareConfigured: true }));
-              }
-            } catch {
-              // 静默容错
-            }
+          const syncData = await syncRes.json();
+          if (syncData.success && active) {
+            setBalancerStatus((prev) => ({ ...prev, cloudflareConfigured: true }));
           }
-        }
-      } catch {
-        // 忽略网络初始读取异常
+        } catch {}
       }
     };
 
     void initStudio();
     return () => {
       active = false;
+      generateAbortRef.current?.abort();
     };
   }, []);
 
-  // 生成中计时器（遵循 React 19 规范，严禁在 effect 主体中直接调用 setState）
   useEffect(() => {
     if (!isGenerating) return;
     const interval = setInterval(() => {
@@ -161,7 +158,6 @@ export function ImageStudio() {
     return () => clearInterval(interval);
   }, [isGenerating]);
 
-  // 手动保存凭据
   const handleSaveCredentials = async () => {
     if (!cfAccountId.trim() || !cfApiToken.trim()) {
       setErrorMsg("Cloudflare Account ID 与 API Token 不能为空。");
@@ -187,9 +183,7 @@ export function ImageStudio() {
       try {
         localStorage.setItem("chen_cf_account_id", cfAccountId.trim());
         localStorage.setItem("chen_cf_api_token", cfApiToken.trim());
-      } catch {
-        // 忽略
-      }
+      } catch {}
 
       setBalancerStatus((prev) => ({ ...prev, cloudflareConfigured: true }));
       setSaveSuccessMsg("凭证已成功保存并激活！");
@@ -198,8 +192,7 @@ export function ImageStudio() {
         setSaveSuccessMsg("");
       }, 1200);
     } catch (err: unknown) {
-      const error = err as Error;
-      setErrorMsg(error.message || "激活凭证失败");
+      setErrorMsg((err as Error).message || "激活凭证失败");
     } finally {
       setIsSavingCreds(false);
     }
@@ -215,9 +208,14 @@ export function ImageStudio() {
     setElapsedSeconds(0);
     setIsGenerating(true);
 
+    generateAbortRef.current?.abort();
+    const controller = new AbortController();
+    generateAbortRef.current = controller;
+
     try {
       const res = await fetch("/api-generate-image", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: finalPrompt,
@@ -243,14 +241,19 @@ export function ImageStudio() {
         aspectRatio: data.aspectRatio,
         durationMs: data.durationMs,
         failover: data.failover,
-        createdAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        createdAt: new Date().toLocaleTimeString("zh-CN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
       };
 
       setCurrentResult(item);
       setHistory((prev) => [item, ...prev.slice(0, 7)]);
     } catch (err: unknown) {
-      const error = err as Error;
-      setErrorMsg(error.message || "请求失败，所有生图通道暂时不可用。");
+      if ((err as Error).name !== "AbortError") {
+        setErrorMsg((err as Error).message || "请求失败，当前生成通道暂时不可用。");
+      }
     } finally {
       setIsGenerating(false);
     }
@@ -272,7 +275,7 @@ export function ImageStudio() {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = blobUrl;
-      a.download = `ai-art-${Date.now()}.jpg`;
+      a.download = `studio-art-${Date.now()}.jpg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -288,25 +291,24 @@ export function ImageStudio() {
   };
 
   return (
-    <div className="w-full">
-      {/* 左右对齐双栏工作台：采用同一高度弹性栅格，彻底避免左长右短 */}
+    <div className="w-full space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* 左侧：控制面板（统一在同一个现代玻璃态卡片中） */}
-        <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-white/10 dark:border-slate-800 bg-[#111114] dark:bg-slate-900/70 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow backdrop-blur-xl space-y-4">
-          <div className="space-y-4">
+        {/* 左侧 5 列：专业创意控制面板 */}
+        <div className="lg:col-span-5 flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6 shadow-[var(--shadow-soft)] space-y-5">
+          <div className="space-y-5">
             {/* 提示词输入区 */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[#E4E4E7] dark:text-slate-200 flex items-center gap-1.5">
-                  <Wand2 className="w-3.5 h-3.5 text-[#38BDF8] dark:text-purple-400" />
-                  <span>画面描述 (Prompt)</span>
+                <label className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Wand2 className="w-3.5 h-3.5 text-[var(--accent-violet)]" aria-hidden="true" />
+                  <span>视觉提示词 (Prompt)</span>
                 </label>
                 <button
                   type="button"
                   onClick={pickRandomInspiration}
-                  className="text-xs text-[#38BDF8] dark:text-purple-400 hover:text-[#38BDF8] dark:hover:text-purple-300 transition-colors flex items-center gap-1 font-semibold cursor-pointer"
+                  className="text-xs text-[var(--accent-tech)] hover:underline flex items-center gap-1 font-medium cursor-pointer"
                 >
-                  <Sparkles className="w-3 h-3" />
+                  <Sparkles className="w-3 h-3" aria-hidden="true" />
                   <span>随机灵感</span>
                 </button>
               </div>
@@ -315,25 +317,24 @@ export function ImageStudio() {
                 <textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="输入你想生成的画面场景，例如：赛博雨夜街头、白衣仙侠长老、深空星环巡洋舰..."
+                  placeholder="描述主体、光影氛围、材质细节与构图方式，例如：雨夜霓虹街景，电影感 35mm 逆光…"
                   rows={3}
                   maxLength={1000}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#0D0D10] dark:bg-slate-950/80 border border-white/10 dark:border-slate-800 text-[#F4F4F5] dark:text-slate-100 placeholder-slate-400 focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all resize-none shadow-2xs leading-relaxed"
+                  className="w-full px-3.5 py-3 text-sm rounded-2xl bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-violet)] focus:bg-[var(--surface-card)] focus:outline-none transition-colors resize-none leading-relaxed"
                 />
-                <div className="absolute right-3 bottom-2.5 text-[10px] text-[#A1A1AA] dark:text-[#A1A1AA] font-mono">
+                <span className="absolute right-3 bottom-2.5 text-[10px] text-[var(--text-muted)] font-mono">
                   {prompt.length}/1000
-                </div>
+                </span>
               </div>
 
-              {/* 紧凑快捷灵感药丸 */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span className="text-[10px] text-[#A1A1AA] font-medium">推荐:</span>
-                {["赛博雨夜", "戴森环", "白衣仙侠", "微距露珠", "水墨机甲"].map((kw, idx) => (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[var(--text-muted)]">快捷预设:</span>
+                {["赛博雨夜", "戴森环", "白衣仙侠", "水墨机甲", "微距露珠"].map((kw, idx) => (
                   <button
                     key={kw}
                     type="button"
                     onClick={() => setPrompt(INSPIRATION_PROMPTS[idx])}
-                    className="text-[11px] px-2 py-0.5 rounded-full bg-[#18181C] dark:bg-slate-800/70 hover:bg-[#38BDF8]/12 dark:hover:bg-purple-950/40 text-[#A1A1AA] dark:text-slate-300 hover:text-[#38BDF8] dark:hover:text-purple-300 border border-white/10 dark:border-slate-700/60 transition-colors cursor-pointer"
+                    className="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--surface-recessed)] hover:bg-[var(--surface-stone)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
                   >
                     {kw}
                   </button>
@@ -341,179 +342,163 @@ export function ImageStudio() {
               </div>
             </div>
 
-            {/* 艺术质感风格选择（紧凑 Pill 矩阵） */}
-            <div className="space-y-1.5 pt-1">
-              <label className="text-xs font-bold text-[#E4E4E7] dark:text-slate-200 flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#38BDF8] dark:text-purple-400" />
-                <span>艺术风格</span>
+            {/* 艺术风格视觉预览卡片 */}
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5 text-[var(--accent-violet)]" aria-hidden="true" />
+                <span>艺术风格视觉预设</span>
               </label>
-              <div className="grid grid-cols-4 sm:grid-cols-4 gap-1.5">
-                {STYLES.map((style) => (
-                  <button
-                    key={style.id}
-                    type="button"
-                    onClick={() => setSelectedStyle(style.id)}
-                    className={`px-2 py-1.5 rounded-xl border text-center transition-all cursor-pointer ${
-                      selectedStyle === style.id
-                        ? "bg-purple-600 text-white border-purple-600 font-semibold shadow-xs"
-                        : "bg-[#0D0D10] dark:bg-slate-950/60 border-white/10 dark:border-slate-800 text-[#A1A1AA] dark:text-[#A1A1AA] hover:text-[#F4F4F5] dark:hover:text-slate-200 hover:border-white/15"
-                    }`}
-                  >
-                    <div className="text-xs leading-none">{style.name}</div>
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3 gap-2">
+                {STYLES.map((style) => {
+                  const active = selectedStyle === style.id;
+                  return (
+                    <button
+                      key={style.id}
+                      type="button"
+                      onClick={() => setSelectedStyle(style.id)}
+                      className={`group flex items-center gap-2 rounded-xl border p-2 text-left transition-all cursor-pointer ${
+                        active
+                          ? "border-[var(--accent-violet)] bg-[var(--accent-violet)]/8 shadow-2xs"
+                          : "border-[var(--border-subtle)] bg-[var(--surface-recessed)] hover:border-[var(--border-hover)]"
+                      }`}
+                    >
+                      <span
+                        className={`h-7 w-7 shrink-0 rounded-lg bg-gradient-to-br ${style.swatch} border border-black/10`}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                          {style.name}
+                        </div>
+                        <div className="text-[10px] text-[var(--text-muted)] truncate">{style.desc}</div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* 画幅比例与通道策略（并排紧凑排版） */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              {/* 画幅比例 */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#E4E4E7] dark:text-slate-200 flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#38BDF8] dark:text-purple-400" />
-                  <span>画幅尺寸</span>
-                </label>
-                <div className="grid grid-cols-5 gap-1">
-                  {ASPECT_RATIOS.map((ratio) => (
+            {/* 画幅比例直观图示 */}
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[var(--accent-violet)]" aria-hidden="true" />
+                <span>画幅比例</span>
+              </label>
+              <div className="grid grid-cols-5 gap-1.5">
+                {ASPECT_RATIOS.map((ratio) => {
+                  const active = selectedRatio === ratio.id;
+                  return (
                     <button
                       key={ratio.id}
                       type="button"
                       onClick={() => setSelectedRatio(ratio.id)}
-                      className={`py-1.5 text-center rounded-lg border transition-all cursor-pointer ${
-                        selectedRatio === ratio.id
-                          ? "bg-purple-600 text-white border-purple-600 font-bold shadow-xs text-xs"
-                          : "bg-[#0D0D10] dark:bg-slate-950/60 border-white/10 dark:border-slate-800 text-[#A1A1AA] dark:text-[#A1A1AA] hover:border-white/15 text-xs"
+                      className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-xl border transition-all cursor-pointer ${
+                        active
+                          ? "border-[var(--accent-violet)] bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] font-semibold"
+                          : "border-[var(--border-subtle)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]"
                       }`}
                     >
-                      {ratio.label}
+                      <span
+                        className={`rounded-[3px] border ${
+                          active ? "border-current" : "border-[var(--text-muted)]"
+                        } ${ratio.boxClass}`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[11px] font-mono leading-none">{ratio.label}</span>
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* 调度通道策略 */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#E4E4E7] dark:text-slate-200 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-[#38BDF8] dark:text-purple-400" />
-                    <span>调度引擎</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowConfigModal(true)}
-                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded flex items-center gap-1 transition-all cursor-pointer ${
-                      balancerStatus.cloudflareConfigured
-                        ? "bg-emerald-500/10 text-[#10B981] dark:text-emerald-400 hover:bg-emerald-500/20"
-                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 font-bold animate-pulse"
-                    }`}
-                    title="点击配置 / 激活 Cloudflare 凭据"
-                  >
-                    <Key className="w-2.5 h-2.5" />
-                    <span>{balancerStatus.cloudflareConfigured ? "● 多通道就绪" : "● 待配CF (点击激活)"}</span>
-                  </button>
-                </label>
-                <div className="grid grid-cols-2 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedProvider("gemini");
-                      setErrorMsg("");
-                    }}
-                    className={`py-1 text-center rounded-lg border transition-all cursor-pointer ${
-                      selectedProvider === "gemini"
-                        ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-purple-600 font-bold shadow-xs text-xs"
-                        : "bg-[#38BDF8]/12 dark:bg-purple-950/30 border-[#38BDF8]/30 dark:border-purple-800 text-[#38BDF8] dark:text-purple-300 hover:border-purple-300 text-xs"
-                    }`}
-                    title="本站 AI 专线 (星绘引擎)"
-                  >
-                    本站专线 </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedProvider("auto");
-                      setErrorMsg("");
-                    }}
-                    className={`py-1 text-center rounded-lg border transition-all cursor-pointer ${
-                      selectedProvider === "auto"
-                        ? "bg-purple-600 text-white border-purple-600 font-bold shadow-xs text-xs"
-                        : "bg-[#0D0D10] dark:bg-slate-950/60 border-white/10 dark:border-slate-800 text-[#A1A1AA] dark:text-[#A1A1AA] hover:border-white/15 text-xs"
-                    }`}
-                  >
-                    智能均衡
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!balancerStatus.cloudflareConfigured) {
-                        setShowConfigModal(true);
-                      }
-                      setSelectedProvider("cloudflare");
-                    }}
-                    className={`py-1 text-center rounded-lg border transition-all cursor-pointer ${
-                      selectedProvider === "cloudflare"
-                        ? "bg-purple-600 text-white border-purple-600 font-bold shadow-xs text-xs"
-                        : !balancerStatus.cloudflareConfigured
-                        ? "bg-amber-500/5 border-amber-300 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 text-xs"
-                        : "bg-[#0D0D10] dark:bg-slate-950/60 border-white/10 dark:border-slate-800 text-[#A1A1AA] dark:text-[#A1A1AA] hover:border-white/15 text-xs"
-                    }`}
-                    title={balancerStatus.cloudflareConfigured ? "使用 Cloudflare 极速生成" : "点击一键激活 CF 专属凭据"}
-                  >
-                    仅 CF {!balancerStatus.cloudflareConfigured && ""}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedProvider("pollinations");
-                      setErrorMsg("");
-                    }}
-                    className={`py-1 text-center rounded-lg border transition-all cursor-pointer ${
-                      selectedProvider === "pollinations"
-                        ? "bg-purple-600 text-white border-purple-600 font-bold shadow-xs text-xs"
-                        : "bg-[#0D0D10] dark:bg-slate-950/60 border-white/10 dark:border-slate-800 text-[#A1A1AA] dark:text-[#A1A1AA] hover:border-white/15 text-xs"
-                    }`}
-                  >
-                    仅 FLUX
-                  </button>
-                </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* 每日配额与权限规则 */}
-            <div className="p-2.5 rounded-2xl bg-[#38BDF8]/12 dark:bg-purple-950/20 border border-[#38BDF8]/30 dark:border-purple-800/40 flex items-center justify-between gap-2 text-xs">
-              <span className="flex items-center gap-1.5 text-[#38BDF8] dark:text-purple-300 text-[11px]">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-500 shrink-0" />
-                <span>每日生成配额：每人每日 3 张（超管 chen 享有不限量特权）</span>
-              </span>
-              <span className="text-[10px] text-[#38BDF8] dark:text-purple-400 font-mono font-medium shrink-0">0点重置</span>
-            </div>
-
-            {/* 当服务端尚未就绪时显示轻量激活浮条 */}
-            {!balancerStatus.cloudflareConfigured && (
-              <div className="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between gap-2 text-xs">
-                <span className="flex items-center gap-1.5 text-[#F59E0B] dark:text-amber-300 text-[11px]">
-                  <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>已预填您的 Cloudflare 凭证，点击一键激活</span>
+            {/* 多通道调度状态与引擎选择 */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Cpu className="w-3.5 h-3.5 text-[var(--accent-violet)]" aria-hidden="true" />
+                  <span>生图推理通道</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowConfigModal(true)}
-                  className="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] shrink-0 cursor-pointer shadow-xs transition-colors"
+                  className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border flex items-center gap-1 transition cursor-pointer ${
+                    balancerStatus.cloudflareConfigured
+                      ? "border-[var(--accent-jade)]/30 bg-[var(--accent-jade)]/10 text-[var(--accent-jade)]"
+                      : "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                  }`}
                 >
-                  一键激活
+                  <Key className="w-3 h-3" aria-hidden="true" />
+                  <span>
+                    {balancerStatus.cloudflareConfigured ? "CF + FLUX 双通道就绪" : "配置 CF 凭据"}
+                  </span>
                 </button>
               </div>
-            )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { id: "gemini", label: "本站星绘专线", ready: balancerStatus.geminiConfigured },
+                    { id: "auto", label: "双通道智能均衡", ready: true },
+                    { id: "cloudflare", label: "Cloudflare Workers AI", ready: balancerStatus.cloudflareConfigured },
+                    { id: "pollinations", label: "Pollinations FLUX", ready: balancerStatus.pollinationsAvailable },
+                  ] as const
+                ).map((prov) => {
+                  const active = selectedProvider === prov.id;
+                  return (
+                    <button
+                      key={prov.id}
+                      type="button"
+                      onClick={() => {
+                        if (prov.id === "cloudflare" && !balancerStatus.cloudflareConfigured) {
+                          setShowConfigModal(true);
+                        }
+                        setSelectedProvider(prov.id);
+                        setErrorMsg("");
+                      }}
+                      className={`flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl border text-xs transition cursor-pointer ${
+                        active
+                          ? "border-[var(--accent-violet)] bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] font-semibold"
+                          : "border-[var(--border-subtle)] bg-[var(--surface-recessed)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]"
+                      }`}
+                    >
+                      <span className="truncate">{prov.label}</span>
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                          prov.ready ? "bg-emerald-400" : "bg-amber-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl bg-[var(--surface-recessed)] border border-[var(--border-subtle)] px-3 py-2 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent-jade)] shrink-0" aria-hidden="true" />
+                  <span>每日生成配额：每人每日 3 张（站长不限量）</span>
+                </span>
+                <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">0 点重置</span>
+              </div>
+            </div>
           </div>
 
-          {/* 底部：错误提示与提交生成按钮 */}
-          <div className="space-y-3 pt-2">
+          {/* 错误与提交按钮 */}
+          <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-[#F43F5E] dark:text-red-400 text-xs flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                <span className="leading-snug">{errorMsg}</span>
+              <div className="p-3 rounded-2xl bg-[var(--quant-up)]/10 border border-[var(--quant-up)]/30 text-[var(--quant-up)] text-xs flex items-center justify-between gap-3">
+                <div className="flex items-start gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span className="leading-snug">{errorMsg}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleGenerate()}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--cta-primary-bg)] px-3 py-1 text-[11px] font-medium text-[var(--cta-primary-fg)] cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  <span>重试</span>
+                </button>
               </div>
             )}
 
@@ -521,153 +506,165 @@ export function ImageStudio() {
               type="button"
               disabled={isGenerating || !prompt.trim()}
               onClick={() => void handleGenerate()}
-              className={`w-full py-3.5 px-6 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all ${
-                isGenerating || !prompt.trim()
-                  ? "bg-[#18181C] dark:bg-slate-800 text-[#A1A1AA] dark:text-[#A1A1AA] cursor-not-allowed"
-                  : "bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-500 hover:via-indigo-500 hover:to-pink-500 text-white shadow-purple-500/20 hover:shadow-purple-500/30 cursor-pointer active:scale-[0.99]"
-              }`}
+              className="btn-studio-primary w-full py-3.5 px-6 text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shadow-[var(--shadow-soft)]"
             >
               {isGenerating ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-white" />
-                  <span>正在神经渲染中... ({elapsedSeconds}s)</span>
+                  <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>正在调度神经渲染… ({elapsedSeconds}s)</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>立即生成高精视觉画面</span>
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <span>生成高精视觉作品</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* 右侧：画布监视与画廊输出区（高度与左侧完全对齐） */}
-        <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-white/10 dark:border-slate-800 bg-[#111114] dark:bg-slate-900/70 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow backdrop-blur-xl">
-          {/* 核心画布展示区 */}
-          <div className="relative flex-1 min-h-[360px] sm:min-h-[420px] rounded-2xl bg-slate-950/90 border border-white/10 flex flex-col justify-center items-center overflow-hidden p-3">
-            {isGenerating ? (
-              <div className="flex flex-col items-center justify-center p-8 text-center space-y-4">
-                <div className="relative">
-                  <div className="w-16 h-16 rounded-full border-4 border-purple-500/20 border-t-purple-500 animate-spin" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Sparkles className="w-6 h-6 text-purple-400 animate-pulse" />
+        {/* 右侧 7 列：视觉主体作品画布与画廊 */}
+        <div className="lg:col-span-7 flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-ivory)] p-5 sm:p-6 shadow-[var(--shadow-soft)]">
+          <div className="relative flex-1 min-h-[380px] sm:min-h-[460px] rounded-[18px] bg-[#13161f] border border-white/10 flex flex-col justify-center items-center overflow-hidden p-3 sm:p-4">
+            <AnimatePresence mode="wait">
+              {isGenerating ? (
+                <motion.div
+                  key="generating"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  className="flex flex-col items-center justify-center p-8 text-center space-y-4 text-white"
+                >
+                  <div className="relative">
+                    <div className="w-16 h-16 rounded-full border-2 border-white/15 border-t-[#a78bfa] animate-spin" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Sparkles className="w-6 h-6 text-[#d4b47a]" aria-hidden="true" />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">正在调度 AI 渲染引擎</h3>
-                  <p className="text-xs text-[#A1A1AA] mt-1 max-w-xs">
-                    {selectedProvider === "gemini"
-                      ? "本站专线 星绘引擎 引擎高精渲染中..."
-                      : selectedProvider === "cloudflare"
-                      ? "Cloudflare Workers AI 专属节点极速生成..."
-                      : selectedProvider === "pollinations"
-                      ? "Pollinations FLUX.1 引擎多步降噪推理..."
-                      : "多通道智能均衡调度中，全速神经运算..."}
-                  </p>
-                </div>
-                <div className="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-mono text-purple-300">
-                  耗时: {elapsedSeconds} 秒
-                </div>
-              </div>
-            ) : currentResult ? (
-              <div className="relative w-full h-full flex flex-col justify-between items-center group">
-                {/* 图像容器 */}
-                <div className="relative w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl">
-                  <Image
-                    src={currentResult.url}
-                    alt={currentResult.prompt}
-                    width={1024}
-                    height={1024}
-                    unoptimized
-                    priority
-                    className="max-h-[380px] w-auto max-w-full object-contain rounded-xl transition-transform duration-300 group-]"
-                  />
-                  {/* 全屏放大按钮 */}
-                  <button
-                    type="button"
-                    onClick={() => setPreviewModalUrl(currentResult.url)}
-                    className="absolute top-2.5 right-2.5 p-2 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                    title="全屏查看原图"
-                  >
-                    <Maximize2 className="w-4 h-4" />
-                  </button>
-                </div>
+                  <div>
+                    <h3 className="text-base font-semibold">正在执行多通道神经渲染</h3>
+                    <p className="text-xs text-slate-300 mt-1 max-w-xs">
+                      {selectedProvider === "gemini"
+                        ? "本站星绘专线正在构图渲染…"
+                        : selectedProvider === "cloudflare"
+                        ? "Cloudflare Workers AI 正在生成…"
+                        : selectedProvider === "pollinations"
+                        ? "Pollinations FLUX.1 正在多步降噪…"
+                        : "智能均衡调度器正在择优渲染…"}
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-mono text-[#d4b47a] tabular-nums">
+                    已耗时 {elapsedSeconds}s
+                  </span>
+                </motion.div>
+              ) : currentResult ? (
+                <motion.div
+                  key={currentResult.id}
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="relative w-full h-full flex flex-col justify-between items-center group"
+                >
+                  <div className="relative w-full flex-1 min-h-[320px] flex items-center justify-center overflow-hidden rounded-xl">
+                    <Image
+                      src={currentResult.url}
+                      alt={currentResult.prompt}
+                      width={1024}
+                      height={1024}
+                      unoptimized
+                      priority
+                      className="max-h-[420px] w-auto max-w-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.01]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPreviewModalUrl(currentResult.url)}
+                      className="absolute top-3 right-3 p-2.5 rounded-full bg-black/65 hover:bg-black/85 text-white backdrop-blur-md border border-white/15 transition cursor-pointer"
+                      title="放大查看原图"
+                      aria-label="放大查看原图"
+                    >
+                      <Maximize2 className="w-4 h-4" />
+                    </button>
+                  </div>
 
-                {/* 悬浮/底栏操作栏 */}
-                <div className="w-full mt-3 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[11px] font-medium flex items-center gap-1">
-                      <Zap className="w-3 h-3 text-purple-400" />
-                      {currentResult.provider === "gemini"
-                        ? "本站 星绘 "
-                        : currentResult.provider === "cloudflare"
-                        ? "Cloudflare AI"
-                        : "Pollinations"}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#A1A1AA]">
-                      {(currentResult.durationMs / 1000).toFixed(1)}s
-                    </span>
-                    {currentResult.failover && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
-                        容灾切换
+                  <div className="w-full mt-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/10 text-xs text-slate-200">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#d4b47a] font-medium">
+                        {currentResult.provider === "gemini"
+                          ? "本站星绘专线"
+                          : currentResult.provider === "cloudflare"
+                          ? "Cloudflare AI"
+                          : "Pollinations FLUX"}
                       </span>
-                    )}
-                  </div>
+                      <span className="font-mono text-slate-300 tabular-nums">
+                        {(currentResult.durationMs / 1000).toFixed(1)}s · {currentResult.aspectRatio}
+                      </span>
+                      {currentResult.failover && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px]">
+                          已触发自动容灾切换
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handleCopyLink}
-                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center gap-1 cursor-pointer text-xs"
-                    >
-                      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copied ? "已复制" : "复制"}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDownload()}
-                      className="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium transition-colors flex items-center gap-1 shadow-xs cursor-pointer text-xs"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>下载原图</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleCopyLink}
+                        className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1 cursor-pointer"
+                      >
+                        {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copied ? "已复制" : "复制链接"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDownload()}
+                        className="px-3.5 py-1 rounded-full bg-[#f5f3ed] hover:bg-white text-[#13161f] font-semibold transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>下载原图</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center p-8 text-center text-[#A1A1AA] space-y-2.5">
-                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-                  <Sparkles className="w-7 h-7 text-purple-400" />
-                </div>
-                <div className="text-sm font-semibold text-slate-200">画面就绪中</div>
-                <p className="text-xs text-[#A1A1AA] max-w-xs leading-relaxed">
-                  在左侧输入或点击「随机灵感」，轻触「立即生成」即可在右侧实时预览 FLUX 级艺术画作。
-                </p>
-              </div>
-            )}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="empty"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex flex-col items-center justify-center p-8 text-center text-slate-300 space-y-3"
+                >
+                  <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
+                    <Sparkles className="w-7 h-7 text-[#d4b47a]" aria-hidden="true" />
+                  </div>
+                  <div className="text-sm font-semibold text-white">创意画布已就绪</div>
+                  <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
+                    在左侧选择艺术风格与画幅比例，输入画面描述或使用「随机灵感」，生成结果将在此画廊舞台高清呈现。
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          {/* 会话历史缩略条（位于卡片最底部，紧凑优雅） */}
+          {/* 历史生成作品画廊胶片条 */}
           {history.length > 0 && (
-            <div className="mt-4 pt-3 border-t border-white/10 dark:border-slate-800">
-              <div className="flex items-center justify-between text-[11px] text-[#A1A1AA] mb-2 font-medium">
-                <span className="flex items-center gap-1">
-                  <History className="w-3.5 h-3.5 text-purple-500" />
-                  <span>最近生成 ({history.length})</span>
+            <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] mb-2.5">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <History className="w-3.5 h-3.5 text-[var(--accent-violet)]" aria-hidden="true" />
+                  <span>本次会话作品画廊 ({history.length})</span>
                 </span>
-                <span className="text-[10px]">点击切换比对</span>
+                <span className="text-[11px] text-[var(--text-muted)]">点击缩略图切换检视</span>
               </div>
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
                 {history.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setCurrentResult(item)}
-                    className={`relative shrink-0 w-12 h-12 rounded-xl overflow-hidden border transition-all cursor-pointer ${
+                    className={`relative aspect-square rounded-xl overflow-hidden border transition-all cursor-pointer ${
                       currentResult?.id === item.id
-                        ? "border-purple-600 ring-2 ring-purple-500/40 scale-105"
-                        : "border-white/10 dark:border-slate-800 hover:border-purple-400 opacity-80 hover:opacity-100"
+                        ? "border-[var(--accent-violet)] ring-2 ring-[var(--accent-violet)]/35 scale-[1.03]"
+                        : "border-[var(--border-subtle)] hover:border-[var(--border-hover)] opacity-80 hover:opacity-100"
                     }`}
                   >
                     <Image
@@ -676,6 +673,7 @@ export function ImageStudio() {
                       fill
                       unoptimized
                       className="object-cover"
+                      sizes="80px"
                     />
                   </button>
                 ))}
@@ -686,149 +684,157 @@ export function ImageStudio() {
       </div>
 
       {/* 全屏放大 Modal */}
-      {previewModalUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setPreviewModalUrl(null)}
-        >
-          <div className="relative max-w-5xl max-h-[90vh] w-full flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setPreviewModalUrl(null)}
-              className="absolute -top-12 right-0 p-2 text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <div className="relative w-full max-h-[85vh] aspect-square flex items-center justify-center">
-              <Image
-                src={previewModalUrl}
-                alt="AI Art Preview"
-                fill
-                unoptimized
-                className="object-contain rounded-2xl shadow-2xl"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Cloudflare Workers AI 凭证一键配置与激活 Modal */}
-      {showConfigModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowConfigModal(false)}
-        >
-          <div
-            className="relative max-w-md w-full rounded-3xl bg-[#111114] dark:bg-slate-900 border border-white/10 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-[#F4F4F5] dark:text-slate-100"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {previewModalUrl && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={() => setPreviewModalUrl(null)}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-2xl bg-purple-500/10 text-[#38BDF8] dark:text-purple-400">
-                  <Key className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold">Cloudflare Workers AI 凭证</h3>
-                  <p className="text-[11px] text-[#A1A1AA]">接入 FLUX.1 Schnell 极速出图引擎</p>
-                </div>
-              </div>
+            <div className="relative max-w-5xl max-h-[90vh] w-full flex items-center justify-center">
               <button
                 type="button"
-                onClick={() => setShowConfigModal(false)}
-                className="p-1.5 rounded-xl text-[#A1A1AA] hover:text-[#D4D4D8] dark:hover:text-slate-200 hover:bg-[#18181C] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                onClick={() => setPreviewModalUrl(null)}
+                aria-label="关闭大图预览"
+                className="absolute -top-12 right-0 p-2 text-slate-300 hover:text-white transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-6 h-6" />
               </button>
-            </div>
-
-            <div className="space-y-3.5">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#D4D4D8] dark:text-slate-300">
-                  Account ID
-                </label>
-                <input
-                  type="text"
-                  value={cfAccountId}
-                  onChange={(e) => setCfAccountId(e.target.value)}
-                  placeholder="例如: 812d4f91a75d..."
-                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-[#0D0D10] dark:bg-slate-950 border border-white/10 dark:border-slate-800 font-mono text-[#E4E4E7] dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-purple-500"
+              <div className="relative w-full max-h-[85vh] aspect-square flex items-center justify-center">
+                <Image
+                  src={previewModalUrl}
+                  alt="AI 视觉生成大图"
+                  fill
+                  unoptimized
+                  className="object-contain rounded-2xl shadow-2xl"
                 />
               </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#D4D4D8] dark:text-slate-300">
-                  API Token
-                </label>
-                <div className="relative">
+      {/* Cloudflare Workers AI 凭证弹窗 */}
+      <AnimatePresence>
+        {showConfigModal && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowConfigModal(false)}
+          >
+            <div
+              className="relative max-w-md w-full rounded-[24px] bg-[var(--surface-card)] border border-[var(--border-default)] p-6 shadow-[var(--shadow-lift)] space-y-4 text-[var(--text-primary)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2.5 rounded-2xl bg-[var(--accent-violet)]/10 text-[var(--accent-violet)]">
+                    <Key className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold">Cloudflare Workers AI 凭证</h3>
+                    <p className="text-[11px] text-[var(--text-muted)]">接入 FLUX.1 Schnell 极速出图引擎</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowConfigModal(false)}
+                  aria-label="关闭配置弹窗"
+                  className="p-1.5 rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-recessed)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-[var(--text-secondary)]">Account ID</label>
                   <input
-                    type={showToken ? "text" : "password"}
-                    value={cfApiToken}
-                    onChange={(e) => setCfApiToken(e.target.value)}
-                    placeholder="输入 Cloudflare Workers AI Token (例如: cfut_...)"
-                    className="w-full px-3.5 py-2 pr-9 text-xs rounded-xl bg-[#0D0D10] dark:bg-slate-950 border border-white/10 dark:border-slate-800 font-mono text-[#E4E4E7] dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-[#38BDF8] focus:border-purple-500"
+                    type="text"
+                    value={cfAccountId}
+                    onChange={(e) => setCfAccountId(e.target.value)}
+                    placeholder="例如: 812d4f91a75d..."
+                    className="w-full px-3.5 py-2 text-xs rounded-xl bg-[var(--surface-recessed)] border border-[var(--border-default)] font-mono text-[var(--text-primary)] focus:border-[var(--accent-violet)] focus:outline-none"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowToken(!showToken)}
-                    className="absolute right-2.5 top-2.5 text-[#A1A1AA] hover:text-[#A1A1AA] dark:hover:text-slate-200 cursor-pointer"
-                  >
-                    {showToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
                 </div>
-              </div>
 
-              <div className="p-3.5 rounded-2xl bg-purple-500/5 border border-purple-500/10 text-[11px] text-[#A1A1AA] dark:text-[#A1A1AA] space-y-1 leading-relaxed">
-                <div className="flex items-center gap-1.5 font-medium text-[#38BDF8] dark:text-purple-400">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>零终端交互 · 安全写入服务器运行时</span>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-[var(--text-secondary)]">API Token</label>
+                  <div className="relative">
+                    <input
+                      type={showToken ? "text" : "password"}
+                      value={cfApiToken}
+                      onChange={(e) => setCfApiToken(e.target.value)}
+                      placeholder="输入 Cloudflare Workers AI Token (例如: cfut_...)"
+                      className="w-full px-3.5 py-2 pr-9 text-xs rounded-xl bg-[var(--surface-recessed)] border border-[var(--border-default)] font-mono text-[var(--text-primary)] focus:border-[var(--accent-violet)] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowToken(!showToken)}
+                      className="absolute right-2.5 top-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {showToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
                 </div>
-                <p>
-                  填入您的 Cloudflare Workers AI 专属凭据（Account ID 与 API Token）。点击保存后将直接同步至服务器运行时与本地缓存，小说工作流与生图实验室即刻可用，无需登录 SSH 终端！
-                </p>
-              </div>
 
-              {saveSuccessMsg && (
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[#10B981] dark:text-emerald-400 text-xs flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>{saveSuccessMsg}</span>
+                <div className="p-3.5 rounded-2xl bg-[var(--surface-recessed)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] space-y-1 leading-relaxed">
+                  <div className="flex items-center gap-1.5 font-medium text-[var(--accent-violet)]">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>安全写入服务器运行时并同步至本地缓存</span>
+                  </div>
+                  <p>
+                    填入您的 Cloudflare Workers AI Account ID 与 API Token，保存后即可在生图工坊与小说工作流中即时调用。
+                  </p>
                 </div>
-              )}
-            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => setShowConfigModal(false)}
-                className="px-3.5 py-2 rounded-xl text-xs text-[#A1A1AA] hover:bg-[#18181C] dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={isSavingCreds}
-                onClick={() => void handleSaveCredentials()}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-xs"
-              >
-                {isSavingCreds ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>正在激活...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>保存并激活凭证</span>
-                  </>
+                {saveSuccessMsg && (
+                  <div className="p-2.5 rounded-xl bg-[var(--accent-jade)]/12 border border-[var(--accent-jade)]/30 text-[var(--accent-jade)] text-xs flex items-center gap-2">
+                    <Check className="w-4 h-4 shrink-0" />
+                    <span>{saveSuccessMsg}</span>
+                  </div>
                 )}
-              </button>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onClick={() => setShowConfigModal(false)}
+                  className="px-3.5 py-2 rounded-full text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-recessed)] cursor-pointer"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingCreds}
+                  onClick={() => void handleSaveCredentials()}
+                  className="btn-studio-primary px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingCreds ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>正在激活…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>保存并激活凭证</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

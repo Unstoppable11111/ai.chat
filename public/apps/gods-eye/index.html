@@ -197,19 +197,23 @@
       #title-bar .subtitle { display: none; }
       #title-bar img { width: 22px; height: 22px; }
 
-      #search-bar { top: 8px; width: calc(100% - 140px); max-width: none; left: auto; right: 8px; transform: none; }
+      #search-bar { top: 8px; width: calc(100% - 16px); max-width: none; left: 8px; right: 8px; transform: none; }
       #quick-locations { top: 52px; left: 8px; right: 8px; transform: none; max-width: none; }
 
-      #layer-panel { top: auto; bottom: 60px; right: 8px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); padding-bottom: calc(8px + var(--safe-bottom)); }
-      .layer-btn { padding: 6px 10px; font-size: 11px; }
+      #layer-panel { top: auto; bottom: 58px; right: 8px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); padding: 6px; }
+      .layer-btn { padding: 5px 9px; font-size: 11px; }
 
-      #cam-controls { right: 8px; top: auto; bottom: 130px; transform: none; flex-direction: row; padding-bottom: var(--safe-bottom); }
-      .cam-btn { width: 36px; height: 36px; font-size: 14px; }
+      #cam-controls { right: 8px; top: auto; bottom: 110px; transform: none; flex-direction: row; padding-bottom: var(--safe-bottom); }
+      .cam-btn { width: 34px; height: 34px; font-size: 13px; }
 
-      #telemetry { bottom: 8px; left: 8px; right: 8px; min-width: auto; font-size: 11px; padding: 10px 12px; padding-bottom: calc(10px + var(--safe-bottom)); }
+      #telemetry { bottom: 8px; left: 8px; right: auto; min-width: 185px; font-size: 11px; padding: 8px 10px; padding-bottom: calc(8px + var(--safe-bottom)); }
 
       #lighting-badge { display: none; }
     }
+
+    body.embed-mode #title-bar { display: none !important; }
+    body.embed-mode #search-bar { top: 12px; }
+    body.embed-mode #quick-locations { top: 58px; }
 
     @media (max-width: 480px) {
       #title-bar h1 span { display: none; }
@@ -356,6 +360,11 @@
     var lightingEnabled = false;
     var viewer, scene, globe;
 
+    // ── Embed Mode Check ────────────────────────────────
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.body.classList.add('embed-mode');
+    }
+
     // ── Initialize Viewer ───────────────────────────────
     function initViewer() {
       viewer = new Cesium.Viewer('cesiumContainer', {
@@ -373,9 +382,10 @@
         selectionIndicator: false,
         shadows: false,
         shouldAnimate: false,
-        msaaSamples: 4,
+        msaaSamples: 2,
         useBrowserRecommendedResolution: false,
-        requestRenderMode: false
+        requestRenderMode: true,
+        maximumRenderTimeChange: 0.5
       });
 
       scene = viewer.scene;
@@ -383,13 +393,13 @@
 
       // ── HiDPI / Retina rendering ──────────────────────
       var dpr = window.devicePixelRatio || 1;
-      viewer.resolutionScale = Math.min(dpr, 2.0);
+      viewer.resolutionScale = Math.min(dpr, 1.5);
 
       // ── Globe quality settings ────────────────────────
-      globe.maximumScreenSpaceError = 1.5;
-      globe.preloadAncestors = true;
-      globe.preloadSiblings = true;
-      globe.tileCacheSize = 200;
+      globe.maximumScreenSpaceError = 1.6;
+      globe.preloadAncestors = false;
+      globe.preloadSiblings = false;
+      globe.tileCacheSize = 150;
 
       // ── Atmosphere & sky ──────────────────────────────
       scene.skyAtmosphere.show = true;
@@ -420,14 +430,13 @@
       scene.camera.changed.addEventListener(updateTelemetry);
       scene.camera.percentageChanged = 0.01;
 
-      // ── Remove loading ────────────────────────────────
-      setTimeout(function() {
-        document.getElementById('loading-overlay').classList.add('hidden');
-        setTimeout(function() {
-          var overlay = document.getElementById('loading-overlay');
-          if (overlay) overlay.remove();
-        }, 700);
-      }, 1500);
+      // ── Remove loading immediately once viewer initialized ──
+      var overlay = document.getElementById('loading-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        setTimeout(function() { if (overlay) overlay.remove(); }, 350);
+      }
+      scene.requestRender();
     }
 
     // ── Add / Switch Imagery Layer ──────────────────────
@@ -438,6 +447,7 @@
       var provider = imageryProviders[layerKey]();
       viewer.imageryLayers.addImageryProvider(provider);
       currentLayer = layerKey;
+      scene.requestRender();
     }
 
     // ── Telemetry Update ────────────────────────────────
