@@ -154,10 +154,9 @@ export function InteractivePlaygroundsHub() {
     <section className="mb-12 space-y-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--accent-tech)] uppercase tracking-wider mb-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>PLAYABLE LABS // 9 款高互动极客实验矩阵</span>
-          </div>
+          <p className="font-mono text-xs text-[var(--text-muted)] uppercase tracking-[0.18em] mb-1.5">
+            Interactive Playgrounds · 9 项可交互实验
+          </p>
           <h2 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
             高可玩性互动工坊
           </h2>

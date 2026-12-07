@@ -2,9 +2,9 @@
 
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 
-export type StudioTheme = "dark" | "light";
+export type StudioTheme = "light" | "dark";
 
-const STORAGE_KEY = "chen-studio-theme";
+const STORAGE_KEY = "chen-studio-appearance";
 const THEME_EVENT = "chen-studio-theme-change";
 
 interface ThemeContextValue {
@@ -14,7 +14,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
 });
@@ -29,12 +29,12 @@ function subscribeTheme(callback: () => void) {
 }
 
 function getClientTheme(): StudioTheme {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.classList.contains("light") ? "light" : "dark";
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 function getServerTheme(): StudioTheme {
-  return "dark";
+  return "light";
 }
 
 export function applyThemeClass(next: StudioTheme) {

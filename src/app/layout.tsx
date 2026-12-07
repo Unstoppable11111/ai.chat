@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AnimatedBackground } from "@/components/shared/animated-background";
@@ -27,11 +27,19 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const editorialSerif = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-editorial-serif",
+  display: "swap",
+});
+
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    var saved = localStorage.getItem("chen-studio-theme");
-    var theme = saved === "light" ? "light" : "dark";
+    var saved = localStorage.getItem("chen-studio-appearance");
+    var theme = saved === "dark" ? "dark" : "light";
     var root = document.documentElement;
     root.classList.remove("dark", "light");
     root.classList.add(theme);
@@ -84,13 +92,13 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${editorialSerif.variable} light h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full bg-[var(--surface-canvas)] text-[var(--text-primary)] selection:bg-[#22d3ee]/25 selection:text-[var(--text-primary)]">
+      <body className="min-h-full bg-[var(--surface-canvas)] text-[var(--text-primary)] selection:bg-[#0B6BCB]/15 selection:text-[var(--text-primary)]">
         <ThemeProvider>
           <AuthProvider>
             <ChatProvider>
@@ -99,7 +107,7 @@ export default function RootLayout({
               <InteractiveEffects />
               <div className="relative z-10 flex min-h-screen flex-col">
                 <SiteHeader />
-                <main className="flex-1 pt-16 sm:pt-20">{children}</main>
+                <main className="flex-1 pt-16 sm:pt-[72px]">{children}</main>
                 <SiteFooter />
               </div>
               <ChatWidget />

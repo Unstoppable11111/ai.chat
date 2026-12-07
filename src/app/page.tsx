@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { HeroSection } from "@/components/home/hero-section";
-import { StudioBentoHub } from "@/components/home/studio-bento-hub";
+import { EditorialHero } from "@/components/home/editorial/editorial-hero";
+import { FeaturedProducts } from "@/components/home/editorial/featured-products";
+import { SelectedProjects } from "@/components/home/editorial/selected-projects";
+import { EngineeringJournal } from "@/components/home/editorial/engineering-journal";
+import { StudioAboutContact } from "@/components/home/editorial/studio-about-contact";
 import { PageIntro } from "@/components/shared/page-intro";
-import { promptLibrary } from "@/data/site";
 import {
   listPublishedPostSummaries,
   postListItem,
@@ -23,15 +25,14 @@ export default async function HomePage() {
     listPublishedPostSummaries("experiments"),
   ]);
 
-  const buildLogs = buildLogPosts.slice(0, 4).map(postListItem);
+  const buildLogs = buildLogPosts.slice(0, 5).map(postListItem);
   const newsList = newsPosts.slice(0, 3).map(postListItem);
   const projects = projectPosts.slice(0, 3).map(projectListItem);
-  const prompts = promptLibrary.slice(0, 4);
 
   return (
-    <div className="page-flow pb-10 overflow-x-clip">
+    <div className="page-flow overflow-x-clip">
       <PageIntro>
-        <HeroSection
+        <EditorialHero
           stats={{
             buildLogCount: buildLogPosts.length,
             projectCount: projectPosts.length,
@@ -39,12 +40,10 @@ export default async function HomePage() {
             newsCount: newsPosts.length,
           }}
         />
-        <StudioBentoHub
-          buildLogs={buildLogs}
-          newsList={newsList}
-          projects={projects}
-          prompts={prompts}
-        />
+        <FeaturedProducts />
+        <SelectedProjects items={projects} />
+        <EngineeringJournal buildLogs={buildLogs} newsList={newsList} />
+        <StudioAboutContact />
       </PageIntro>
     </div>
   );

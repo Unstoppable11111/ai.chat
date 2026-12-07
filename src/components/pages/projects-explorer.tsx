@@ -32,18 +32,15 @@ export function ProjectsExplorer({ items }: ProjectsExplorerProps) {
     <div className="space-y-6">
       <div className="glass-panel p-5 sm:p-6 rounded-[12px] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--accent-tech)] font-semibold uppercase tracking-wider">
-            <FolderGit2 className="w-4 h-4" />
-            <span>PROJECT REPOSITORY // ARCHIVE MATRIX</span>
+          <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-muted)] uppercase tracking-[0.16em]">
+            <FolderGit2 className="w-4 h-4 text-[var(--accent-tech)]" aria-hidden="true" />
+            <span>项目归档检索</span>
           </div>
 
           <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)] tabular-nums">
-            <span className="flex items-center gap-1.5 text-[var(--text-primary)] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
-              <span>TOTAL: {items.length}</span>
-            </span>
-            <span className="text-[var(--border-default)]">|</span>
-            <span>FILTERED: {filteredItems.length}</span>
+            <span>共 {items.length} 项</span>
+            <span className="text-[var(--border-default)]">·</span>
+            <span>当前展示 {filteredItems.length}</span>
           </div>
         </div>
 

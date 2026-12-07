@@ -7,6 +7,7 @@ import { ArrowUpRight, Clock, Eye, Heart } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { BuildLogEntry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { resolveJournalCover } from "@/lib/editorial-media";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 interface ModernBlogCardProps {
@@ -23,7 +24,8 @@ export function ModernBlogCard({
   const viewsCount = item.views ?? 0;
   const likesCount = item.likes ?? 0;
   const minutes = item.readingMinutes ?? 5;
-  const [imgSrc, setImgSrc] = useState(item.cover || "/images/placeholders/panel-1.svg");
+  const resolvedCover = resolveJournalCover(item.cover, item.tags, item.title);
+  const [imgSrc, setImgSrc] = useState(resolvedCover);
 
   return (
     <motion.div
@@ -42,7 +44,7 @@ export function ModernBlogCard({
               alt={item.title}
               fill
               unoptimized
-              onError={() => setImgSrc("/images/placeholders/panel-1.svg")}
+              onError={() => setImgSrc("/images/blog-covers/enterprise-rag.webp")}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
