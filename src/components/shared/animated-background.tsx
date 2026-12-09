@@ -9,7 +9,8 @@ export function AnimatedBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[var(--surface-canvas)] transition-colors duration-300"
+      className="pointer-events-none fixed inset-0 left-0 right-0 -z-20 overflow-hidden bg-[var(--surface-canvas)] transition-colors duration-300"
+      style={{ contain: "layout style paint" }}
     >
       {/* Top daylight & warm ivory ambient washes */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_45%_at_18%_0%,rgba(14,165,233,0.055),transparent_70%),radial-gradient(ellipse_60%_45%_at_86%_8%,rgba(180,83,9,0.04),transparent_68%),radial-gradient(ellipse_80%_40%_at_50%_100%,rgba(11,107,203,0.035),transparent_72%)] dark:bg-[radial-gradient(ellipse_75%_45%_at_18%_0%,rgba(56,189,248,0.06),transparent_70%),radial-gradient(ellipse_60%_45%_at_86%_8%,rgba(245,158,11,0.035),transparent_68%)]" />

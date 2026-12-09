@@ -19,12 +19,14 @@ const geistSans = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans",
   display: "swap",
+  adjustFontFallback: true,
 });
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
   display: "swap",
+  adjustFontFallback: true,
 });
 
 const editorialSerif = Newsreader({
@@ -33,6 +35,7 @@ const editorialSerif = Newsreader({
   style: ["normal", "italic"],
   variable: "--font-editorial-serif",
   display: "swap",
+  adjustFontFallback: true,
 });
 
 const THEME_INIT_SCRIPT = `
@@ -107,7 +110,7 @@ export default function RootLayout({
               <InteractiveEffects />
               <div className="relative z-10 flex min-h-screen flex-col">
                 <SiteHeader />
-                <main className="flex-1 pt-16 sm:pt-[72px]">{children}</main>
+                <main className="flex-1 min-h-[calc(100dvh-4.5rem)] pt-16 sm:pt-[72px]">{children}</main>
                 <SiteFooter />
               </div>
               <ChatWidget />

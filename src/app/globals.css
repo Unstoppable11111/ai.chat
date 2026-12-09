@@ -290,6 +290,7 @@
 html {
   max-width: 100%;
   overflow-x: clip;
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
 }
 

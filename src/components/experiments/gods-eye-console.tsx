@@ -12,8 +12,9 @@ import {
   Satellite,
   Compass,
   Navigation,
+  Play,
+  ShieldCheck,
 } from "lucide-react";
-import { useInViewport } from "@/components/motion/studio-motion";
 
 interface GodsEyeConsoleProps {
   initialUrl?: string;
@@ -28,22 +29,15 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
   const targetUrl = defaultUrl;
   const reduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useInViewport(containerRef, "200px");
 
-  // 延迟加载 Cesium：确保首屏渲染先完成且进入视口后再加载 5.4MB Cesium 资源
-  const [shouldMountIframe, setShouldMountIframe] = useState(false);
+  // 严格按需门控：用户明确点击「启动 3D 空间引擎」后才挂载 iframe 并请求 Cesium.js 与卫星瓦片
+  const [engineState, setEngineState] = useState<"idle" | "loading" | "ready">("idle");
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
   const [showTips, setShowTips] = useState(false);
 
-  useEffect(() => {
-    if (!inView || shouldMountIframe) return;
-    const timer = window.setTimeout(() => {
-      setShouldMountIframe(true);
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [inView, shouldMountIframe]);
+  const shouldMountIframe = engineState !== "idle";
+  const isLoading = engineState === "loading";
 
   const toggleFullscreen = async () => {
     if (!containerRef.current) return;
@@ -70,9 +64,13 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
     };
   }, []);
 
+  const handleLaunch = () => {
+    if (engineState !== "idle") return;
+    setEngineState("loading");
+  };
+
   const handleReload = () => {
-    setIsLoading(true);
-    setShouldMountIframe(true);
+    setEngineState("loading");
     setIframeKey((prev) => prev + 1);
   };
 
@@ -200,8 +198,101 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
       </AnimatePresence>
 
       {/* 3D 地球主体视窗 */}
-      <div className="relative flex-1 bg-[#080d1a]">
-        {(!shouldMountIframe || isLoading) && (
+      <div className="relative flex-1 bg-[#080d1a] overflow-hidden">
+        {/* 初始高质量静态地球封面（零 Cesium / 零瓦片预加载） */}
+        {engineState === "idle" && (
+          <div className="relative flex h-full w-full flex-col items-center justify-center px-5 py-8 text-center">
+            {/* 深空坐标网格与极光辉光背景 */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 50% 44%, rgba(56,189,248,0.16), transparent 54%), radial-gradient(circle at 72% 24%, rgba(212,180,122,0.10), transparent 42%), linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px)",
+                backgroundSize: "100% 100%, 100% 100%, 40px 40px, 40px 40px",
+              }}
+            />
+
+            <div className="relative z-10 flex max-w-xl flex-col items-center">
+              {/* 矢量三维经纬地球仪与轨道环 */}
+              <div className="relative mb-5 flex h-44 w-44 sm:h-52 sm:w-52 items-center justify-center">
+                <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="godsEyeStaticAtmosphere" cx="45%" cy="40%" r="55%">
+                      <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
+                      <stop offset="65%" stopColor="#0284c7" stopOpacity="0.12" />
+                      <stop offset="100%" stopColor="#080d1a" stopOpacity="0" />
+                    </radialGradient>
+                    <linearGradient id="godsEyeOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.7" />
+                      <stop offset="50%" stopColor="#d4b47a" stopOpacity="0.65" />
+                      <stop offset="100%" stopColor="#34d399" stopOpacity="0.4" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="120" cy="120" r="98" fill="url(#godsEyeStaticAtmosphere)" />
+                  <circle cx="120" cy="120" r="82" fill="rgba(9,17,34,0.72)" stroke="rgba(56,189,248,0.45)" strokeWidth="1.2" />
+                  <ellipse cx="120" cy="120" rx="82" ry="26" fill="none" stroke="rgba(56,189,248,0.28)" strokeWidth="1" />
+                  <ellipse cx="120" cy="120" rx="82" ry="54" fill="none" stroke="rgba(56,189,248,0.18)" strokeWidth="0.9" />
+                  <ellipse cx="120" cy="120" rx="28" ry="82" fill="none" stroke="rgba(56,189,248,0.26)" strokeWidth="1" />
+                  <ellipse cx="120" cy="120" rx="58" ry="82" fill="none" stroke="rgba(56,189,248,0.18)" strokeWidth="0.9" />
+                  <line x1="38" y1="120" x2="202" y2="120" stroke="rgba(186,230,253,0.2)" strokeWidth="0.9" />
+                  <line x1="120" y1="38" x2="120" y2="202" stroke="rgba(186,230,253,0.2)" strokeWidth="0.9" />
+                  <ellipse
+                    cx="120"
+                    cy="120"
+                    rx="106"
+                    ry="38"
+                    transform="rotate(-22 120 120)"
+                    fill="none"
+                    stroke="url(#godsEyeOrbitGrad)"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 4"
+                  />
+                  {/* 焦点坐标点 */}
+                  <circle cx="152" cy="96" r="4" fill="#d4b47a" />
+                  <circle cx="152" cy="96" r="9" fill="none" stroke="rgba(212,180,122,0.45)" strokeWidth="1" />
+                  <circle cx="86" cy="108" r="3" fill="#38bdf8" />
+                  <circle cx="138" cy="144" r="2.8" fill="#34d399" />
+                </svg>
+                <span className="absolute -bottom-1 rounded-full border border-sky-400/30 bg-[#0d1527]/90 px-2.5 py-0.5 font-mono text-[10px] text-sky-300">
+                  CESIUM 3D · STANDBY
+                </span>
+              </div>
+
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-white">
+                全球空间数字孪生地球 · 按需装载引擎
+              </h2>
+              <p className="mt-2 max-w-md text-xs sm:text-[13px] leading-relaxed text-slate-300">
+                为保证首屏极速开启，Cesium 3D 核心引擎（约 1.7 MB）与 4K 卫星遥感瓦片已延迟就绪，仅在您点击启动后加载。
+              </p>
+
+              {/* 影像源预览胶囊 */}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-mono text-slate-300">
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">Bing 4K 航拍</span>
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">Esri 全球遥感</span>
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">高德卫星</span>
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">国家天地图</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleLaunch}
+                className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-sky-400 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_8px_30px_rgba(56,189,248,0.35)] hover:bg-sky-300 active:scale-[0.99] transition cursor-pointer"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                <span>启动 3D 空间引擎</span>
+              </button>
+
+              <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                <span>启动后保留全部图层切换、全球地名搜索与全屏遥测功能</span>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* 点击启动后挂载加载遮罩直至 iframe 就绪 */}
+        {isLoading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090f1c] z-20 text-center px-4">
             <div className="relative mb-4 flex h-20 w-20 items-center justify-center">
               <svg viewBox="0 0 80 80" className="h-20 w-20" aria-hidden="true">
@@ -212,7 +303,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
               <div className="absolute h-8 w-8 rounded-full border-2 border-sky-400/30 border-t-sky-300 animate-spin" />
             </div>
             <p className="text-sm font-semibold text-white">
-              {shouldMountIframe ? "正在载入 Cesium 3D 卫星地球…" : "空间视窗已就绪，正在延迟挂载三维引擎…"}
+              正在载入 Cesium 3D 卫星地球…
             </p>
             <p className="mt-1 text-xs text-slate-400">
               正在按需连接多源 4K 遥感瓦片与空间坐标系
@@ -225,7 +316,7 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
             key={iframeKey}
             src={targetUrl}
             className="h-full w-full border-0"
-            onLoad={() => setIsLoading(false)}
+            onLoad={() => setEngineState("ready")}
             allow="fullscreen; geolocation"
             title="God's Eye View 3D Globe"
           />
@@ -235,7 +326,21 @@ export function GodsEyeConsole({ initialUrl }: GodsEyeConsoleProps) {
       {/* 简洁底部状态条 */}
       <div className="flex items-center justify-between border-t border-white/10 bg-[#080d1a] px-4 py-1.5 text-[11px] font-mono text-slate-400 shrink-0 z-10">
         <span className="truncate">CHEN TECH STUDIO · 3D SPATIAL TWIN · 114.05°E 22.54°N</span>
-        <span className="hidden sm:inline text-emerald-400 shrink-0">● 按需渲染引擎已启用</span>
+        <span
+          className={`hidden sm:inline shrink-0 ${
+            engineState === "ready"
+              ? "text-emerald-400"
+              : engineState === "loading"
+              ? "text-sky-300"
+              : "text-slate-300"
+          }`}
+        >
+          {engineState === "ready"
+            ? "● 按需渲染引擎运行中"
+            : engineState === "loading"
+            ? "◌ 正在挂载三维引擎…"
+            : "○ 待机封面（零额外资源加载）"}
+        </span>
       </div>
     </div>
   );

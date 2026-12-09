@@ -242,8 +242,14 @@ export function AnimatedMetric({
     });
   }, [reduceMotion, springVal, suffix]);
 
+  const reservedCh = Math.max(1, String(value).length + suffix.length);
+
   return (
-    <span ref={ref} className={cn("tabular-nums", className)}>
+    <span
+      ref={ref}
+      className={cn("inline-block text-right tabular-nums", className)}
+      style={{ minWidth: `${reservedCh}ch` }}
+    >
       {value}
       {suffix}
     </span>

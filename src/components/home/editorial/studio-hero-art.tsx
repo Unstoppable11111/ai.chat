@@ -101,7 +101,7 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
           }}
         />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           {activeLens.id === "studio" && (
             <motion.div
               key="studio"

@@ -22,7 +22,13 @@ const CAPABILITIES = [
   "全栈工程实践",
 ] as const;
 
-export function EditorialHero({ stats }: { stats: HeroStats }) {
+export function EditorialHero({
+  stats,
+  statsSlot,
+}: {
+  stats?: HeroStats;
+  statsSlot?: React.ReactNode;
+}) {
   const [pulse, setPulse] = useState<PublicMarketPulse | null>(null);
   const reduceMotion = useReducedMotion();
 
@@ -122,31 +128,33 @@ export function EditorialHero({ stats }: { stats: HeroStats }) {
           </div>
 
           {/* Quiet Colophon Stats with Scroll-Triggered Number Ticker */}
-          <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-muted)]">
-            <HoverPrefetchLink href="/build-log" className="hover:text-[var(--text-primary)] transition-colors">
-              <AnimatedMetric
-                value={stats.buildLogCount}
-                className="font-mono font-semibold text-[var(--text-primary)]"
-              />{" "}
-              篇技术白皮书
-            </HoverPrefetchLink>
-            <span aria-hidden="true" className="opacity-35">·</span>
-            <HoverPrefetchLink href="/projects" className="hover:text-[var(--text-primary)] transition-colors">
-              <AnimatedMetric
-                value={stats.projectCount}
-                className="font-mono font-semibold text-[var(--text-primary)]"
-              />{" "}
-              项精选作品
-            </HoverPrefetchLink>
-            <span aria-hidden="true" className="opacity-35">·</span>
-            <HoverPrefetchLink href="/experiments" className="hover:text-[var(--text-primary)] transition-colors">
-              <AnimatedMetric
-                value={Math.max(stats.experimentCount, 9)}
-                className="font-mono font-semibold text-[var(--text-primary)]"
-              />{" "}
-              项创意实验
-            </HoverPrefetchLink>
-          </div>
+          {statsSlot ?? (stats ? (
+            <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-muted)]">
+              <HoverPrefetchLink href="/build-log" className="hover:text-[var(--text-primary)] transition-colors">
+                <AnimatedMetric
+                  value={stats.buildLogCount}
+                  className="font-mono font-semibold text-[var(--text-primary)]"
+                />{" "}
+                篇技术白皮书
+              </HoverPrefetchLink>
+              <span aria-hidden="true" className="opacity-35">·</span>
+              <HoverPrefetchLink href="/projects" className="hover:text-[var(--text-primary)] transition-colors">
+                <AnimatedMetric
+                  value={stats.projectCount}
+                  className="font-mono font-semibold text-[var(--text-primary)]"
+                />{" "}
+                项精选作品
+              </HoverPrefetchLink>
+              <span aria-hidden="true" className="opacity-35">·</span>
+              <HoverPrefetchLink href="/experiments" className="hover:text-[var(--text-primary)] transition-colors">
+                <AnimatedMetric
+                  value={Math.max(stats.experimentCount, 9)}
+                  className="font-mono font-semibold text-[var(--text-primary)]"
+                />{" "}
+                项创意实验
+              </HoverPrefetchLink>
+            </div>
+          ) : null)}
         </motion.div>
 
         {/* Right 7 Cols: Bespoke Orbital & Studio Showcase Art */}
