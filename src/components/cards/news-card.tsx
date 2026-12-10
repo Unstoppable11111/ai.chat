@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import type { BuildLogEntry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { resolveJournalCover } from "@/lib/editorial-media";
@@ -25,8 +26,9 @@ export function NewsCard({
     return (
       <motion.div
         className="group"
-        whileHover={reduceMotion ? undefined : { y: -4 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        whileHover={reduceMotion ? undefined : { y: -3 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.994 }}
+        transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
       >
         <Link
           href={`/news/${item.slug}`}
@@ -38,7 +40,7 @@ export function NewsCard({
                 src={coverSrc}
                 alt={item.title}
                 fill
-                unoptimized
+                loading="lazy"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
@@ -80,8 +82,9 @@ export function NewsCard({
   return (
     <motion.div
       className="group h-full"
-      whileHover={reduceMotion ? undefined : { y: -4 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
     >
       <SpotlightCard className="glass-panel block h-full overflow-hidden rounded-[22px]">
         <Link href={`/news/${item.slug}`} className="flex h-full flex-col">
@@ -90,7 +93,7 @@ export function NewsCard({
               src={coverSrc}
               alt={item.title}
               fill
-              unoptimized
+              loading="lazy"
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, 50vw"
             />

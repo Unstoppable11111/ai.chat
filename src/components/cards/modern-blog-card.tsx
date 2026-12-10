@@ -5,6 +5,7 @@ import Image from "next/image";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import { ArrowUpRight, Clock, Eye, Heart } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import type { BuildLogEntry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { resolveJournalCover } from "@/lib/editorial-media";
@@ -30,8 +31,9 @@ export function ModernBlogCard({
   return (
     <motion.div
       className="group h-full flex flex-col"
-      whileHover={reduceMotion ? undefined : { y: -4 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
     >
       <SpotlightCard className="glass-panel flex flex-col h-full overflow-hidden rounded-[20px]">
         <HoverPrefetchLink

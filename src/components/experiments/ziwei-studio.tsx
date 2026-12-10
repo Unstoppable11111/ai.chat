@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -189,6 +191,7 @@ export function ZiweiStudio() {
   const { isAuthenticated, openAuthModal } = useAuth();
   const { history, save: saveHistory, remove: removeHistory, clear: clearHistory } = useHistory();
 
+  const reduceMotion = useReducedMotion();
   const [mainTab, setMainTab] = useState<MainTab>("chart");
   const [formA, setFormA] = useState<BirthFormState>(DEFAULT_FORM_A);
   const [shichenBranchA, setShichenBranchA] = useState<number>(5);
@@ -603,14 +606,24 @@ export function ZiweiStudio() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMainTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                className={`relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#d4b47a] text-[#1c1610] font-semibold shadow-sm"
+                    ? "text-[#1c1610] font-semibold"
                     : "text-[#e5ded2] hover:bg-white/10"
                 }`}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{tab.label}</span>
+                {active && !reduceMotion && (
+                  <motion.span
+                    layoutId="ziwei-main-tab-pill"
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
+                    className="absolute inset-0 rounded-full bg-[#d4b47a] shadow-sm"
+                  />
+                )}
+                {active && reduceMotion && (
+                  <span className="absolute inset-0 rounded-full bg-[#d4b47a] shadow-sm" />
+                )}
+                <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}

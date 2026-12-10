@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import type { BuildLogEntry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
@@ -22,8 +23,9 @@ export function BuildLogCard({
     return (
       <motion.div
         className="group"
-        whileHover={reduceMotion ? undefined : { y: -4 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        whileHover={reduceMotion ? undefined : { y: -3 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.994 }}
+        transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
       >
         <Link
           href={`/build-log/${item.slug}`}
@@ -93,8 +95,9 @@ export function BuildLogCard({
   return (
     <motion.div
       className="group h-full"
-      whileHover={reduceMotion ? undefined : { y: -4 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
     >
       <Link
         href={`/build-log/${item.slug}`}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import {
   Activity,
   ArrowDownRight,
@@ -118,6 +120,7 @@ export default function MarketDashboardPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [tradingStatus, setTradingStatus] = useState<AShareTradingStatus>({
     isTrading: false,
@@ -420,14 +423,24 @@ export default function MarketDashboardPage() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id as MainTab)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+                className={`relative flex items-center gap-2 px-3.5 py-2 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                   isActive
-                    ? "bg-[var(--surface-elevated)] text-[var(--text-primary)] border-[var(--border-hover)]"
+                    ? "text-[var(--text-primary)] border-[var(--border-hover)]"
                     : "bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--surface-recessed)]"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[var(--accent-tech)]" : "text-[var(--text-secondary)]"}`} aria-hidden="true" />
-                <span>{tab.label}</span>
+                {isActive && !reduceMotion && (
+                  <motion.span
+                    layoutId="market-tab-indicator"
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
+                    className="absolute inset-0 rounded-[6px] bg-[var(--surface-elevated)] shadow-[var(--shadow-soft)]"
+                  />
+                )}
+                {isActive && reduceMotion && (
+                  <span className="absolute inset-0 rounded-[6px] bg-[var(--surface-elevated)]" />
+                )}
+                <Icon className={`relative z-10 w-3.5 h-3.5 ${isActive ? "text-[var(--accent-tech)]" : "text-[var(--text-secondary)]"}`} aria-hidden="true" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}

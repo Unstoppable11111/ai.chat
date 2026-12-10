@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/shared/breadcrumbs";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
+import { MotionSection } from "@/components/motion/studio-motion";
 import { cn } from "@/lib/utils";
 
 export type ExperimentTheme =
@@ -186,7 +187,8 @@ export function ExperimentPageFrame({
 
   return (
     <div className={cn("container-shell page-flow pt-6 pb-20", s.wrapper)}>
-      <header className={cn(s.headerSurface, "mb-7")}>
+      <MotionSection profile={theme === "oriental" ? "oriental" : "lab"} distance={8}>
+        <header className={cn(s.headerSurface, "mb-7")}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <Breadcrumbs items={breadcrumbs} dark={s.darkBreadcrumbs} />
           <HoverPrefetchLink
@@ -248,7 +250,8 @@ export function ExperimentPageFrame({
             </div>
           )}
         </div>
-      </header>
+        </header>
+      </MotionSection>
 
       <div>{children}</div>
     </div>

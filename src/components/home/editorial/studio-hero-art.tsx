@@ -5,7 +5,8 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Compass, Film, Layers, TrendingUp } from "lucide-react";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
-import { useInViewport, usePageVisible } from "@/components/motion/studio-motion";
+import { useInViewport, useIsCoarsePointer, usePageVisible } from "@/components/motion/studio-motion";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import type { PublicMarketPulse } from "@/lib/client-cache";
 
 const HERO_LENSES = [
@@ -49,10 +50,11 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const isCoarse = useIsCoarsePointer();
   const inView = useInViewport(stageRef);
   const pageVisible = usePageVisible();
 
-  const shouldAnimate = !reduceMotion && inView && pageVisible;
+  const shouldAnimate = !reduceMotion && !isCoarse && inView && pageVisible;
   const activeLens = HERO_LENSES[activeIdx] ?? HERO_LENSES[0];
 
   const upCount = pulse?.up_count ?? 0;
@@ -151,7 +153,7 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
                 <div className="sm:col-span-6 space-y-2.5">
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-white/12 bg-[#0d1017]">
                     <Image
-                      src="/images/studio-previews/lab-ziwei.png"
+                      src="/images/studio-previews/lab-ziwei.webp"
                       alt="天纪紫微斗数与创意实验室预览"
                       fill
                       priority
@@ -295,10 +297,10 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
 
               <div className="relative my-auto aspect-[21/9] w-full overflow-hidden rounded-[14px] border border-white/15 bg-black">
                 <Image
-                  src="/images/blog-covers/multimodal-dit.webp"
-                  alt="AI 影视分镜工作流取景框预览"
+                  src="/images/studio-previews/workflow-studio.webp"
+                  alt="AI 小说与影视分镜工作台真实运行预览"
                   fill
-                  className="object-cover"
+                  className="object-cover object-top"
                   sizes="(max-width: 1024px) 95vw, 620px"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
@@ -340,11 +342,21 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
               onClick={() => setActiveIdx(idx)}
               className={`relative flex items-center justify-between gap-1.5 rounded-[12px] px-2.5 sm:px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
                 selected
-                  ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-[var(--shadow-soft)] font-semibold"
+                  ? "text-[var(--text-primary)] font-semibold"
                   : "text-[var(--text-secondary)] hover:bg-[var(--surface-card)]/60 hover:text-[var(--text-primary)]"
               }`}
             >
-              <span className="flex items-center gap-1.5 min-w-0">
+              {selected && !reduceMotion && (
+                <motion.span
+                  layoutId="hero-lens-pill"
+                  transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
+                  className="absolute inset-0 rounded-[12px] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]"
+                />
+              )}
+              {selected && reduceMotion && (
+                <span className="absolute inset-0 rounded-[12px] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]" />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5 min-w-0">
                 <span className="font-mono text-[11px] text-[var(--accent-bronze)] dark:text-[var(--accent-gold)] shrink-0">
                   {item.index}
                 </span>
@@ -352,7 +364,7 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
                 <span className="hidden sm:inline truncate">{item.label}</span>
               </span>
               <Icon
-                className={`hidden sm:block h-3.5 w-3.5 shrink-0 ${
+                className={`relative z-10 hidden sm:block h-3.5 w-3.5 shrink-0 ${
                   selected ? "text-[var(--accent-tech)]" : "text-[var(--text-muted)]"
                 }`}
                 aria-hidden="true"

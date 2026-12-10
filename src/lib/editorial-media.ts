@@ -36,7 +36,7 @@ const TOPIC_COVER_RULES: Array<{ match: RegExp; cover: string }> = [
 ];
 
 /**
- * Resolves a journal / build-log cover path to a verified, topic-matched local asset
+ * Resolves a journal / build-log cover path to a verified, topic-matched local WebP asset
  * so mismatched legacy MDX covers or placeholder SVGs never render.
  */
 export function resolveJournalCover(rawCover?: string, tags: string[] = [], title = ""): string {
@@ -64,50 +64,50 @@ export function resolveJournalCover(rawCover?: string, tags: string[] = [], titl
 }
 
 const PROJECT_COVER_MAP: Record<string, string> = {
-  "chen-tech-studio": "/images/studio-previews/chat-studio.png",
-  "studio-command-center": "/images/studio-previews/lab-ziwei.png",
-  "visual-prompt-workbench": "/images/blog-covers/flux-synthesis.webp",
-  "motion-system-for-landing-pages": "/images/studio-previews/lab-fluid.png",
-  "founder-update-engine": "/images/blog-covers/agentic-coding.webp",
+  "chen-tech-studio": "/images/studio-previews/home-studio.webp",
+  "studio-command-center": "/images/studio-previews/market-terminal.webp",
+  "visual-prompt-workbench": "/images/studio-previews/lab-image-studio.webp",
+  "motion-system-for-landing-pages": "/images/studio-previews/lab-fluid.webp",
+  "founder-update-engine": "/images/studio-previews/workflow-studio.webp",
 };
 
 /**
- * Resolves a project showcase cover to a verified high-resolution screenshot or studio artwork,
- * replacing legacy placeholder SVGs.
+ * Resolves a project showcase cover to a verified high-resolution WebP screenshot,
+ * replacing legacy placeholder SVGs and outdated PNG captures.
  */
 export function resolveProjectCover(slug: string, rawCover?: string): string {
   if (PROJECT_COVER_MAP[slug]) {
     return PROJECT_COVER_MAP[slug];
   }
-  if (rawCover && !rawCover.includes("/placeholders/")) {
+  if (rawCover && !rawCover.includes("/placeholders/") && !rawCover.endsWith(".png")) {
     return rawCover;
   }
-  return "/images/blog-covers/enterprise-rag.webp";
+  return "/images/studio-previews/home-studio.webp";
 }
 
 const EXPERIMENT_COVER_MAP: Record<string, string> = {
-  "gods-eye-view": "/images/studio-previews/lab-cyber-hack.png",
-  "kinetic-landing-frames": "/images/studio-previews/lab-fluid.png",
+  "gods-eye-view": "/images/studio-previews/lab-gods-eye.webp",
+  "kinetic-landing-frames": "/images/studio-previews/home-studio.webp",
   "cinematic-product-teaser": "/images/blog-covers/multimodal-dit.webp",
   "memory-metal-chair": "/images/blog-covers/flux-synthesis.webp",
   "neural-fashion-portrait": "/images/blog-covers/claude-thinking.webp",
   "packaging-system-bloom": "/images/blog-covers/speculative-decoding.webp",
   "prompt-engineering-to-context-design": "/images/blog-covers/agentic-coding.webp",
-  "prompt-study-depth-light": "/images/studio-previews/lab-ziwei.png",
+  "prompt-study-depth-light": "/images/studio-previews/lab-image-studio.webp",
 };
 
 /**
- * Resolves an experiment card cover to a verified studio capture or high-resolution visual asset.
+ * Resolves an experiment card cover to a verified studio capture or high-resolution WebP asset.
  */
 export function resolveExperimentCover(slug: string, rawCover?: string, category = ""): string {
   if (EXPERIMENT_COVER_MAP[slug]) {
     return EXPERIMENT_COVER_MAP[slug];
   }
-  if (rawCover && !rawCover.includes("/placeholders/")) {
+  if (rawCover && !rawCover.includes("/placeholders/") && !rawCover.endsWith(".png")) {
     return rawCover;
   }
-  if (/空间|遥感|3d/i.test(category)) return "/images/studio-previews/lab-cyber-hack.png";
-  if (/网站|动态|物理/i.test(category)) return "/images/studio-previews/lab-fluid.png";
+  if (/空间|遥感|3d/i.test(category)) return "/images/studio-previews/lab-gods-eye.webp";
+  if (/网站|动态|物理/i.test(category)) return "/images/studio-previews/lab-fluid.webp";
   if (/提示词|上下文|架构/i.test(category)) return "/images/blog-covers/agentic-coding.webp";
   return "/images/blog-covers/flux-synthesis.webp";
 }

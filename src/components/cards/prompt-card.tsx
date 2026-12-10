@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import type { PromptEntry } from "@/lib/types";
 import { CopyButton } from "@/components/ui/copy-button";
 
@@ -17,8 +18,9 @@ export function PromptCard({ item }: PromptCardProps) {
       id={item.id}
       className="group h-full"
       style={{ scrollMarginTop: "7rem" }}
-      whileHover={reduceMotion ? undefined : { y: -4 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
     >
       <div className="glass-panel flex h-full flex-col rounded-[16px] p-5">
         <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)]">

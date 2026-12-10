@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
+import { HoverLiftCard } from "@/components/motion/studio-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { ProjectEntry } from "@/lib/types";
 import { resolveProjectCover } from "@/lib/editorial-media";
@@ -14,7 +15,8 @@ export function ProjectCard({ item, eager = false }: ProjectCardProps) {
   const coverSrc = resolveProjectCover(item.slug, item.cover);
 
   return (
-    <SpotlightCard className="glass-panel group block h-full overflow-hidden rounded-[22px]">
+    <HoverLiftCard className="h-full">
+      <SpotlightCard className="glass-panel group block h-full overflow-hidden rounded-[22px]">
       <HoverPrefetchLink href={`/projects/${item.slug}`} className="flex h-full flex-col">
         <div className="relative aspect-[16/9] overflow-hidden bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]">
           <Image
@@ -67,5 +69,6 @@ export function ProjectCard({ item, eager = false }: ProjectCardProps) {
         </div>
       </HoverPrefetchLink>
     </SpotlightCard>
+    </HoverLiftCard>
   );
 }

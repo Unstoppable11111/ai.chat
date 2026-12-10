@@ -7,8 +7,8 @@ import { stackCategories } from "@/data/site";
 import { Cpu, Layers, Code2, Wrench, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "工具整理",
-  description: "整理支撑个人项目、网站开发、内容记录与自动化的常用工具。",
+  title: "技术栈与工具整理",
+  description: "整理支撑全栈开发、AI 推理工作流、量化风控与空间交互实验的核心技术栈。",
   alternates: { canonical: "/stack" },
 };
 

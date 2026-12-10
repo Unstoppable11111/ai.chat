@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Check, Copy, Expand, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import type { ExperimentEntry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { resolveExperimentCover } from "@/lib/editorial-media";
@@ -32,7 +33,8 @@ export function ExperimentCard({ item, onInspect }: ExperimentCardProps) {
   return (
     <motion.div
       whileHover={reduceMotion ? undefined : { y: -3 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
       className="group h-full"
     >
       <article className="glass-panel flex h-full flex-col overflow-hidden rounded-[22px] hover:shadow-[var(--shadow-panel)]">

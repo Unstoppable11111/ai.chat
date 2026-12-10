@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 
 type RevealProps = {
   children: ReactNode;
@@ -26,13 +27,13 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  duration = 0.24,
+  duration = MOTION_DURATION.base,
   once = true,
   direction = "up",
   distance = 10,
   x,
   y,
-  scale = 0.99,
+  scale = 0.992,
   blur: _blur = false,
 }: RevealProps) {
   void _blur;
@@ -78,7 +79,7 @@ export function Reveal({
       transition={{
         duration,
         delay,
-        ease: [0.22, 1, 0.36, 1],
+        ease: MOTION_EASE.standard,
       }}
       className={cn("will-change-transform", className)}
     >

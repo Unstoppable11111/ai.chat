@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import { MotionSection } from "@/components/motion/studio-motion";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import { fetchPublicMarketSummary, type PublicMarketPulse } from "@/lib/client-cache";
 
 const WORKFLOW_STAGES = [
@@ -35,14 +36,14 @@ const WORKFLOW_STAGES = [
     name: "立绘海报",
     shot: "KEY ART · FLUX DUAL CHANNEL",
     detail: "角色造型锁定与电影级商业海报资产批量并行生成。",
-    image: "/images/blog-covers/flux-synthesis.webp",
+    image: "/images/studio-previews/lab-image-studio.webp",
   },
   {
     step: "04",
     name: "影视分镜",
     shot: "SHOT-01 · 35MM ANAMORPHIC · 24FPS",
     detail: "景别、运镜轨迹与视频提示词逐镜输出，直连影视管线。",
-    image: "/images/blog-covers/multimodal-dit.webp",
+    image: "/images/studio-previews/workflow-studio.webp",
   },
   {
     step: "05",
@@ -59,28 +60,28 @@ const FEATURED_LABS = [
     title: "天纪 · 紫微斗数",
     category: "东方天文星盘与合盘",
     href: "/experiments/ziwei",
-    image: "/images/studio-previews/lab-ziwei.png",
+    image: "/images/studio-previews/lab-ziwei.webp",
   },
   {
     id: "fluid",
     title: "霓虹流体动力学",
     category: "Navier-Stokes 物理粒子",
     href: "/experiments/fluid",
-    image: "/images/studio-previews/lab-fluid.png",
+    image: "/images/studio-previews/lab-fluid.webp",
   },
   {
     id: "ai-town",
     title: "AI 智能体小镇",
     category: "多智能体自治社区",
     href: "/experiments/ai-town",
-    image: "/images/studio-previews/lab-ai-town.png",
+    image: "/images/studio-previews/lab-ai-town.webp",
   },
   {
     id: "cyber-hack",
     title: "赛博渗透终端",
     category: "CRT 命令行节点演练",
     href: "/experiments/cyber-hack",
-    image: "/images/studio-previews/lab-cyber-hack.png",
+    image: "/images/studio-previews/lab-cyber-hack.webp",
   },
 ] as const;
 
@@ -354,14 +355,24 @@ export function FeaturedProducts() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setActiveStage(idx)}
-                        className={`min-w-[88px] sm:min-w-0 shrink-0 rounded-[12px] px-2.5 py-2.5 text-left transition-colors cursor-pointer border ${
+                        className={`relative min-w-[88px] sm:min-w-0 shrink-0 rounded-[12px] px-2.5 py-2.5 text-left transition-colors cursor-pointer border ${
                           selected
-                            ? "border-[#d4b47a]/45 bg-white/12 text-white"
+                            ? "border-[#d4b47a]/45 text-white"
                             : "border-white/8 bg-white/[0.03] text-[#9a9fa9] hover:bg-white/[0.08] hover:text-white"
                         }`}
                       >
-                        <span className="block font-mono text-[10px] text-[#d4b47a]">{stage.step}</span>
-                        <span className="mt-0.5 block text-xs font-medium truncate">{stage.name}</span>
+                        {selected && !reduceMotion && (
+                          <motion.span
+                            layoutId="workflow-stage-pill"
+                            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
+                            className="absolute inset-0 rounded-[11px] bg-white/12"
+                          />
+                        )}
+                        {selected && reduceMotion && (
+                          <span className="absolute inset-0 rounded-[11px] bg-white/12" />
+                        )}
+                        <span className="relative z-10 block font-mono text-[10px] text-[#d4b47a]">{stage.step}</span>
+                        <span className="relative z-10 mt-0.5 block text-xs font-medium truncate">{stage.name}</span>
                       </button>
                     );
                   })}
@@ -397,13 +408,25 @@ export function FeaturedProducts() {
                   href={selectedLab.href}
                   className="group relative block aspect-[4/3] w-full overflow-hidden rounded-[18px] border border-[var(--border-subtle)] bg-[#13161f]"
                 >
-                  <Image
-                    src={selectedLab.image}
-                    alt={selectedLab.title}
-                    fill
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    sizes="(max-width: 1024px) 100vw, 38vw"
-                  />
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={selectedLab.id}
+                      initial={reduceMotion ? false : { opacity: 0.4, scale: 1.02 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduceMotion ? undefined : { opacity: 0.4 }}
+                      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={selectedLab.image}
+                        alt={selectedLab.title}
+                        fill
+                        loading="lazy"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        sizes="(max-width: 1024px) 100vw, 38vw"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between text-white">
                     <div>

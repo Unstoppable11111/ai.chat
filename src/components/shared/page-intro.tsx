@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type PageIntroProps = {
@@ -8,21 +7,11 @@ type PageIntroProps = {
   className?: string;
 };
 
+/**
+ * 保留向后兼容的语义页面包装器：
+ * 路由级入场动画已统一由 src/app/template.tsx + RouteTransition 接管，
+ * 避免与局部动效叠加造成重复位移或闪烁。
+ */
 export function PageIntro({ children, className }: PageIntroProps) {
-  const reduceMotion = useReducedMotion();
-
-  if (reduceMotion) {
-    return <div className={cn(className)}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      className={cn(className)}
-      initial={{ opacity: 0.85, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn(className)}>{children}</div>;
 }

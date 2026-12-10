@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDownRight, Bot, Compass } from "lucide-react";
 import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
-import { AnimatedMetric } from "@/components/motion/studio-motion";
+import { AnimatedMetric, useIsCoarsePointer } from "@/components/motion/studio-motion";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import { StudioHeroArt } from "@/components/home/editorial/studio-hero-art";
 import { fetchPublicMarketSummary, type PublicMarketPulse } from "@/lib/client-cache";
 
@@ -31,6 +32,7 @@ export function EditorialHero({
 }) {
   const [pulse, setPulse] = useState<PublicMarketPulse | null>(null);
   const reduceMotion = useReducedMotion();
+  const isCoarse = useIsCoarsePointer();
 
   useEffect(() => {
     let ignore = false;
@@ -71,9 +73,9 @@ export function EditorialHero({
       <div className="mt-7 sm:mt-9 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
         {/* Left 5 Cols: Positioning, Capabilities & Actions */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0.92, y: 8 }}
+          initial={reduceMotion ? false : { opacity: 0.9, y: isCoarse ? 4 : 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.emphasized }}
           className="lg:col-span-5 flex flex-col justify-between space-y-6"
         >
           <div className="space-y-4">
@@ -88,15 +90,22 @@ export function EditorialHero({
           {/* Four Core Capabilities Strip */}
           <div className="grid grid-cols-2 gap-2">
             {CAPABILITIES.map((cap, idx) => (
-              <div
+              <motion.div
                 key={cap}
-                className="flex items-center gap-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+                initial={reduceMotion ? false : { opacity: 0.65, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: MOTION_DURATION.fast,
+                  delay: reduceMotion ? 0 : 0.04 + idx * 0.04,
+                  ease: MOTION_EASE.standard,
+                }}
+                className="flex items-center gap-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)]"
               >
                 <span className="font-mono text-[10px] text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
                   0{idx + 1}
                 </span>
                 <span className="truncate">{cap}</span>
-              </div>
+              </motion.div>
             ))}
           </div>
 

@@ -10,8 +10,20 @@ import { listPublishedPostSummaries, type PublishedPost } from "@/lib/posts-repo
 import Link from "next/link";
 import { formatDate, getReadingTimeText } from "@/lib/utils";
 import { siteConfig } from "@/data/site";
+import {
+  resolveExperimentCover,
+  resolveJournalCover,
+  resolveProjectCover,
+} from "@/lib/editorial-media";
 
 export function articleMetadata(post: PublishedPost): Metadata {
+  const canonicalCover =
+    post.collection === "projects"
+      ? resolveProjectCover(post.slug, post.cover)
+      : post.collection === "experiments"
+      ? resolveExperimentCover(post.slug, post.cover, String(post.metadata?.category || ""))
+      : resolveJournalCover(post.cover, post.tags, post.title);
+
   const url = `/${post.collection}/${post.slug}`;
   return {
     title: post.title,
@@ -21,7 +33,7 @@ export function articleMetadata(post: PublishedPost): Metadata {
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      images: [post.cover],
+      images: [canonicalCover],
     },
     openGraph: {
       type: "article",
@@ -30,7 +42,7 @@ export function articleMetadata(post: PublishedPost): Metadata {
       description: post.excerpt,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
-      images: [{ url: post.cover }],
+      images: [{ url: canonicalCover }],
     },
   };
 }
@@ -55,6 +67,13 @@ export async function PublishedArticle({ post }: { post: PublishedPost }) {
       post.collection
     ] || "技术笔记";
 
+  const canonicalCover =
+    post.collection === "projects"
+      ? resolveProjectCover(post.slug, post.cover)
+      : post.collection === "experiments"
+      ? resolveExperimentCover(post.slug, post.cover, String(post.metadata?.category || ""))
+      : resolveJournalCover(post.cover, post.tags, post.title);
+
   const structured = [
     {
       "@context": "https://schema.org",
@@ -62,7 +81,7 @@ export async function PublishedArticle({ post }: { post: PublishedPost }) {
       headline: post.title,
       description: post.excerpt,
       mainEntityOfPage: url,
-      image: new URL(post.cover, siteConfig.url).href,
+      image: new URL(canonicalCover, siteConfig.url).href,
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,
       author: { "@type": "Person", name: "Chen", url: `${siteConfig.url}/about` },

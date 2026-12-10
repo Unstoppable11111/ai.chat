@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-config";
 import {
   CheckCircle2,
   Circle,
@@ -49,6 +50,7 @@ export function PipelineStepper({
   const completedCount = steps.filter((s) => s.status === "completed").length;
   const totalCount = steps.length;
   const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const reduceMotion = useReducedMotion();
 
   return (
     <div className="rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-[var(--shadow-soft)]">
@@ -82,10 +84,10 @@ export function PipelineStepper({
       {/* 总体阶段进度条 */}
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-recessed)] border border-[var(--border-subtle)]">
         <motion.div
-          className="h-full bg-[var(--accent-tech)]"
-          initial={{ width: "0%" }}
-          animate={{ width: `${progressPct}%` }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full origin-left bg-[var(--accent-tech)]"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: progressPct / 100 }}
+          transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.base, ease: MOTION_EASE.standard }}
         />
       </div>
 
