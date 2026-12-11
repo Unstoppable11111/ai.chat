@@ -298,7 +298,7 @@ export default function MarketDashboardPage() {
 
       <div className="max-w-[1440px] mx-auto space-y-5">
         {/* 顶部主工作台标头 */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-4 sm:p-5 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)]">
+        <div className="atelier-card flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-4 sm:p-5 rounded-[20px]">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] text-[var(--accent-tech)]">
@@ -406,7 +406,7 @@ export default function MarketDashboardPage() {
         <div
           role="tablist"
           aria-label="量化看板功能分区"
-          className="flex items-center gap-1.5 p-1 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] w-full overflow-x-auto no-scrollbar"
+          className="flex items-center gap-1.5 p-1.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] w-full overflow-x-auto no-scrollbar"
         >
           {[
             { id: "cockpit", label: "实盘看盘总览", icon: Activity },
@@ -423,21 +423,21 @@ export default function MarketDashboardPage() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id as MainTab)}
-                className={`relative flex items-center gap-2 px-3.5 py-2 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+                className={`relative flex items-center gap-2 px-3.5 py-2 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                   isActive
-                    ? "text-[var(--text-primary)] border-[var(--border-hover)]"
-                    : "bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--surface-recessed)]"
+                    ? "text-[var(--text-primary)] border-[var(--border-default)]"
+                    : "bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--surface-card)]/60"
                 }`}
               >
                 {isActive && !reduceMotion && (
                   <motion.span
                     layoutId="market-tab-indicator"
                     transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }}
-                    className="absolute inset-0 rounded-[6px] bg-[var(--surface-elevated)] shadow-[var(--shadow-soft)]"
+                    className="absolute inset-0 rounded-[9px] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]"
                   />
                 )}
                 {isActive && reduceMotion && (
-                  <span className="absolute inset-0 rounded-[6px] bg-[var(--surface-elevated)]" />
+                  <span className="absolute inset-0 rounded-[9px] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]" />
                 )}
                 <Icon className={`relative z-10 w-3.5 h-3.5 ${isActive ? "text-[var(--accent-tech)]" : "text-[var(--text-secondary)]"}`} aria-hidden="true" />
                 <span className="relative z-10">{tab.label}</span>
@@ -454,7 +454,7 @@ export default function MarketDashboardPage() {
 
             {/* 持仓风控摘要条与资产总览 */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] p-4 sm:p-5 space-y-3">
+              <div className="atelier-card lg:col-span-2 rounded-[18px] p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <ShieldAlert className="w-4 h-4 text-[var(--quant-warn)]" aria-hidden="true" />
@@ -559,7 +559,7 @@ export default function MarketDashboardPage() {
               </div>
 
               {/* 右侧：快捷操作与资产总览 */}
-              <div className="rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] p-4 sm:p-5 flex flex-col justify-between space-y-4">
+              <div className="atelier-card rounded-[18px] p-4 sm:p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-1.5">
                   <div className="text-xs text-[var(--text-secondary)]">账户持仓总市值</div>
                   <div className="text-2xl font-semibold text-[var(--text-primary)] font-mono tabular-nums">
@@ -605,7 +605,7 @@ export default function MarketDashboardPage() {
             {/* 全景核心 4 联指标看板 */}
             {marketData && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="p-4 sm:p-5 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] flex flex-col justify-between space-y-3">
+                <div className="atelier-card p-4 sm:p-5 rounded-[18px] flex flex-col justify-between space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
@@ -631,7 +631,7 @@ export default function MarketDashboardPage() {
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] flex flex-col justify-between space-y-4">
+                <div className="atelier-card p-4 sm:p-5 rounded-[18px] flex flex-col justify-between space-y-4">
                   <div>
                     <span className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
                       <PieChart className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
@@ -659,7 +659,7 @@ export default function MarketDashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] md:col-span-2 flex flex-col justify-between space-y-4">
+                <div className="atelier-card p-4 sm:p-5 rounded-[18px] md:col-span-2 flex flex-col justify-between space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
@@ -726,7 +726,7 @@ export default function MarketDashboardPage() {
 
         {/* TAB 2: 实盘持仓与风控 */}
         {activeTab === "portfolio" && (
-          <div className="p-4 sm:p-6 rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] space-y-5">
+          <div className="atelier-card p-4 sm:p-6 rounded-[20px] space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">

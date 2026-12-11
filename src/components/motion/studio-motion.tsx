@@ -12,18 +12,29 @@ import {
   type MotionProfile,
 } from "@/lib/motion-config";
 
-const emptySubscribe = () => () => {};
+function subscribePointerAndViewport(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("resize", callback, { passive: true });
+  const mql =
+    typeof window.matchMedia === "function" ? window.matchMedia("(pointer: coarse)") : null;
+  mql?.addEventListener?.("change", callback);
+  return () => {
+    window.removeEventListener("resize", callback);
+    mql?.removeEventListener?.("change", callback);
+  };
+}
 
 /**
  * 检测是否为粗指针/移动端触摸设备，用于在移动端自动收敛复杂视差与悬停位移。
  */
 export function useIsCoarsePointer(): boolean {
   return useSyncExternalStore(
-    emptySubscribe,
+    subscribePointerAndViewport,
     () =>
       typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(pointer: coarse)").matches,
+      ((typeof window.matchMedia === "function" &&
+        window.matchMedia("(pointer: coarse)").matches) ||
+        window.innerWidth < 768),
     () => false
   );
 }

@@ -15,7 +15,7 @@ export function StudioAboutContact() {
   return (
     <section id="about" className="container-shell pt-6 pb-16 sm:pb-20">
       <MotionSection>
-        <div className="obsidian-stage rounded-[28px] sm:rounded-[34px] p-7 sm:p-12 lg:p-14">
+        <div className="atelier-stage rounded-[28px] sm:rounded-[34px] p-7 sm:p-12 lg:p-14">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             {/* Left 7 Cols */}
             <div className="lg:col-span-7 space-y-6">

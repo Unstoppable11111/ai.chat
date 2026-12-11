@@ -145,7 +145,7 @@ export function FeaturedProducts() {
       <div className="space-y-6">
         {/* A. Quantitative Research — Architectural Light-First Telemetry Split */}
         <MotionSection>
-          <article className="overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] transition-colors">
+          <article className="atelier-card overflow-hidden rounded-[28px]">
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Left 6 Cols: Editorial Specification & Metrics */}
               <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-8 lg:p-10">
@@ -286,7 +286,7 @@ export function FeaturedProducts() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* B. AI Creative Workflow (7 Cols): Deep Cinema Frame */}
           <MotionSection className="lg:col-span-7" delay={0.04}>
-            <article className="flex h-full flex-col justify-between overflow-hidden rounded-[28px] bg-[#14171f] p-6 sm:p-8 text-[#f4f3ee] shadow-[var(--shadow-panel)] border border-white/10">
+            <article className="atelier-stage flex h-full flex-col justify-between overflow-hidden rounded-[28px] p-6 sm:p-8 text-[#f4f3ee]">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -326,8 +326,8 @@ export function FeaturedProducts() {
                       />
                     </motion.div>
                   </AnimatePresence>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/20 to-black/25 pointer-events-none" />
-                  <div className="absolute top-3.5 left-4 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-[11px] tracking-wider text-white/90">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/35 to-black/30 pointer-events-none" />
+                  <div className="absolute top-3.5 left-4 rounded-full bg-black/72 border border-white/15 px-3 py-1 font-mono text-[11px] tracking-wider text-white/95">
                     {selectedStage.shot}
                   </div>
                   <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
@@ -340,9 +340,9 @@ export function FeaturedProducts() {
                   </div>
                 </div>
 
-                {/* Responsive Film Strip (Horizontal scroll on mobile, 5-col on sm+) */}
+                {/* Responsive Film Strip (3-col wrap on mobile, 5-col on sm+) */}
                 <div
-                  className="flex sm:grid sm:grid-cols-5 gap-2 overflow-x-auto no-scrollbar pb-0.5"
+                  className="grid grid-cols-3 sm:grid-cols-5 gap-2"
                   role="tablist"
                   aria-label="AI 工作流工序切换"
                 >
@@ -355,7 +355,7 @@ export function FeaturedProducts() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setActiveStage(idx)}
-                        className={`relative min-w-[88px] sm:min-w-0 shrink-0 rounded-[12px] px-2.5 py-2.5 text-left transition-colors cursor-pointer border ${
+                        className={`relative rounded-[12px] px-2.5 py-2 text-left transition-colors cursor-pointer border ${
                           selected
                             ? "border-[#d4b47a]/45 text-white"
                             : "border-white/8 bg-white/[0.03] text-[#9a9fa9] hover:bg-white/[0.08] hover:text-white"
@@ -383,7 +383,7 @@ export function FeaturedProducts() {
 
           {/* C. Creative Technology Lab (5 Cols): Warm Architectural Stone Gallery */}
           <MotionSection className="lg:col-span-5" delay={0.08}>
-            <article className="flex h-full flex-col justify-between rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-ivory)] p-6 sm:p-8 shadow-[var(--shadow-soft)]">
+            <article className="atelier-panel-warm flex h-full flex-col justify-between rounded-[28px] p-6 sm:p-8">
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -476,7 +476,7 @@ export function FeaturedProducts() {
 
         {/* Quiet Editorial Strip: JARVIS Knowledge Copilot */}
         <MotionSection>
-          <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between shadow-[var(--shadow-soft)]">
+          <div className="atelier-card flex flex-col gap-4 rounded-[20px] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start sm:items-center gap-3 min-w-0">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-recessed)] text-[var(--accent-tech)]">
                 <Bot className="h-4 w-4" aria-hidden="true" />

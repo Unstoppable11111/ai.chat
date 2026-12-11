@@ -83,13 +83,13 @@ export default function AboutPage() {
 
         <div className="grid items-stretch gap-6 xl:grid-cols-[1.2fr_0.8fr]">
           <Reveal once>
-            <section className="glass-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[24px] p-6 sm:p-8 lg:p-10">
+            <section className="atelier-card relative flex h-full flex-col justify-between overflow-hidden rounded-[24px] p-6 sm:p-8 lg:p-10">
               <div className="relative z-10">
                 <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--text-muted)] mb-4">
                   Architecture &amp; Philosophy
                 </p>
 
-                <p className="text-lg sm:text-xl font-semibold leading-relaxed text-[var(--text-primary)] [text-wrap:balance]">
+                <p className="text-lg sm:text-xl font-semibold leading-relaxed text-[var(--text-primary)]">
                   我希望这个网站传递的不是“我会什么”，而是“我现在正在把什么做出来”。
                 </p>
                 <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">

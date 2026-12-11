@@ -13,9 +13,9 @@ export function WorkspaceLogin({ configured }: { configured: boolean }) {
 
   return (
     <div className="container-shell min-h-[78vh] flex items-center justify-center py-10">
-      <div className="w-full max-w-4xl overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-panel)] grid grid-cols-1 lg:grid-cols-12">
-        {/* Left 6 Cols: Sculpted Obsidian Financial Discipline Panel */}
-        <div className="lg:col-span-6 bg-[#111318] p-7 sm:p-10 text-[#F4F3EE] flex flex-col justify-between gap-8">
+      <div className="atelier-card w-full max-w-4xl overflow-hidden rounded-[28px] shadow-[var(--shadow-panel)] grid grid-cols-1 lg:grid-cols-12">
+        {/* Left 6 Cols: Sculpted Graphite Financial Discipline Panel */}
+        <div className="atelier-stage lg:col-span-6 p-7 sm:p-10 text-[#F4F3EE] flex flex-col justify-between gap-8 border-0 border-b lg:border-b-0 lg:border-r border-white/10">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#8E94A2]">
               <TrendingUp className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />

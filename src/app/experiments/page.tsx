@@ -57,7 +57,7 @@ export default function ExperimentsPage() {
               </p>
             </div>
             <div className="lg:col-span-4 flex lg:justify-end">
-              <div className="grid grid-cols-3 gap-3 rounded-[18px] border border-[var(--border-subtle)] bg-[var(--surface-ivory)] p-4 text-center w-full lg:w-auto">
+              <div className="atelier-panel-warm grid grid-cols-3 gap-3 rounded-[20px] p-4 text-center w-full lg:w-auto">
                 <div>
                   <span className="block font-mono text-lg font-semibold text-[var(--text-primary)]">09</span>
                   <span className="text-[11px] text-[var(--text-muted)]">互动工坊</span>

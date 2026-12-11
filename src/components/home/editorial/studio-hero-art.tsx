@@ -49,6 +49,8 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
+  const stageRectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
   const isCoarse = useIsCoarsePointer();
   const inView = useInViewport(stageRef);
@@ -69,15 +71,31 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
       ? "bg-[var(--quant-warn)]"
       : "bg-[var(--quant-down)]";
 
+  const handlePointerEnter = () => {
+    if (!shouldAnimate || !stageRef.current) return;
+    stageRectRef.current = stageRef.current.getBoundingClientRect();
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!shouldAnimate || !orbRef.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
-    const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
-    orbRef.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    const rect = stageRectRef.current;
+    if (!rect || !rect.width || !rect.height) return;
+    const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
+    const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 8;
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      if (orbRef.current) {
+        orbRef.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      }
+    });
   };
 
   const handlePointerLeave = () => {
+    stageRectRef.current = null;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     if (orbRef.current) {
       orbRef.current.style.transform = "translate3d(0, 0, 0)";
     }
@@ -86,19 +104,20 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
   return (
     <div
       ref={stageRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] p-2.5 sm:p-3.5 shadow-[var(--shadow-panel)]"
+      className="atelier-card rounded-[28px] p-2.5 sm:p-3 shadow-[var(--shadow-panel)]"
     >
       {/* Main Architectural Stage */}
-      <div className="relative min-h-[300px] sm:min-h-[360px] lg:aspect-[16/10.5] w-full overflow-hidden rounded-[20px] bg-[#13161f] text-[#f5f3ed]">
+      <div className="atelier-stage relative min-h-[260px] sm:min-h-[295px] lg:aspect-[16/8.6] w-full overflow-hidden rounded-[22px] text-[#f5f3ed]">
         {/* Architectural Coordinate Grid & Warm Gold Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-45"
+          className="pointer-events-none absolute inset-0 opacity-50"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 74% 34%, rgba(212,180,122,0.16), transparent 48%), radial-gradient(circle at 20% 82%, rgba(56,189,248,0.12), transparent 52%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
+              "radial-gradient(circle at 74% 34%, rgba(212,180,122,0.16), transparent 48%), radial-gradient(circle at 20% 82%, rgba(56,189,248,0.11), transparent 52%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
             backgroundSize: "100% 100%, 100% 100%, 36px 36px, 36px 36px",
           }}
         />
@@ -111,7 +130,7 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
               animate={{ opacity: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.28 }}
-              className="relative z-10 flex h-full min-h-[300px] sm:min-h-[360px] flex-col justify-between p-5 sm:p-7"
+              className="relative z-10 flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between p-4 sm:p-5"
             >
               {/* Top Coordinate Readout */}
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#a4a8b3]">
@@ -143,8 +162,10 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
                       <circle cx="110" cy="58" r="3" fill="#38bdf8" />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                      <Compass className="h-5 w-5 text-[#d4b47a] mb-1" aria-hidden="true" />
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-white/70">STUDIO V2</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d4b47a]/40 bg-[#151822] mb-1.5">
+                        <Compass className="h-4 w-4 text-[#d4b47a]" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.22em] text-white/75">ATELIER V3</span>
                       <span className="text-xs font-semibold text-white mt-0.5">09 项独立实验</span>
                     </div>
                   </div>
@@ -207,7 +228,7 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
               animate={{ opacity: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.28 }}
-              className="relative z-10 flex h-full min-h-[300px] sm:min-h-[360px] flex-col justify-between p-5 sm:p-7"
+              className="relative z-10 flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between p-4 sm:p-5"
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-[#a4a8b3]">
@@ -286,7 +307,7 @@ export function StudioHeroArt({ pulse }: { pulse: PublicMarketPulse | null }) {
               animate={{ opacity: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.28 }}
-              className="relative z-10 flex h-full min-h-[300px] sm:min-h-[360px] flex-col justify-between p-5 sm:p-7"
+              className="relative z-10 flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between p-4 sm:p-5"
             >
               <div className="flex items-center justify-between gap-2 text-xs text-[#a4a8b3]">
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{activeLens.kicker}</span>

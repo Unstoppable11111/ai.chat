@@ -156,7 +156,7 @@ export function ChatWidget() {
   }, [chat.loading, chat.messages, open]);
 
   useEffect(() => {
-    if (open || pathname === "/chat" || pathname.startsWith("/dev/")) return;
+    if (open || pathname === "/" || pathname === "/chat" || pathname.startsWith("/dev/")) return;
 
     let cooldownLeft = 0;
     try {
@@ -258,9 +258,9 @@ export function ChatWidget() {
             setProactiveBubble(null);
             setOpen(true);
           }}
-          className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-14 w-14 items-center justify-center cursor-pointer group select-none rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] hover:border-[var(--border-hover)] shadow-[var(--shadow-panel)] transition-transform duration-200 hover:-translate-y-0.5"
+          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex h-12 w-12 items-center justify-center cursor-pointer group select-none rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--border-hover)] shadow-[var(--shadow-panel)] transition-transform duration-200 hover:-translate-y-0.5"
         >
-          <RobotPet waving={hasUnreadReply || Boolean(proactiveBubble)} size={48} className="relative h-12 w-12" />
+          <RobotPet waving={hasUnreadReply || Boolean(proactiveBubble)} size={40} className="relative h-10 w-10" />
           {hasUnreadReply && (
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
               <span className="relative inline-flex rounded-full h-3 w-3 bg-[var(--status-live)] border-2 border-[var(--surface-canvas)]" />
@@ -294,7 +294,7 @@ export function ChatWidget() {
               setTimeout(() => trigger.current?.focus(), 0);
             }
           }}
-          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[22px] border-t border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-lift)] sm:fixed sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[22px] sm:border sm:border-[var(--border-default)]"
+          className="fixed inset-x-0 bottom-0 z-[60] flex h-[86dvh] max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-t border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-lift)] sm:fixed sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[640px] sm:w-[420px] sm:max-h-[calc(100dvh-5rem)] sm:rounded-[24px] sm:border sm:border-[var(--border-default)]"
         >
           <div className="w-10 h-1 rounded-full bg-[var(--border-hover)] mx-auto mt-2 shrink-0 sm:hidden" />
 

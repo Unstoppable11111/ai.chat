@@ -159,7 +159,7 @@ export function InteractivePlaygroundsHub() {
   const reduceMotion = useReducedMotion();
 
   const featuredLead = PLAYGROUND_ITEMS[0]; // 天纪紫微
-  const featuredSide = PLAYGROUND_ITEMS[2]; // 上帝之眼
+  const featuredSide = PLAYGROUND_ITEMS[1]; // AI 创意视觉工坊
 
   const filteredPlaygrounds = PLAYGROUND_ITEMS.filter((item) => {
     if (activeCategory === "全部") return true;
@@ -184,7 +184,7 @@ export function InteractivePlaygroundsHub() {
           <HoverLiftCard className="lg:col-span-7">
             <HoverPrefetchLink
               href={featuredLead.href}
-              className="group grid h-full grid-cols-1 sm:grid-cols-12 overflow-hidden rounded-[26px] border border-[color-mix(in_srgb,var(--accent-gold)_28%,var(--border-subtle))] bg-[var(--surface-ivory)] shadow-[var(--shadow-soft)] hover:border-[var(--accent-gold)] transition-colors"
+              className="atelier-panel-warm group grid h-full grid-cols-1 sm:grid-cols-12 overflow-hidden rounded-[26px] hover:border-[var(--accent-gold)] transition-colors"
             >
               <div className="sm:col-span-6 relative min-h-[210px] border-b sm:border-b-0 sm:border-r border-[var(--border-subtle)]">
                 <LabVisualCover id={featuredLead.id} />
@@ -197,7 +197,7 @@ export function InteractivePlaygroundsHub() {
                     </span>
                     <span className="font-mono text-[var(--text-muted)]">{featuredLead.number}</span>
                   </div>
-                  <h2 className="text-xl font-semibold tracking-[-0.015em] text-[var(--text-primary)] group-hover:text-[var(--accent-bronze)] transition-colors">
+                  <h2 className="text-xl font-semibold tracking-[-0.015em] text-[var(--text-primary)] group-hover:text-[var(--accent-bronze)] dark:group-hover:text-[var(--accent-gold)] transition-colors">
                     {featuredLead.title}
                   </h2>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -212,11 +212,11 @@ export function InteractivePlaygroundsHub() {
             </HoverPrefetchLink>
           </HoverLiftCard>
 
-          {/* Secondary Highlight: God's Eye 3D */}
+          {/* Secondary Highlight: AI Image Studio */}
           <HoverLiftCard className="lg:col-span-5">
             <HoverPrefetchLink
               href={featuredSide.href}
-              className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-sky-500/20 bg-[#0c1322] text-white shadow-[var(--shadow-panel)] hover:border-sky-400/45 transition-colors"
+              className="atelier-stage group flex h-full flex-col overflow-hidden rounded-[26px] text-white hover:border-[#d4b47a]/45 transition-colors"
             >
               <div className="relative h-44 w-full border-b border-white/10">
                 <LabVisualCover id={featuredSide.id} />
@@ -224,18 +224,18 @@ export function InteractivePlaygroundsHub() {
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-sky-300 font-medium">{featuredSide.badge}</span>
-                    <span className="font-mono text-white/50">{featuredSide.number}</span>
+                    <span className="text-[#d4b47a] font-medium">{featuredSide.badge}</span>
+                    <span className="font-mono text-white/55">{featuredSide.number}</span>
                   </div>
-                  <h2 className="text-lg font-semibold text-white group-hover:text-sky-200 transition-colors">
+                  <h2 className="text-lg font-semibold text-white group-hover:text-[#d4b47a] transition-colors">
                     {featuredSide.title}
                   </h2>
-                  <p className="text-xs leading-relaxed text-slate-300 line-clamp-2">
+                  <p className="text-xs leading-relaxed text-[#c3c7d0] line-clamp-2">
                     {featuredSide.description}
                   </p>
                 </div>
-                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/10 text-xs font-medium text-sky-200">
-                  <span>启动空间数字孪生</span>
+                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/10 text-xs font-medium text-[#f5f3ed]">
+                  <span>进入 FLUX 生图工作台</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </div>
               </div>
@@ -301,16 +301,16 @@ export function InteractivePlaygroundsHub() {
                 <HoverLiftCard className="h-full">
                   <HoverPrefetchLink
                     href={item.href}
-                    className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-panel)] transition-all"
+                    className="atelier-card group flex h-full flex-col overflow-hidden rounded-[24px]"
                   >
                     {/* Bespoke Visual Cover */}
                     <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-subtle)]">
                       <LabVisualCover id={item.id} compact />
-                      <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/15 bg-white/85 dark:bg-black/65 backdrop-blur-md px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] dark:text-white">
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/15 bg-white/95 dark:bg-[#171b23]/95 px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] shadow-2xs">
                         <Icon className="h-3 w-3 text-[var(--accent-tech)]" aria-hidden="true" />
                         <span>{item.badge}</span>
                       </div>
-                      <span className="absolute top-3 right-3 rounded-full bg-black/55 backdrop-blur-md px-2 py-0.5 font-mono text-[10px] text-white/90">
+                      <span className="absolute top-3 right-3 rounded-full bg-[#12151c]/90 px-2 py-0.5 font-mono text-[10px] text-white/95 border border-white/15">
                         {item.number}
                       </span>
                     </div>

@@ -38,7 +38,7 @@ const THEME_MAP: Record<ExperimentTheme, ThemeStyle> = {
   oriental: {
     wrapper: "bg-[var(--surface-canvas)]",
     headerSurface:
-      "rounded-[28px] border border-[color-mix(in_srgb,var(--accent-gold)_28%,var(--border-subtle))] bg-[var(--surface-ivory)] p-6 sm:p-8 lg:p-10 shadow-[var(--shadow-soft)]",
+      "atelier-panel-warm rounded-[28px] p-6 sm:p-8 lg:p-10",
     kicker: "text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]",
     title: "text-[var(--text-primary)]",
     subtitle: "text-[var(--text-secondary)]",
@@ -53,7 +53,7 @@ const THEME_MAP: Record<ExperimentTheme, ThemeStyle> = {
   studio: {
     wrapper: "bg-[var(--surface-canvas)]",
     headerSurface:
-      "rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:p-8 shadow-[var(--shadow-soft)]",
+      "atelier-card rounded-[26px] p-6 sm:p-8",
     kicker: "text-[var(--accent-violet)]",
     title: "text-[var(--text-primary)]",
     subtitle: "text-[var(--text-secondary)]",
@@ -81,7 +81,7 @@ const THEME_MAP: Record<ExperimentTheme, ThemeStyle> = {
   physics: {
     wrapper: "bg-[var(--surface-canvas)]",
     headerSurface:
-      "rounded-[24px] border border-[var(--border-subtle)] bg-gradient-to-br from-[var(--surface-card)] to-[var(--surface-recessed)] p-6 sm:p-8 shadow-[var(--shadow-soft)]",
+      "atelier-card rounded-[26px] p-6 sm:p-8",
     kicker: "text-[var(--accent-tech)]",
     title: "text-[var(--text-primary)]",
     subtitle: "text-[var(--text-secondary)]",
@@ -109,7 +109,7 @@ const THEME_MAP: Record<ExperimentTheme, ThemeStyle> = {
   town: {
     wrapper: "bg-[var(--surface-canvas)]",
     headerSurface:
-      "rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-ivory)] p-6 sm:p-8 shadow-[var(--shadow-soft)]",
+      "atelier-panel-warm rounded-[26px] p-6 sm:p-8",
     kicker: "text-[var(--accent-jade)]",
     title: "text-[var(--text-primary)]",
     subtitle: "text-[var(--text-secondary)]",
@@ -123,7 +123,7 @@ const THEME_MAP: Record<ExperimentTheme, ThemeStyle> = {
   geo: {
     wrapper: "bg-[var(--surface-canvas)]",
     headerSurface:
-      "rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:p-8 shadow-[var(--shadow-soft)]",
+      "atelier-card rounded-[26px] p-6 sm:p-8",
     kicker: "text-[var(--accent-tech)]",
     title: "text-[var(--text-primary)]",
     subtitle: "text-[var(--text-secondary)]",
@@ -151,7 +151,7 @@ const THEME_MAP: Record<ExperimentTheme, ThemeStyle> = {
   arena: {
     wrapper: "bg-[var(--surface-canvas)]",
     headerSurface:
-      "rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:p-8 shadow-[var(--shadow-soft)]",
+      "atelier-card rounded-[26px] p-6 sm:p-8",
     kicker: "text-[var(--accent-amber)]",
     title: "text-[var(--text-primary)]",
     subtitle: "text-[var(--text-secondary)]",

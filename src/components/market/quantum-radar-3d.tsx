@@ -1,276 +1,175 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-
 interface QuantumRadar3DProps {
   score?: number;
   marketState?: string;
 }
 
-function isWebGLSupported(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") ||
-          canvas.getContext("webgl") ||
-          canvas.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
-
 /**
- * 全息极光量子引力核心 3D (Aurora Quantum Gravity Core 3D)
- * 专为量化交易决策打造的高端赛博极光全息能量核：
- * - 霓虹青 (Electric Cyan) 与极光绿 (Aurora Emerald) 双层动态引力环高速反向自转
- * - 核心多面体量子晶体晶格发光脉动与能量核呼吸
- * - 64 颗环绕漫游的极光粒子星尘与光晕
- * - 灵敏的视差动态投影与悬浮特技光效
- * - 完备的 WebGL 异常检测与 2.5D 高精优雅降级防崩机制
+ * 瑞士精密情绪仪表盘 (Swiss Precision Sentiment Arc & Telemetry Gauge)
+ * 纯矢量 SVG 零帧损耗替代原 WebGL 雷达，保持完全相同的导出名称与 Props：
+ * - 210° 精密刻度孤线与 21 道表盘刻线
+ * - 严格遵守 A 股色彩映射与高对比度双主题自适应
+ * - 零 Three.js 依赖、零 rAF 常驻循环、零鼠标全局监听
  */
-export function QuantumRadar3D({ score = 50, marketState = "震荡蓄势" }: QuantumRadar3DProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [webglSupported, setWebglSupported] = useState<boolean>(() => isWebGLSupported());
+export function QuantumRadar3D({
+  score = 50,
+  marketState = "震荡蓄势",
+}: QuantumRadar3DProps) {
+  const clamped = Math.max(0, Math.min(100, Math.round(score)));
+  const cx = 110;
+  const cy = 92;
+  const r = 68;
+  const startDeg = 165;
+  const sweepDeg = 210;
 
-  useEffect(() => {
-    if (!webglSupported) return;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const arcPoint = (deg: number, radius = r) => ({
+    x: cx + Math.cos(toRad(deg)) * radius,
+    y: cy + Math.sin(toRad(deg)) * radius,
+  });
 
-    const container = containerRef.current;
-    if (!container) return;
+  const buildArcPath = (fromPct: number, toPct: number, radius = r) => {
+    const a1 = startDeg + (fromPct / 100) * sweepDeg;
+    const a2 = startDeg + (toPct / 100) * sweepDeg;
+    const p1 = arcPoint(a1, radius);
+    const p2 = arcPoint(a2, radius);
+    const largeArc = a2 - a1 > 180 ? 1 : 0;
+    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  };
 
-    const width = container.clientWidth || 140;
-    const height = container.clientHeight || 120;
+  const needleDeg = startDeg + (clamped / 100) * sweepDeg;
+  const needleTip = arcPoint(needleDeg, r - 12);
 
-    // 1. Scene, Camera, WebGL Renderer with safe context initialization
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = 4.5;
+  const toneColor =
+    clamped >= 65
+      ? "var(--quant-up)"
+      : clamped >= 35
+      ? "var(--accent-gold)"
+      : "var(--quant-down)";
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
-      });
-    } catch (error) {
-      console.warn("[QuantumRadar3D] WebGL context creation failed, activating 2.5D fallback:", error);
-      setTimeout(() => setWebglSupported(false), 0);
-      return;
-    }
-
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    // 2. 颜色体系：Obsidian Terminal 冷白晶格、技术青蓝外环、中性灰次环
-    const cyanHex = 0x38bdf8;
-    const emeraldHex = 0x22c55e;
-    const brightHex = 0xf4f4f5;
-    const voltHex = 0x38bdf8;
-
-    const group = new THREE.Group();
-    scene.add(group);
-
-    // 3. 外层主星环 (Outer Cyan Ring)
-    const outerRingGeo = new THREE.TorusGeometry(1.42, 0.02, 16, 64);
-    const outerRingMat = new THREE.MeshBasicMaterial({
-      color: cyanHex,
-      transparent: true,
-      opacity: 0.8,
-    });
-    const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-    group.add(outerRing);
-
-    // 4. 次级倾角极光引力环 (Secondary Tilted Gyro Ring)
-    const innerRingGeo = new THREE.TorusGeometry(1.12, 0.016, 16, 64);
-    const innerRingMat = new THREE.MeshBasicMaterial({
-      color: emeraldHex,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
-    innerRing.rotation.x = Math.PI / 3.2;
-    innerRing.rotation.y = Math.PI / 6;
-    group.add(innerRing);
-
-    // 5. 核心悬浮晶格多面体 (Core Quantum Polyhedron)
-    const coreGeo = new THREE.IcosahedronGeometry(0.72, 0);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: brightHex,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    group.add(coreMesh);
-
-    // 内部半透明多面体发光内核 (Inner Facet Glow)
-    const innerCoreGeo = new THREE.OctahedronGeometry(0.48, 0);
-    const innerCoreMat = new THREE.MeshBasicMaterial({
-      color: cyanHex,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.55,
-    });
-    const innerCoreMesh = new THREE.Mesh(innerCoreGeo, innerCoreMat);
-    group.add(innerCoreMesh);
-
-    // 6. 核心能量质心脉冲球 (Radiant Center Energy Sphere)
-    const centerGeo = new THREE.SphereGeometry(0.18, 16, 16);
-    const centerMat = new THREE.MeshBasicMaterial({
-      color: voltHex,
-      transparent: true,
-      opacity: 0.95,
-    });
-    const centerMesh = new THREE.Mesh(centerGeo, centerMat);
-    group.add(centerMesh);
-
-    // 7. 64 颗雾绿与亮绿星云微粒 (Swirling Aurora Star Dust)
-    const particleCount = 64;
-    const posArr = new Float32Array(particleCount * 3);
-    const colorArr = new Float32Array(particleCount * 3);
-
-    const c1 = new THREE.Color(0xa1a1aa);
-    const c2 = new THREE.Color(0x38bdf8);
-
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (i / particleCount) * Math.PI * 2;
-      const r = 1.35 + (Math.random() - 0.5) * 0.45;
-      posArr[i * 3] = Math.cos(angle) * r;
-      posArr[i * 3 + 1] = (Math.random() - 0.5) * 0.7;
-      posArr[i * 3 + 2] = Math.sin(angle) * r;
-
-      const mixed = i % 2 === 0 ? c1 : c2;
-      colorArr[i * 3] = mixed.r;
-      colorArr[i * 3 + 1] = mixed.g;
-      colorArr[i * 3 + 2] = mixed.b;
-    }
-
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
-    particleGeo.setAttribute("color", new THREE.BufferAttribute(colorArr, 3));
-
-    const particleMat = new THREE.PointsMaterial({
-      size: 0.05,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    group.add(particles);
-
-    // 8. 视差悬浮交互
-    let targetRotX = 0;
-    let targetRotY = 0;
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      targetRotX = ny * 0.45;
-      targetRotY = nx * 0.45;
-    };
-    window.addEventListener("mousemove", onMouseMove);
-
-    // 9. 动画渲染循环 (特技级脉冲与多维自转)
-    let reqId: number;
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-      reqId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
-
-      // 多轴高速动态旋转
-      outerRing.rotation.z += 0.008;
-      outerRing.rotation.x = Math.sin(elapsed * 0.8) * 0.2;
-
-      innerRing.rotation.y += 0.012;
-      innerRing.rotation.z -= 0.006;
-
-      coreMesh.rotation.x += 0.01;
-      coreMesh.rotation.y += 0.015;
-
-      innerCoreMesh.rotation.x -= 0.015;
-      innerCoreMesh.rotation.y -= 0.01;
-
-      particles.rotation.y -= 0.006;
-
-      // 核心呼吸发光缩放 (能量脉动)
-      const pulse = 1 + Math.sin(elapsed * 3) * 0.12;
-      centerMesh.scale.set(pulse, pulse, pulse);
-
-      // 视差过渡
-      group.rotation.x += (targetRotX - group.rotation.x) * 0.08;
-      group.rotation.y += (targetRotY - group.rotation.y) * 0.08;
-
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (w > 0 && h > 0) {
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      cancelAnimationFrame(reqId);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("resize", handleResize);
-      if (renderer) {
-        if (container.contains(renderer.domElement)) {
-          container.removeChild(renderer.domElement);
-        }
-        outerRingGeo.dispose();
-        outerRingMat.dispose();
-        innerRingGeo.dispose();
-        innerRingMat.dispose();
-        coreGeo.dispose();
-        coreMat.dispose();
-        innerCoreGeo.dispose();
-        innerCoreMat.dispose();
-        centerGeo.dispose();
-        centerMat.dispose();
-        particleGeo.dispose();
-        particleMat.dispose();
-        renderer.dispose();
-      }
-    };
-  }, [score, marketState, webglSupported]);
-
-  if (!webglSupported) {
-    return (
-      <div className="relative w-full h-28 flex items-center justify-center overflow-hidden rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] select-none">
-        <div className="relative flex items-center justify-center w-20 h-20">
-          <div className="w-7 h-7 rounded-[6px] border border-[var(--border-hover)] bg-[var(--surface-elevated)] flex items-center justify-center rotate-45">
-            <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-tech)]" />
-          </div>
-        </div>
-        <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5 pointer-events-none text-[11px] text-[var(--text-secondary)] font-mono tracking-wider">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
-          QUANTUM CORE · 2.5D
-        </div>
-      </div>
-    );
-  }
+  const zoneLabel =
+    clamped >= 65 ? "进攻区" : clamped >= 35 ? "均衡区" : "防守区";
 
   return (
-    <div className="relative w-full h-28 flex items-center justify-center overflow-hidden rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)]">
-      <div ref={containerRef} className="w-full h-full cursor-crosshair pointer-events-auto" />
-      <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5 pointer-events-none text-[11px] text-[var(--text-secondary)] font-mono tracking-wider">
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
-        QUANTUM CORE · 3D
+    <div className="relative w-full rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] px-3 pt-2.5 pb-2 select-none">
+      <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)] mb-1">
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: toneColor }}
+            aria-hidden="true"
+          />
+          <span>SENTIMENT GAUGE · {zoneLabel}</span>
+        </span>
+        <span className="tabular-nums text-[var(--text-secondary)]">{clamped}/100</span>
       </div>
+
+      <svg
+        viewBox="0 0 220 112"
+        className="w-full h-[96px] overflow-visible"
+        role="img"
+        aria-label={`市场情绪仪表盘 ${clamped} 分，状态 ${marketState}`}
+      >
+        {/* 21 Hairline Precision Degree Ticks */}
+        {Array.from({ length: 21 }).map((_, i) => {
+          const deg = startDeg + (i / 20) * sweepDeg;
+          const isMajor = i % 5 === 0;
+          const pIn = arcPoint(deg, r + 6);
+          const pOut = arcPoint(deg, r + (isMajor ? 12 : 9));
+          return (
+            <line
+              key={i}
+              x1={pIn.x}
+              y1={pIn.y}
+              x2={pOut.x}
+              y2={pOut.y}
+              stroke="var(--border-hover)"
+              strokeWidth={isMajor ? 1.3 : 0.8}
+              strokeOpacity={isMajor ? 0.85 : 0.45}
+            />
+          );
+        })}
+
+        {/* Segmented Base Risk Track (Defensive / Neutral / Active) */}
+        <path
+          d={buildArcPath(0, 35)}
+          fill="none"
+          stroke="var(--quant-down)"
+          strokeOpacity={0.25}
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <path
+          d={buildArcPath(35, 65)}
+          fill="none"
+          stroke="var(--accent-gold)"
+          strokeOpacity={0.28}
+          strokeWidth="6"
+          strokeLinecap="butt"
+        />
+        <path
+          d={buildArcPath(65, 100)}
+          fill="none"
+          stroke="var(--quant-up)"
+          strokeOpacity={0.28}
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+
+        {/* Active Progress Arc */}
+        {clamped > 0 && (
+          <path
+            d={buildArcPath(0, clamped)}
+            fill="none"
+            stroke={toneColor}
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+        )}
+
+        {/* Inner Fine Hairline Ring */}
+        <path
+          d={buildArcPath(0, 100, r - 12)}
+          fill="none"
+          stroke="var(--border-subtle)"
+          strokeWidth="1"
+          strokeDasharray="2 4"
+        />
+
+        {/* Calibrated Pointer Needle */}
+        <line
+          x1={cx}
+          y1={cy}
+          x2={needleTip.x}
+          y2={needleTip.y}
+          stroke="var(--text-primary)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle cx={needleTip.x} cy={needleTip.y} r="2.5" fill={toneColor} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r="5"
+          fill="var(--surface-card)"
+          stroke="var(--text-primary)"
+          strokeWidth="1.6"
+        />
+
+        {/* Regime Text Readout */}
+        <text
+          x={cx}
+          y={cy + 16}
+          textAnchor="middle"
+          fill="var(--text-secondary)"
+          fontSize="9.5"
+          fontFamily="monospace"
+          letterSpacing="0.8"
+        >
+          {marketState}
+        </text>
+      </svg>
     </div>
   );
 }

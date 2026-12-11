@@ -662,7 +662,7 @@ export function ZiweiStudio() {
       {mainTab === "chart" && (
         <div className="space-y-6">
           {/* 分组式专业生辰参数面板 */}
-          <div className="rounded-[24px] border border-[color-mix(in_srgb,var(--accent-gold)_28%,var(--border-subtle))] bg-[var(--surface-ivory)] p-5 sm:p-6 shadow-[var(--shadow-soft)] space-y-5">
+          <div className="atelier-panel-warm rounded-[26px] p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <div>
                 <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">

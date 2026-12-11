@@ -55,7 +55,7 @@ export function EngineeringJournal({
             <article className="lg:col-span-5 group">
               <HoverPrefetchLink
                 href={`/build-log/${leadPost.slug}`}
-                className="flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] transition-colors"
+                className="atelier-card flex h-full flex-col overflow-hidden rounded-[24px]"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]">
                   <Image
@@ -65,7 +65,7 @@ export function EngineeringJournal({
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     sizes="(max-width: 1024px) 100vw, 40vw"
                   />
-                  <div className="absolute top-3.5 left-3.5 rounded-full bg-black/65 backdrop-blur-md px-3 py-1 text-[11px] font-medium text-white">
+                  <div className="absolute top-3.5 left-3.5 rounded-full bg-black/75 border border-white/15 px-3 py-1 text-[11px] font-medium text-white">
                     {leadPost.tags[0] || "技术白皮书"}
                   </div>
                 </div>
@@ -194,7 +194,7 @@ export function EngineeringJournal({
           <StaggerGroup className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {featuredPrompts.map((item) => (
               <StaggerItem key={item.id}>
-                <article className="flex h-full flex-col justify-between rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] transition-colors">
+                <article className="atelier-card flex h-full flex-col justify-between rounded-[20px] p-5">
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                       <span className="rounded-full bg-[var(--surface-recessed)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)]">

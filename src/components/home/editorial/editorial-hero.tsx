@@ -45,9 +45,9 @@ export function EditorialHero({
   }, []);
 
   return (
-    <section className="container-shell pt-5 pb-12 sm:pt-7 sm:pb-16 lg:pb-20">
+    <section className="container-shell pt-3 pb-10 sm:pt-5 sm:pb-14 lg:pb-16">
       {/* Masthead Hairline */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5 text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-gold)]" aria-hidden="true" />
           <span>Independent Digital Technology &amp; Creative Engineering Studio</span>
@@ -56,10 +56,10 @@ export function EditorialHero({
       </div>
 
       {/* Monumental Brand Wordmark (Immediate LCP visibility) */}
-      <div className="pt-5 pb-6 sm:pt-7 sm:pb-8 border-b border-[var(--border-subtle)]">
+      <div className="pt-3.5 pb-4 sm:pt-4 sm:pb-5 border-b border-[var(--border-subtle)]">
         <h1
           aria-label="CHEN TECH STUDIO"
-          style={{ fontSize: "clamp(2.55rem, 6.8vw, 5.5rem)" }}
+          style={{ fontSize: "clamp(2.4rem, 5.8vw, 4.9rem)" }}
           className="flex flex-wrap items-baseline gap-x-3 sm:gap-x-5 leading-[0.95] tracking-[-0.04em] text-[var(--text-primary)] select-none"
         >
           <span className="font-semibold">CHEN TECH</span>
@@ -70,7 +70,7 @@ export function EditorialHero({
       </div>
 
       {/* 5:7 Asymmetric Editorial Composition */}
-      <div className="mt-7 sm:mt-9 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+      <div className="mt-5 sm:mt-6 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-center lg:gap-9">
         {/* Left 5 Cols: Positioning, Capabilities & Actions */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0.9, y: isCoarse ? 4 : 8 }}

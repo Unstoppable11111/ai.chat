@@ -34,10 +34,10 @@ export function MemorySelector() {
           disabled={loading}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            "flex-1 min-w-0 flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-[10px] border text-sm font-medium transition-colors cursor-pointer text-left",
+            "flex-1 min-w-0 flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-[14px] border text-sm font-medium transition-colors cursor-pointer text-left",
             isOpen
-              ? "bg-[var(--surface-elevated)] border-[var(--accent-tech)]/60"
-              : "bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--border-hover)] text-[var(--text-primary)]"
+              ? "bg-[var(--surface-elevated)] border-[var(--accent-tech)]/60 shadow-[var(--shadow-soft)]"
+              : "bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--border-hover)] text-[var(--text-primary)] shadow-2xs"
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -84,14 +84,14 @@ export function MemorySelector() {
             newThread();
             setIsOpen(false);
           }}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer disabled:opacity-40"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer disabled:opacity-40 shadow-2xs"
         >
           <Plus className="h-4 w-4" />
         </button>
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-2 z-50 w-full sm:max-w-md rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 shadow-[var(--shadow-panel)]">
+        <div className="absolute left-0 top-full mt-2 z-50 w-full sm:max-w-md rounded-[18px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2.5 shadow-[var(--shadow-lift)]">
           <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[var(--accent-tech)]" />
@@ -166,7 +166,7 @@ export function MemorySelector() {
                           e.stopPropagation();
                           deleteThread(thread.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1 rounded-[5px] text-[var(--text-muted)] hover:text-[var(--quant-up)] hover:bg-[var(--quant-up)]/10 transition-colors cursor-pointer"
+                        className="sm:opacity-0 sm:group-hover:opacity-100 p-1 rounded-[5px] text-[var(--text-muted)] hover:text-[var(--quant-up)] hover:bg-[var(--quant-up)]/10 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

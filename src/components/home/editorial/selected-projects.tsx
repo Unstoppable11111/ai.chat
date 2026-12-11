@@ -47,7 +47,7 @@ export function SelectedProjects({ items }: { items: ProjectEntry[] }) {
       {lead && (
         <MotionSection delay={0.04}>
           <HoverLiftCard>
-            <article className="group overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-panel)] transition-all">
+            <article className="atelier-card group overflow-hidden rounded-[28px]">
               <HoverPrefetchLink
                 href={`/projects/${lead.slug}`}
                 className="grid grid-cols-1 lg:grid-cols-12"
@@ -60,7 +60,7 @@ export function SelectedProjects({ items }: { items: ProjectEntry[] }) {
                     className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
-                  <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 backdrop-blur-md px-3 py-1 text-[11px] font-medium text-white">
+                  <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/72 px-3 py-1 text-[11px] font-medium text-white">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     <span>生产运行中</span>
                   </span>
@@ -120,7 +120,7 @@ export function SelectedProjects({ items }: { items: ProjectEntry[] }) {
             return (
               <StaggerItem key={proj.slug} className={spanCls}>
                 <HoverLiftCard className="h-full">
-                  <article className="group flex h-full flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-panel)] transition-all">
+                  <article className="atelier-card group flex h-full flex-col justify-between overflow-hidden rounded-[24px]">
                     <HoverPrefetchLink href={`/projects/${proj.slug}`} className="flex h-full flex-col">
                       <div className={`relative ${aspectCls} w-full overflow-hidden bg-[var(--surface-recessed)] border-b border-[var(--border-subtle)]`}>
                         <Image
@@ -130,7 +130,7 @@ export function SelectedProjects({ items }: { items: ProjectEntry[] }) {
                           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                           sizes="(max-width: 1024px) 100vw, 50vw"
                         />
-                        <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white">
+                        <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/72 px-2.5 py-0.5 text-[11px] font-medium text-white">
                           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
                           <span>持续迭代</span>
                         </span>

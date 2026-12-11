@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
-import { Bot, User, Send, Square, RotateCcw, Sparkles, Bookmark, ExternalLink, BookOpen, LockKeyhole, ShieldCheck, AlertTriangle, ArrowRightLeft, X } from "lucide-react";
+import { Bot, User, Send, Square, RotateCcw, Sparkles, Bookmark, ExternalLink, BookOpen, LockKeyhole, ShieldCheck, AlertTriangle, ArrowRightLeft, X, Copy, Check } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useChat } from "./chat-provider";
@@ -26,6 +25,7 @@ export function ChatExperience({
   const [input, setInput] = useState("");
   const [defaultPrompt, setDefaultPrompt] = useState(() => initialDraft.trim());
   const [curatingMessage, setCuratingMessage] = useState<{ title: string; content: string } | null>(null);
+  const [copiedMsgIdx, setCopiedMsgIdx] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const autoScroll = useRef(true);
 
@@ -69,85 +69,103 @@ export function ChatExperience({
           const el = scroller.current;
           if (el) autoScroll.current = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
         }}
-        className="min-h-0 flex-1 overflow-y-auto rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 space-y-5"
+        className="min-h-0 flex-1 overflow-y-auto rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-ivory)]/55 p-3.5 sm:p-5 space-y-5"
         role="log"
         aria-label="对话消息"
         aria-live="polite"
       >
         {!chat.messages.length && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-4 py-4 sm:py-6"
-          >
-            <div className="text-center space-y-1.5">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--surface-recessed)] text-[var(--accent-tech)] border border-[var(--border-default)] mb-1">
-                <Sparkles className="h-5 w-5" />
+          <div className="atelier-panel-warm relative overflow-hidden rounded-[22px] p-5 sm:p-8 space-y-6 my-1">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 right-0 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(176,141,87,0.14),transparent_70%)]"
+            />
+            <div className="relative z-10 text-center space-y-2.5 max-w-xl mx-auto">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--surface-obsidian)] text-[#d4b47a] shadow-2xs mb-1">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">你好，我是 JARVIS</h2>
-              <p className="text-xs text-[var(--text-secondary)]">今天想研究什么？可以点击下方快捷问题或直接输入：</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
+                JARVIS · KNOWLEDGE ATELIER
+              </p>
+              <h2 className="text-lg sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                今天想拆解哪一项架构或问题？
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                已接入全站技术白皮书与实验文档向量库，支持段落级引用溯源与多模型深度思考。
+              </p>
             </div>
-            <div className="grid gap-2 sm:grid-cols-3 pt-2">
+
+            <div className="relative z-10 grid gap-2.5 sm:grid-cols-2">
               {[
-                "RAG 如何提供可验证的段落引用？",
-                "如何设计安全的工具调用？",
-                "KV cache 为什么影响推理显存？",
-              ].map((text, idx) => (
-                <motion.button
-                  key={text}
+                {
+                  tag: "RAG 溯源",
+                  text: "RAG 如何提供可验证的段落引用？",
+                },
+                {
+                  tag: "量化风控",
+                  text: "拆解 A 股波段情绪红绿灯与 5 日轮动风控规则",
+                },
+                {
+                  tag: "AI 管线",
+                  text: "介绍 AI 小说工作台如何从设定集生成影视分镜",
+                },
+                {
+                  tag: "底层原理",
+                  text: "KV cache 为什么影响推理显存？",
+                },
+              ].map((item) => (
+                <button
+                  key={item.text}
                   type="button"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.06 * idx, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={{ y: -2 }}
-                  onClick={() => setInput(text)}
-                  className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-recessed)] hover:border-[var(--border-hover)] p-3 text-left text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  onClick={() => setInput(item.text)}
+                  className="atelier-card rounded-[16px] p-3.5 text-left hover:-translate-y-0.5 transition-all cursor-pointer group"
                 >
-                  {text}
-                </motion.button>
+                  <span className="inline-block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-bronze)] dark:text-[var(--accent-gold)] mb-1">
+                    {item.tag}
+                  </span>
+                  <p className="text-xs sm:text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-tech)] transition-colors leading-snug">
+                    {item.text}
+                  </p>
+                </button>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {chat.messages.map((message, index) => {
           const isUser = message.role === "user";
 
           return (
-            <motion.div
+            <div
               key={index}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className={`flex items-start gap-2.5 sm:gap-3 ${isUser ? "flex-row-reverse" : "flex-row"}`}
+              className={`flex items-start gap-2.5 sm:gap-3.5 ${isUser ? "flex-row-reverse" : "flex-row"}`}
             >
               {isUser ? (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] mt-0.5">
-                  <User className="h-4 w-4" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] mt-0.5 shadow-2xs">
+                  <User className="h-4 w-4" aria-hidden="true" />
                 </div>
               ) : (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface-recessed)] text-[var(--accent-tech)] border border-[var(--border-default)] mt-0.5">
-                  <Bot className="h-4 w-4" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-obsidian)] text-[#d4b47a] border border-white/10 mt-0.5 shadow-2xs">
+                  <Bot className="h-4 w-4" aria-hidden="true" />
                 </div>
               )}
 
               {isUser ? (
-                <div className="flex flex-col items-end max-w-[85%] sm:max-w-[75%]">
-                  <div className="rounded-[12px] rounded-tr-[4px] bg-[var(--surface-elevated)] border border-[var(--border-default)] px-4 py-2.5 text-sm text-[var(--text-primary)] break-words whitespace-pre-wrap leading-relaxed">
+                <div className="flex flex-col items-end max-w-[85%] sm:max-w-[74%]">
+                  <div className="rounded-[18px] rounded-tr-[4px] bg-[var(--surface-recessed)] border border-[var(--border-default)] px-4 py-3 text-sm text-[var(--text-primary)] break-words whitespace-pre-wrap leading-relaxed shadow-2xs">
                     {message.content}
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-start min-w-0 max-w-[92%] sm:max-w-[85%]">
-                  <div className="rounded-[12px] rounded-tl-[4px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] p-4 text-sm text-[var(--text-primary)] leading-relaxed w-full">
-                    <div className="flex items-center gap-2 mb-2 text-[11px] font-mono text-[var(--text-muted)] border-b border-[var(--border-subtle)] pb-1.5">
-                      <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-[var(--accent-tech)]" />
-                        JARVIS
+                <div className="flex flex-col items-start min-w-0 max-w-[94%] sm:max-w-[86%]">
+                  <div className="atelier-card rounded-[20px] rounded-tl-[6px] p-4 sm:p-5 text-sm text-[var(--text-primary)] leading-relaxed w-full">
+                    <div className="flex items-center justify-between gap-2 mb-2.5 text-[11px] font-mono text-[var(--text-muted)] border-b border-[var(--border-subtle)] pb-2">
+                      <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                        <span>JARVIS</span>
+                        <span className="text-[var(--text-muted)] font-normal">· RAG COPILOT</span>
                       </span>
-                      <span>·</span>
-                      <span>智能投研核心</span>
+                      <span className="text-[10px]">INDEX VERIFIED</span>
                     </div>
 
                     <ThinkingBlock
@@ -183,7 +201,7 @@ export function ChatExperience({
                               ? `正在思考中（${sec}s）…`
                               : "正在思考中…";
                           return (
-                            <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)]">
+                            <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)] py-1">
                               <span className="h-2 w-2 rounded-full bg-[var(--status-live)] animate-pulse" />
                               <span>{phaseText}</span>
                             </div>
@@ -195,23 +213,28 @@ export function ChatExperience({
                     </div>
 
                     {message.sources && message.sources.length > 0 && (
-                      <div className="mt-3.5 pt-2.5 border-t border-[var(--border-subtle)]">
-                        <p className="mb-2 text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1">
-                          <Bookmark className="w-3 h-3 text-[var(--accent-tech)]" />
-                          参考引证资料
+                      <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
+                        <p className="mb-2 text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1.5">
+                          <Bookmark className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                          <span>参考引证资料 ({message.sources.length})</span>
                         </p>
                         <div className="grid gap-1.5 sm:grid-cols-2">
-                          {message.sources.map((source) => (
+                          {message.sources.map((source, sIdx) => (
                             <a
                               key={source.id}
                               href={source.url}
                               target="_blank"
                               rel="noopener noreferrer"
                               title={source.excerpt}
-                              className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--surface-card)] hover:border-[var(--border-hover)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors truncate"
+                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[var(--surface-ivory)] hover:border-[var(--border-hover)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                             >
-                              <span className="truncate">{source.title} · {source.heading}</span>
-                              <ExternalLink className="w-3 h-3 shrink-0 text-[var(--text-muted)]" />
+                              <span className="flex items-center gap-1.5 min-w-0 truncate">
+                                <span className="font-mono text-[10px] text-[var(--accent-bronze)] dark:text-[var(--accent-gold)] shrink-0">
+                                  [0{sIdx + 1}]
+                                </span>
+                                <span className="truncate">{source.title} · {source.heading}</span>
+                              </span>
+                              <ExternalLink className="w-3 h-3 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                             </a>
                           ))}
                         </div>
@@ -219,22 +242,40 @@ export function ChatExperience({
                     )}
 
                     {!chat.loading && message.content && !message.error && (
-                      <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                      <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="text-[10px] font-mono text-[var(--text-muted)]">JARVIS INTELLIGENCE</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const prevUser = chat.messages.slice(0, index).reverse().find(m => m.role === "user");
-                            setCuratingMessage({
-                              title: prevUser?.content.slice(0, 36) || "前沿架构与技术研报",
-                              content: message.content
-                            });
-                          }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[var(--surface-card)] hover:border-[var(--border-hover)] text-[var(--text-primary)] text-[11px] font-medium border border-[var(--border-default)] transition-colors cursor-pointer"
-                        >
-                          <BookOpen className="w-3 h-3 text-[var(--accent-tech)]" />
-                          <span>沉淀为白皮书</span>
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(message.content);
+                              setCopiedMsgIdx(index);
+                              window.setTimeout(() => setCopiedMsgIdx((cur) => (cur === index ? null : cur)), 1800);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-recessed)] hover:border-[var(--border-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] font-medium border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                          >
+                            {copiedMsgIdx === index ? (
+                              <Check className="w-3 h-3 text-[var(--status-live)]" aria-hidden="true" />
+                            ) : (
+                              <Copy className="w-3 h-3" aria-hidden="true" />
+                            )}
+                            <span>{copiedMsgIdx === index ? "已复制" : "复制回答"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const prevUser = chat.messages.slice(0, index).reverse().find(m => m.role === "user");
+                              setCuratingMessage({
+                                title: prevUser?.content.slice(0, 36) || "前沿架构与技术研报",
+                                content: message.content
+                              });
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-card)] hover:border-[var(--border-hover)] text-[var(--text-primary)] text-[11px] font-medium border border-[var(--border-default)] transition-colors cursor-pointer"
+                          >
+                            <BookOpen className="w-3 h-3 text-[var(--accent-tech)]" aria-hidden="true" />
+                            <span>沉淀为白皮书</span>
+                          </button>
+                        </div>
                       </div>
                     )}
 
@@ -244,14 +285,14 @@ export function ChatExperience({
                         onClick={() => void chat.send("", true)}
                         className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[var(--quant-up)]/12 text-[var(--quant-up)] border border-[var(--quant-up)]/30 text-xs font-medium cursor-pointer"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         重新尝试生成
                       </button>
                     )}
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           );
         })}
       </div>
@@ -305,7 +346,7 @@ export function ChatExperience({
             event.preventDefault();
             submit();
           }}
-          className="relative flex flex-col rounded-[12px] border border-[var(--border-default)] bg-[var(--surface-card)] transition-colors focus-within:border-[var(--accent-tech)] p-2 sm:p-2.5"
+          className="relative flex flex-col rounded-[22px] border border-[var(--border-default)] bg-[var(--surface-card)] shadow-[var(--shadow-panel)] transition-all focus-within:border-[var(--accent-tech)] focus-within:ring-4 focus-within:ring-[var(--accent-tech)]/10 p-2.5 sm:p-3"
         >
           <textarea
             aria-label="输入问题"

@@ -102,9 +102,13 @@ export function MorningBriefingHero({
     : "每个交易日 08:35 自动拉取 A 股要闻、市场情绪红绿灯与个人持仓/5日观察池纪律生成全天作战计划。";
 
   return (
-    <section className="flex flex-col gap-4 rounded-[10px] border border-[var(--border-default)] border-l-[3px] border-l-[var(--accent-tech)] bg-[var(--surface-card)] p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
+    <section className="atelier-panel-warm flex flex-col gap-4 rounded-[20px] border-l-[3px] border-l-[var(--accent-tech)] p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
+            PRE-MARKET BRIEFING
+          </span>
+          <span aria-hidden="true" className="text-[var(--border-hover)]">·</span>
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
             <Sparkles size={15} className="text-[var(--accent-tech)]" aria-hidden="true" />
             <span>今日盘前作战总纲与盘中纪律摘要</span>
@@ -141,7 +145,7 @@ export function MorningBriefingHero({
         <button
           type="button"
           onClick={onOpenReportTab}
-          className="flex items-center gap-1.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
+          className="btn-studio-secondary px-3.5 py-2 text-xs cursor-pointer"
         >
           <Calendar size={14} aria-hidden="true" />
           <span>打开每日四合一看板</span>
@@ -150,7 +154,7 @@ export function MorningBriefingHero({
           type="button"
           onClick={refreshPremarket}
           disabled={pending}
-          className="flex items-center gap-1.5 rounded-[6px] bg-[var(--cta-primary-bg)] hover:opacity-90 px-3.5 py-2 text-xs font-semibold text-[var(--cta-primary-fg)] disabled:opacity-50 cursor-pointer"
+          className="btn-studio-primary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw size={14} className={pending ? "animate-spin" : ""} aria-hidden="true" />
           <span>{pending ? "生成中..." : "刷新盘前计划"}</span>

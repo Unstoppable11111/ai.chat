@@ -1,30 +1,42 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
+import { useReducedMotion } from "motion/react";
+import { useIsCoarsePointer } from "@/components/motion/studio-motion";
 import { cn } from "@/lib/utils";
 
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   spotlightColor?: string;
+  /** Kept in type signature for backwards compatibility; 3D tilt is disabled to preserve 60fps clarity. */
   enableTilt?: boolean;
   tiltEnabled?: boolean;
 }
 
 /**
- * Zero-re-render spotlight & subtle 3D tilt card.
- * Updates DOM CSS variables & transform via requestAnimationFrame without triggering React state updates.
+ * Ultra-lightweight 60fps pointer spotlight card.
+ * - Auto-disabled on coarse/touch pointers and prefers-reduced-motion
+ * - Caches getBoundingClientRect() on pointer enter (never calls it during mousemove)
+ * - Zero permanent will-change-transform, zero backdrop-blur, zero mask-composite repaints
  */
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = "rgba(34, 211, 238, 0.06)",
-  enableTilt,
-  tiltEnabled,
+  spotlightColor = "rgba(176, 141, 87, 0.075)",
+  enableTilt: _enableTilt,
+  tiltEnabled: _tiltEnabled,
   ...props
 }: SpotlightCardProps) {
-  const shouldTilt = enableTilt ?? tiltEnabled ?? false;
+  void _enableTilt;
+  void _tiltEnabled;
+
+  const reduceMotion = useReducedMotion();
+  const isCoarse = useIsCoarsePointer();
+  const interactive = !reduceMotion && !isCoarse;
+
   const cardRef = useRef<HTMLDivElement>(null);
   const spotRef = useRef<HTMLDivElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -35,10 +47,18 @@ export function SpotlightCard({
     };
   }, []);
 
+  const handleMouseEnter = () => {
+    if (!interactive || !cardRef.current) return;
+    rectRef.current = cardRef.current.getBoundingClientRect();
+    if (spotRef.current) {
+      spotRef.current.style.opacity = "1";
+    }
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
+    if (!interactive) return;
+    const rect = rectRef.current;
+    if (!rect) return;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
@@ -48,34 +68,19 @@ export function SpotlightCard({
 
     rafRef.current = requestAnimationFrame(() => {
       if (spotRef.current) {
-        spotRef.current.style.opacity = "1";
-        spotRef.current.style.background = `radial-gradient(480px circle at ${x}px ${y}px, ${spotlightColor}, transparent 42%)`;
-      }
-      if (shouldTilt && cardRef.current) {
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        const rotateX = ((y - centerY) / centerY) * -2.5;
-        const rotateY = ((x - centerX) / centerX) * 2.5;
-        cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        spotRef.current.style.background = `radial-gradient(420px circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, ${spotlightColor}, transparent 48%)`;
       }
     });
   };
 
-  const handleMouseEnter = () => {
-    if (spotRef.current) {
-      spotRef.current.style.opacity = "1";
-    }
-  };
-
   const handleMouseLeave = () => {
+    rectRef.current = null;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
     if (spotRef.current) {
       spotRef.current.style.opacity = "0";
-    }
-    if (shouldTilt && cardRef.current) {
-      cardRef.current.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)";
     }
   };
 
@@ -85,16 +90,16 @@ export function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={cn(
-        "relative overflow-hidden transition-transform duration-300 ease-out will-change-transform",
-        className
-      )}
+      className={cn("relative overflow-hidden", className)}
       {...props}
     >
-      <div
-        ref={spotRef}
-        className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 z-0"
-      />
+      {interactive && (
+        <div
+          ref={spotRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-200 z-0"
+        />
+      )}
       <div className="relative z-10 h-full">{children}</div>
     </div>
   );

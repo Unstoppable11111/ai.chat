@@ -97,7 +97,7 @@ export function LabVisualCover({ id, compact = false }: { id: string; compact?: 
       <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${meta.tint}`} />
       <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
       {!compact && (
-        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-white/85 backdrop-blur-md">
+        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#12151c]/90 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-white/90">
           {meta.frameTag}
         </span>
       )}

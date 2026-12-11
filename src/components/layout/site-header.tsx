@@ -316,45 +316,48 @@ export function SiteHeader() {
                     animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
                     exit={reduceMotion ? undefined : { opacity: 0, y: 4 }}
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-1/2 -translate-x-1/2 mt-2.5 w-[340px] rounded-[18px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2.5 shadow-[var(--shadow-panel)] z-50"
+                    className="absolute left-1/2 -translate-x-1/2 mt-2.5 w-[520px] rounded-[22px] border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3 shadow-[var(--shadow-lift)] z-50"
                   >
-                    <div className="px-2.5 py-2 border-b border-[var(--border-subtle)] mb-1.5 flex items-center justify-between">
-                      <span className="text-xs font-medium text-[var(--text-secondary)]">
-                        创意技术实验室（9 项）
+                    <div className="px-2.5 py-2 border-b border-[var(--border-subtle)] mb-2 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-gold)]" aria-hidden="true" />
+                        <span>创意技术实验室（09 项交互工坊）</span>
                       </span>
                       <HoverPrefetchLink
                         href="/experiments"
                         onClick={() => setExperimentsOpen(false)}
                         className="text-xs font-medium text-[var(--accent-tech)] hover:underline flex items-center gap-0.5"
                       >
-                        <span>全部览表</span>
+                        <span>进入实验大厅</span>
                         <ArrowRight className="w-3 h-3" aria-hidden="true" />
                       </HoverPrefetchLink>
                     </div>
 
-                    <div className="space-y-0.5 max-h-[380px] overflow-y-auto no-scrollbar">
-                      {EXPERIMENT_ITEMS.map((exp) => {
+                    <div className="grid grid-cols-2 gap-1 max-h-[420px] overflow-y-auto no-scrollbar">
+                      {EXPERIMENT_ITEMS.map((exp, idx) => {
                         const Icon = exp.icon;
                         return (
                           <HoverPrefetchLink
                             key={exp.href}
                             href={exp.href}
                             onClick={() => setExperimentsOpen(false)}
-                            className="flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] hover:bg-[var(--surface-recessed)] transition-colors group"
+                            className="flex items-start gap-2.5 p-2 rounded-[12px] hover:bg-[var(--surface-recessed)] transition-colors group"
                           >
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--surface-recessed)] border border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] group-hover:border-[var(--border-default)] transition-colors">
                               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center justify-between gap-1.5">
                                 <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
                                   {exp.title}
                                 </span>
-                                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
-                                  {exp.badge}
+                                <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">
+                                  0{idx + 1}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">{exp.desc}</p>
+                              <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
+                                {exp.badge} · {exp.desc}
+                              </p>
                             </div>
                           </HoverPrefetchLink>
                         );

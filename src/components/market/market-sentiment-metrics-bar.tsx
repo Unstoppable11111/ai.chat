@@ -157,12 +157,12 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
   const aiSummary = metrics?.ai_summary;
 
   return (
-    <div className="rounded-[10px] bg-[var(--surface-card)] border border-[var(--border-default)] p-4 sm:p-5 space-y-4">
+    <div className="atelier-card rounded-[20px] p-4 sm:p-5 space-y-4">
       {/* 强化版市场情绪红绿灯买点总闸门 (Bullet 阈值刻度 + 独立买点放行徽章) */}
       <div
         role="status"
         aria-live="polite"
-        className={`rounded-[8px] border p-3.5 sm:p-4 space-y-3 ${trafficStyle.wrap}`}
+        className={`rounded-[14px] border p-3.5 sm:p-4 space-y-3 ${trafficStyle.wrap}`}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -297,7 +297,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
       {/* 第一行：短线必看 4 大基础盘口要素 */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         {/* 指标 1: 实时涨停与连板梯队 */}
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[var(--quant-up)]" aria-hidden="true" />
@@ -348,7 +348,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
         </div>
 
         {/* 指标 2: 空头跌停与深跌亏钱效应 */}
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[var(--quant-down)]" aria-hidden="true" />
@@ -394,7 +394,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
         </div>
 
         {/* 指标 3: 实时封板率与炸板率 */}
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 text-[var(--quant-warn)]" aria-hidden="true" />
@@ -436,7 +436,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
         </div>
 
         {/* 指标 4: 昨日同期 + 5日/10日量比 */}
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
@@ -533,7 +533,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
 
       {/* 第二行：4 大独家量化雷达指标 */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
@@ -566,7 +566,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           <p className="text-xs text-[var(--text-secondary)] leading-snug truncate">{mainlineEval}</p>
         </div>
 
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--quant-down)]" aria-hidden="true" />
@@ -613,7 +613,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           <p className="text-xs text-[var(--text-secondary)] leading-snug line-clamp-2">{highRiskDesc}</p>
         </div>
 
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <Gauge className="w-3.5 h-3.5 text-[var(--quant-up)]" aria-hidden="true" />
@@ -643,7 +643,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
           <p className="text-xs text-[var(--text-primary)] leading-snug line-clamp-2 font-medium">{tempPhase}</p>
         </div>
 
-        <div className="p-3.5 rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <Scale className="w-3.5 h-3.5 text-[var(--accent-tech)]" aria-hidden="true" />
@@ -678,7 +678,7 @@ export function MarketSentimentMetricsBar({ initialMetrics }: MarketSentimentMet
 
       {/* 第三行：AI 动态全景量化研判 */}
       {aiSummary && (
-        <div className="rounded-[8px] bg-[var(--surface-recessed)] border border-[var(--border-default)] p-4 space-y-3">
+        <div className="rounded-[14px] bg-[var(--surface-recessed)] border border-[var(--border-default)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
             <div className="flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--border-default)] text-[var(--accent-tech)]">

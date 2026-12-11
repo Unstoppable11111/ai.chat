@@ -25,14 +25,14 @@ export function ThinkingBlock({
   return (
     <div
       className={cn(
-        'mb-3 overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-xs transition-colors',
+        'mb-3 overflow-hidden rounded-[14px] border border-[var(--border-subtle)] border-l-2 border-l-[var(--accent-gold)] bg-[var(--surface-ivory)] text-xs transition-colors',
         className
       )}
     >
       <button
         type="button"
         onClick={() => setUserCollapsed((prev) => !prev)}
-        className="flex w-full cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-left text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-elevated)]"
+        className="flex w-full cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-left text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-recessed)]/70"
       >
         <div className="flex items-center gap-2">
           {isThinking ? (
