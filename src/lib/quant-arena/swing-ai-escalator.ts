@@ -11,6 +11,8 @@ function getCandidateModels(primaryModel: string): string[] {
     primaryModel,
     process.env.UPSTREAM_BALANCED_MODEL,
     "gemini-3.5-flash-lite",
+    "4hydrogen@think=off",
+    "gemini-flash",
     "gemini-3.1-pro",
     process.env.UPSTREAM_SPEED_MODEL,
     process.env.UPSTREAM_ULTRA_MODEL,

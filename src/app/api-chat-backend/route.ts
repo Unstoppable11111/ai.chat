@@ -3,6 +3,15 @@ import { searchKnowledgeBase } from "@/lib/rag-engine";
 import { clientKey, readJsonBody, sameOrigin, takeQuota, requestOwner } from "@/lib/server-security";
 import { getChatQuotaStatus, consumeChatQuota, GUEST_COOKIE_NAME } from "@/lib/chat-quota";
 import { isSuperAdmin } from "@/lib/auth-db";
+import {
+  getModelDisplayName,
+  inspectSseError,
+  isAdminOnlyChatModelKey,
+  isKnownChatModelKey,
+  openResilientChatStream,
+  resolveChatCandidateModels,
+  sanitizeUpstreamError,
+} from "@/lib/llm-upstream";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 const fail = (text: string, status: number) => NextResponse.json({ success: false, text }, { status });
@@ -55,33 +64,12 @@ export async function POST(request: Request) {
   if (!Array.isArray(body.messages) || !body.messages.length || body.messages.length > 30 || body.messages.some(item => !item || !["user","assistant"].includes(item.role) || typeof item.content !== "string" || item.content.length > 4000)) return fail("消息格式或长度不正确", 400);
   const messages = (body.messages as ChatMessage[]).slice(-15);
   if (messages[messages.length - 1].role !== "user") return fail("最后一条消息必须是问题", 400);
-  // 上游 gemini-3.8-flash / gemini-3.1-pro 通道实测故障（超时或返回机械拒答模板），
-  // 默认熔断到实测稳定的 gemini-3.5-flash-lite；通道恢复后可通过 CHAT_BALANCED_UPSTREAM 环境变量切回，无需改代码。
-  const balancedUpstream = process.env.CHAT_BALANCED_UPSTREAM || "gemini-3.5-flash-lite";
-  const models: Record<string, string> = {
-    // 前端对外代号（Spark 星火 / Lumen 流光 / Nova 新星）→ 上游真实模型 ID。上游 ID 仅存在于服务端，前端不暴露。
-    spark: "gemini-3.5-flash-lite",
-    lumen: "4hydrogen",
-    nova: "4argon",
-    "gemini-3.5-flash-lite": "gemini-3.5-flash-lite",
-    "4hydrogen": "4hydrogen",
-    "gemini-hydrogen": "4hydrogen",
-    "gemini-4-hydrogen": "4hydrogen",
-    "gemini-3.8-flash": balancedUpstream,
-    "4argon": "4argon",
-    "gemini-argon": "gemini-argon",
-    // 兼容历史老客户端模型键
-    "jarvis-speed": "gemini-3.5-flash-lite",
-    "jarvis-balanced": balancedUpstream,
-    "jarvis-ultra": balancedUpstream,
-  };
-
-  // 普通与未登录用户默认使用最低档的 3.5 Flash-Lite
+  // 普通与未登录用户默认使用轻量级 Spark 星火；全站统一走共享容灾回退链路
   const modelKey = typeof body.model === "string" ? body.model : "spark";
-  if (!(modelKey in models)) return fail("模型选项无效", 400);
+  if (!isKnownChatModelKey(modelKey)) return fail("模型选项无效", 400);
 
   // 4 Argon 权限防护：超级管理员账户 chen 独享，其他账户只能看不可体验
-  if (modelKey === "nova" || modelKey === "4argon" || modelKey === "gemini-argon") {
+  if (isAdminOnlyChatModelKey(modelKey)) {
     const owner = await requestOwner(request);
     const isAdmin = await isSuperAdmin(owner);
     if (!isAdmin) {
@@ -89,29 +77,8 @@ export async function POST(request: Request) {
     }
   }
 
-  const baseModel = models[modelKey] || "gemini-3.5-flash-lite";
   const thinkingLevel = typeof body.thinkingLevel === "string" ? body.thinkingLevel : "off";
-  const hasThinkLevel = ["low", "medium", "high", "off"].includes(thinkingLevel);
-
-  const supportsThinkSuffix = (id: string) =>
-    ["gemini-3.5-flash-lite", "4hydrogen", "gemini-4-hydrogen", "gemini-hydrogen", "4argon", "gemini-argon", "4carbon", "gemini-3.8-flash", "gemini-most-complex-work"].includes(id);
-
-  const rawCandidates = (() => {
-    if (modelKey === "lumen" || modelKey === "4hydrogen" || modelKey === "gemini-hydrogen" || modelKey === "gemini-4-hydrogen") {
-      return [baseModel, balancedUpstream, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro"];
-    }
-    if (modelKey === "spark" || modelKey === "gemini-3.5-flash-lite" || modelKey === "jarvis-speed") {
-      return [baseModel, "gemini-3.8-flash", "4hydrogen"];
-    }
-    if (modelKey === "nova" || modelKey === "4argon" || modelKey === "gemini-argon") {
-      return [baseModel, "gemini-3.1-pro", "4hydrogen", "gemini-3.5-flash-lite"];
-    }
-    return [baseModel, balancedUpstream, "gemini-3.5-flash-lite", "gemini-3.8-flash"];
-  })();
-
-  const candidateModels = rawCandidates
-    .map((m) => (hasThinkLevel && supportsThinkSuffix(m) ? `${m}@think=${thinkingLevel}` : m))
-    .filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
+  const candidateModels = resolveChatCandidateModels(modelKey, thinkingLevel);
 
   if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_BASE_URL || !candidateModels.length) return fail("AI 服务暂未就绪", 503);
   try {
@@ -141,9 +108,11 @@ export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY;
   const maxTokens = Math.max(128, Math.min(4096, Number(process.env.CHAT_MAX_OUTPUT_TOKENS) || 2048));
   const startedAt = Date.now();
+  const attemptTimeoutMs = thinkingLevel === "off" ? 18000 : 28000;
 
   let heartbeat: ReturnType<typeof setInterval> | null = null;
   let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  let releaseUpstream: (() => void) | null = null;
   let closed = false;
 
   const cleanup = () => {
@@ -151,6 +120,10 @@ export async function POST(request: Request) {
     if (heartbeat) {
       clearInterval(heartbeat);
       heartbeat = null;
+    }
+    if (releaseUpstream) {
+      releaseUpstream();
+      releaseUpstream = null;
     }
     request.signal.removeEventListener("abort", onAbort);
   };
@@ -177,156 +150,33 @@ export async function POST(request: Request) {
       }, 3000);
 
       try {
-        let lastErrStatus = 502;
-        let lastErrDetail = "";
-        let activeReader: ReadableStreamDefaultReader<Uint8Array> | null = null;
-        let bufferedChunks: Uint8Array[] = [];
+        const result = await openResilientChatStream({
+          baseUrl,
+          apiKey,
+          modelKey,
+          candidateModels,
+          messages: [{ role: "system", content: system }, ...messages],
+          maxTokens,
+          signal: abort.signal,
+          attemptTimeoutMs,
+          routeName: "api-chat-backend",
+        });
 
-        const sseDecoder = new TextDecoder();
-
-        const inspectSseError = (text: string): string | null => {
-          for (const line of text.split(/\r?\n/)) {
-            if (!line.startsWith("data:")) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === "[DONE]") continue;
-            try {
-              const obj = JSON.parse(payload) as {
-                error?: { message?: string } | string;
-                message?: string;
-                choices?: Array<{ delta?: { content?: string; reasoning_content?: string } }>;
-              };
-              if (obj?.error) {
-                return (
-                  (typeof obj.error === "object" ? obj.error.message : obj.error) ||
-                  obj.message ||
-                  "上游模型返回错误"
-                );
-              }
-            } catch {
-              // 分包截断时忽略，等待后续字节拼齐
-            }
-          }
-          return null;
-        };
-
-        const hasMeaningfulContent = (text: string): boolean => {
-          for (const line of text.split(/\r?\n/)) {
-            if (!line.startsWith("data:")) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === "[DONE]") continue;
-            try {
-              const obj = JSON.parse(payload) as {
-                choices?: Array<{ delta?: { content?: string; reasoning_content?: string } }>;
-              };
-              const delta = obj?.choices?.[0]?.delta;
-              if (delta && (delta.content || delta.reasoning_content)) {
-                return true;
-              }
-            } catch {
-              // ignore partial frame
-            }
-          }
-          return false;
-        };
-
-        for (const candidateModel of candidateModels) {
-          if (closed || request.signal.aborted) break;
-          let upstream: Response;
-          try {
-            upstream = await fetch(`${baseUrl}/chat/completions`, {
-              method: "POST",
-              signal: abort.signal,
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${apiKey}`,
-              },
-              body: JSON.stringify({
-                model: candidateModel,
-                stream: true,
-                max_tokens: maxTokens,
-                messages: [{ role: "system", content: system }, ...messages],
-              }),
-            });
-          } catch (err) {
-            lastErrDetail = err instanceof Error ? err.message : "上游请求失败";
-            continue;
-          }
-
-          if (!upstream.ok || !upstream.body) {
-            const errText = await upstream.text().catch(() => "");
-            await upstream.body?.cancel().catch(() => {});
-            lastErrStatus = upstream.status;
-            lastErrDetail = errText.slice(0, 140) || `HTTP ${upstream.status}`;
-            continue;
-          }
-
-          const candidateReader = upstream.body.getReader();
-          const preBuffer: Uint8Array[] = [];
-          let peekText = "";
-          let probeFailed = false;
-          let sawValidDelta = false;
-
-          while (!closed) {
-            const { done, value } = await candidateReader.read();
-            if (value && value.byteLength > 0) {
-              preBuffer.push(value);
-              peekText += sseDecoder.decode(value, { stream: true });
-              const sseErr = inspectSseError(peekText);
-              if (sseErr) {
-                lastErrStatus = 502;
-                lastErrDetail = sseErr.slice(0, 140);
-                probeFailed = true;
-                break;
-              }
-              if (hasMeaningfulContent(peekText)) {
-                sawValidDelta = true;
-                break;
-              }
-            }
-            if (done) {
-              peekText += sseDecoder.decode();
-              const sseErr = inspectSseError(peekText);
-              if (sseErr) {
-                lastErrStatus = 502;
-                lastErrDetail = sseErr.slice(0, 140);
-                probeFailed = true;
-              } else if (!hasMeaningfulContent(peekText)) {
-                lastErrDetail = "上游返回空流响应";
-                probeFailed = true;
-              } else {
-                sawValidDelta = true;
-              }
-              break;
-            }
-          }
-
-          if (probeFailed || !sawValidDelta) {
-            await candidateReader.cancel().catch(() => {});
-            try {
-              candidateReader.releaseLock();
-            } catch {}
-            continue;
-          }
-
-          activeReader = candidateReader;
-          bufferedChunks = preBuffer;
-          break;
-        }
-
-        if (!activeReader) {
+        if (!result.ok) {
           cleanup();
           emit(controller, "error", {
-            code: "UPSTREAM_ERROR",
-            status: lastErrStatus,
+            code: result.code,
+            status: result.status,
             model: modelKey,
-            message: `模型 ${modelKey} 上游响应异常${lastErrDetail ? `：${lastErrDetail}` : ""}`,
+            message: result.message,
           });
           closed = true;
           controller.close();
           return;
         }
 
-        reader = activeReader;
+        releaseUpstream = result.release;
+        reader = result.reader;
         if (heartbeat) {
           clearInterval(heartbeat);
           heartbeat = null;
@@ -336,21 +186,72 @@ export async function POST(request: Request) {
           elapsedMs: Date.now() - startedAt,
           model: modelKey,
         });
-        for (const chunk of bufferedChunks) {
+        for (const chunk of result.bufferedChunks) {
           if (!closed) controller.enqueue(chunk);
         }
+
+        if (result.streamDone || !reader) {
+          cleanup();
+          closed = true;
+          controller.close();
+          return;
+        }
+
+        // 流式透传阶段拦截中途插入的上游原始错误帧，防止向前端泄露 curl/BoringSSL/gemini.google.com 等反代信息
+        const relayDecoder = new TextDecoder();
+        let relayTail = "";
 
         while (!closed) {
           const { done, value } = await reader.read();
           if (done) {
+            relayTail += relayDecoder.decode();
+            const tailErr = inspectSseError(relayTail);
+            if (tailErr) {
+              console.error("[api-chat-backend] mid-stream error frame", { modelKey, detail: tailErr.slice(0, 160) });
+              const sanitized = sanitizeUpstreamError(modelKey, 502, tailErr);
+              emit(controller, "error", {
+                code: sanitized.code,
+                status: 502,
+                model: modelKey,
+                message: sanitized.message,
+              });
+            }
             cleanup();
-            reader.releaseLock();
+            try {
+              reader.releaseLock();
+            } catch {}
             reader = null;
             closed = true;
             controller.close();
             break;
           }
-          controller.enqueue(value);
+
+          if (value && value.byteLength > 0) {
+            const combined = relayTail + relayDecoder.decode(value, { stream: true });
+            const sseErr = inspectSseError(combined);
+            if (sseErr) {
+              console.error("[api-chat-backend] mid-stream error frame", { modelKey, detail: sseErr.slice(0, 160) });
+              await reader.cancel().catch(() => {});
+              try {
+                reader.releaseLock();
+              } catch {}
+              reader = null;
+              const sanitized = sanitizeUpstreamError(modelKey, 502, sseErr);
+              cleanup();
+              emit(controller, "error", {
+                code: sanitized.code,
+                status: 502,
+                model: modelKey,
+                message: sanitized.message,
+              });
+              closed = true;
+              controller.close();
+              break;
+            }
+            const lastNl = combined.lastIndexOf("\n");
+            relayTail = lastNl >= 0 ? combined.slice(lastNl + 1) : combined.slice(-512);
+            controller.enqueue(value);
+          }
         }
       } catch {
         cleanup();
@@ -362,12 +263,13 @@ export async function POST(request: Request) {
         }
         if (!closed && !request.signal.aborted) {
           const isTimeout = abort.signal.aborted;
+          const label = getModelDisplayName(modelKey);
           emit(controller, "error", {
             code: isTimeout ? "UPSTREAM_TIMEOUT" : "UPSTREAM_CONNECT_FAILED",
             model: modelKey,
             message: isTimeout
-              ? `模型 ${modelKey} 响应超时（已等待 120 秒未返回完整结果），请重试或切换其他模型。`
-              : `模型 ${modelKey} 连接服务失败，请稍后重试或切换其他模型。`,
+              ? `模型 ${label} 响应超时（已等待 120 秒未返回完整结果），请重试或切换其他模型。`
+              : `模型 ${label} 连接服务失败，请稍后重试或切换其他模型。`,
           });
           closed = true;
           controller.close();

@@ -8,6 +8,14 @@ import { HEMING_METHODOLOGY } from "@/lib/ziwei/heming-knowledge";
 import { STEMS, BRANCHES } from "@/lib/ziwei/constants";
 import { getSiHuaByStem } from "@/lib/ziwei/sihua";
 import type { ZiweiChart } from "@/lib/ziwei/types";
+import {
+  inspectSseError,
+  isAdminOnlyChatModelKey,
+  isKnownChatModelKey,
+  openResilientChatStream,
+  resolveChatCandidateModels,
+  sanitizeUpstreamError,
+} from "@/lib/llm-upstream";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -204,35 +212,14 @@ export async function POST(request: Request) {
     return res;
   }
 
-  // 上游 gemini-3.8-flash / gemini-3.1-pro 通道实测故障（超时或返回机械拒答模板），
-  // 默认熔断到实测稳定的 gemini-3.5-flash-lite；通道恢复后可通过 CHAT_BALANCED_UPSTREAM 环境变量切回，无需改代码。
-  const balancedUpstream = process.env.CHAT_BALANCED_UPSTREAM || "gemini-3.5-flash-lite";
-  const models: Record<string, string> = {
-    // 前端对外代号（Spark 星火 / Lumen 流光 / Nova 新星）→ 上游真实模型 ID。上游 ID 仅存在于服务端，前端不暴露。
-    spark: "gemini-3.5-flash-lite",
-    lumen: "4hydrogen",
-    nova: "4argon",
-    "gemini-3.5-flash-lite": "gemini-3.5-flash-lite",
-    "4hydrogen": "4hydrogen",
-    "gemini-hydrogen": "4hydrogen",
-    "gemini-4-hydrogen": "4hydrogen",
-    "gemini-3.8-flash": balancedUpstream,
-    "4argon": "4argon",
-    "gemini-argon": "gemini-argon",
-    // 兼容历史老客户端模型键
-    "jarvis-speed": "gemini-3.5-flash-lite",
-    "jarvis-balanced": balancedUpstream,
-    "jarvis-ultra": balancedUpstream,
-  };
-
-  // 默认使用最快的轻量模型 CTS-3.5
+  // 默认使用轻量极速模型，全站统一走共享容灾回退链路
   const modelKey = typeof body.model === "string" ? body.model : "spark";
-  if (!(modelKey in models)) {
+  if (!isKnownChatModelKey(modelKey)) {
     return fail("模型选项无效", 400);
   }
 
   // 4 Argon 权限防护：超级管理员账户 chen 独享
-  if (modelKey === "nova" || modelKey === "4argon" || modelKey === "gemini-argon") {
+  if (isAdminOnlyChatModelKey(modelKey)) {
     const owner = await requestOwner(request);
     const isAdmin = await isSuperAdmin(owner);
     if (!isAdmin) {
@@ -240,15 +227,10 @@ export async function POST(request: Request) {
     }
   }
 
-  let model = models[modelKey] || "gemini-3.5-flash-lite";
-
-  // 思考等级组合 (Thinking Level)
   const thinkingLevel = typeof body.thinkingLevel === "string" ? body.thinkingLevel : "off";
-  if (["low", "medium", "high", "off"].includes(thinkingLevel)) {
-    model = `${model}@think=${thinkingLevel}`;
-  }
+  const candidateModels = resolveChatCandidateModels(modelKey, thinkingLevel);
 
-  if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_BASE_URL || !model) {
+  if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_BASE_URL || !candidateModels.length) {
     return fail("AI 命理服务暂未就绪，请检查服务配置", 503);
   }
 
@@ -276,92 +258,185 @@ export async function POST(request: Request) {
   }
 
   const abort = new AbortController();
-  const timeout = setTimeout(() => abort.abort(new Error("Upstream timeout")), 60000);
+  const timeout = setTimeout(() => abort.abort(new Error("Upstream timeout")), 90000);
   const onAbort = () => abort.abort();
-  request.signal.addEventListener("abort", onAbort, { once: true});
+  request.signal.addEventListener("abort", onAbort, { once: true });
+
+  const baseUrl = process.env.OPENAI_BASE_URL.replace(/\/$/, "");
+  const apiKey = process.env.OPENAI_API_KEY;
+  const maxTokens = Math.max(512, Math.min(4096, Number(process.env.CHAT_MAX_OUTPUT_TOKENS) || 2500));
+  const attemptTimeoutMs = thinkingLevel === "off" ? 18000 : 28000;
+
+  let heartbeat: ReturnType<typeof setInterval> | null = null;
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  let releaseUpstream: (() => void) | null = null;
+  let closed = false;
+
   const cleanup = () => {
     clearTimeout(timeout);
+    if (heartbeat) {
+      clearInterval(heartbeat);
+      heartbeat = null;
+    }
+    if (releaseUpstream) {
+      releaseUpstream();
+      releaseUpstream = null;
+    }
     request.signal.removeEventListener("abort", onAbort);
   };
 
-  try {
-    const upstream = await fetch(`${process.env.OPENAI_BASE_URL.replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      signal: abort.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model,
-        stream: true,
-        max_tokens: Math.max(512, Math.min(4096, Number(process.env.CHAT_MAX_OUTPUT_TOKENS) || 2500)),
-        messages: [{ role: "system", content: systemPrompt }, ...messages],
-      }),
-    });
+  const emitError = (controller: ReadableStreamDefaultController<Uint8Array>, code: string, message: string) => {
+    if (closed) return;
+    controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ code, message })}\n\n`));
+  };
 
-    if (!upstream.ok || !upstream.body) {
-      cleanup();
-      await upstream.body?.cancel();
-      return fail("AI 命理服务响应异常，请稍后重试", 502);
-    }
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      controller.enqueue(
+        encoder.encode(
+          `event: quota\ndata: ${JSON.stringify({
+            remaining: quota.remaining ?? -1,
+            unlimited: Boolean(quota.unlimited),
+            total: quota.total ?? 3,
+          })}\n\n`
+        )
+      );
 
-    const reader = upstream.body.getReader();
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(
-          encoder.encode(
-            `event: quota\ndata: ${JSON.stringify({
-              remaining: quota.remaining ?? -1,
-              unlimited: Boolean(quota.unlimited),
-              total: quota.total ?? 3,
-            })}\n\n`
-          )
-        );
-      },
-      async pull(controller) {
+      // 每 10 秒发送 SSE 注释心跳，防止候选通道切换期间反代空闲超时断连
+      heartbeat = setInterval(() => {
+        if (closed) return;
         try {
+          controller.enqueue(encoder.encode(": ping\n\n"));
+        } catch {}
+      }, 10000);
+
+      try {
+        const result = await openResilientChatStream({
+          baseUrl,
+          apiKey,
+          modelKey,
+          candidateModels,
+          messages: [{ role: "system", content: systemPrompt }, ...messages],
+          maxTokens,
+          signal: abort.signal,
+          attemptTimeoutMs,
+          routeName: "api-ziwei",
+        });
+
+        if (!result.ok) {
+          cleanup();
+          emitError(controller, result.code, result.message);
+          closed = true;
+          controller.close();
+          return;
+        }
+
+        releaseUpstream = result.release;
+        reader = result.reader;
+        if (heartbeat) {
+          clearInterval(heartbeat);
+          heartbeat = null;
+        }
+
+        for (const chunk of result.bufferedChunks) {
+          if (!closed) controller.enqueue(chunk);
+        }
+
+        if (result.streamDone || !reader) {
+          cleanup();
+          closed = true;
+          controller.close();
+          return;
+        }
+
+        const relayDecoder = new TextDecoder();
+        let relayTail = "";
+
+        while (!closed) {
           const { done, value } = await reader.read();
           if (done) {
+            relayTail += relayDecoder.decode();
+            const tailErr = inspectSseError(relayTail);
+            if (tailErr) {
+              console.error("[api-ziwei] mid-stream error frame", { modelKey, detail: tailErr.slice(0, 160) });
+              const sanitized = sanitizeUpstreamError(modelKey, 502, tailErr);
+              emitError(controller, sanitized.code, sanitized.message);
+            }
             cleanup();
-            reader.releaseLock();
+            try {
+              reader.releaseLock();
+            } catch {}
+            reader = null;
+            closed = true;
             controller.close();
-          } else {
+            break;
+          }
+
+          if (value && value.byteLength > 0) {
+            const combined = relayTail + relayDecoder.decode(value, { stream: true });
+            const sseErr = inspectSseError(combined);
+            if (sseErr) {
+              console.error("[api-ziwei] mid-stream error frame", { modelKey, detail: sseErr.slice(0, 160) });
+              await reader.cancel().catch(() => {});
+              try {
+                reader.releaseLock();
+              } catch {}
+              reader = null;
+              const sanitized = sanitizeUpstreamError(modelKey, 502, sseErr);
+              cleanup();
+              emitError(controller, sanitized.code, sanitized.message);
+              closed = true;
+              controller.close();
+              break;
+            }
+            const lastNl = combined.lastIndexOf("\n");
+            relayTail = lastNl >= 0 ? combined.slice(lastNl + 1) : combined.slice(-512);
             controller.enqueue(value);
           }
-        } catch {
-          cleanup();
-          reader.releaseLock();
-          controller.enqueue(
-            encoder.encode(`event: error\ndata: ${JSON.stringify({ message: "批断流传输中断，请重试" })}\n\n`)
+        }
+      } catch {
+        cleanup();
+        if (reader) {
+          try {
+            reader.releaseLock();
+          } catch {}
+          reader = null;
+        }
+        if (!closed && !request.signal.aborted) {
+          const isTimeout = abort.signal.aborted;
+          emitError(
+            controller,
+            isTimeout ? "UPSTREAM_TIMEOUT" : "UPSTREAM_CONNECT_FAILED",
+            isTimeout ? "AI 批断响应超时，请稍后重试或切换其他模型。" : "批断流传输中断，请稍后重试。"
           );
+          closed = true;
           controller.close();
         }
-      },
-      async cancel() {
-        abort.abort();
-        cleanup();
+      }
+    },
+    async cancel() {
+      closed = true;
+      abort.abort();
+      cleanup();
+      if (reader) {
         await reader.cancel().catch(() => {});
-      },
-    });
+      }
+    },
+  });
 
-    const headers = new Headers({
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-store",
-      "X-Accel-Buffering": "no",
-      "X-Ziwei-Remaining": String(quota.remaining ?? -1),
-    });
+  const headers = new Headers({
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-store",
+    "X-Accel-Buffering": "no",
+    "X-Ziwei-Remaining": String(quota.remaining ?? -1),
+  });
 
-    if (quota.guestTokenToSet) {
-      headers.append(
-        "Set-Cookie",
-        `${GUEST_COOKIE_NAME}=${quota.guestTokenToSet}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly`
-      );
-    }
-
-    return new Response(stream, { headers });
-  } catch {
-    cleanup();
-    return fail(abort.signal.aborted ? "AI 批断响应超时，请重试" : "AI 命理服务连接失败", 504);
+  if (quota.guestTokenToSet) {
+    headers.append(
+      "Set-Cookie",
+      `${GUEST_COOKIE_NAME}=${quota.guestTokenToSet}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly`
+    );
   }
+
+  return new Response(stream, { headers });
 }

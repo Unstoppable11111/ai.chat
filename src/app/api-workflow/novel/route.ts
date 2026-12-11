@@ -92,7 +92,13 @@ export async function POST(request: NextRequest) {
         try { controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`)); } catch { abort.abort(); }
       };
       const fallbackModels = !body.apiKey
-        ? ([process.env.UPSTREAM_BALANCED_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-pro"].filter(Boolean) as string[])
+        ? ([
+            process.env.UPSTREAM_BALANCED_MODEL,
+            "gemini-3.5-flash-lite",
+            "4hydrogen@think=off",
+            "gemini-flash",
+            "gemini-3.1-pro",
+          ].filter(Boolean) as string[])
         : [];
       const options = { ...textConfig, fallbackModels, signal: abort.signal };
       const heartbeat = setInterval(() => {

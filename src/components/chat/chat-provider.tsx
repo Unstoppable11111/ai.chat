@@ -70,6 +70,15 @@ export type ChatState = {
 
 const ChatContext = createContext<ChatState | null>(null);
 
+const RAW_CLIENT_UPSTREAM_LEAK_RE =
+  /curl:\s*\(\d+\)|BoringSSL|SSL_connect|SSL_ERROR_SYSCALL|gemini\.google\.com|libcurl|BardErrorInfo|CAPTCHA|No available channel/i;
+
+function sanitizeClientUpstreamMessage(raw: string): string {
+  return RAW_CLIENT_UPSTREAM_LEAK_RE.test(raw)
+    ? "当前对话服务连接波动，请稍后重试或切换其他模型。"
+    : raw;
+}
+
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, openAuthModal } = useAuth();
@@ -463,11 +472,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           event = "";
           return;
         } else if (event === "error" || parsed.error) {
-          const errMsg =
+          const rawErrMsg =
             (typeof parsed.message === "string" && parsed.message.trim()) ||
             (typeof parsed.error?.message === "string" && parsed.error.message.trim()) ||
             (typeof parsed.error === "string" && parsed.error.trim()) ||
             "回答中断，请重试";
+          const errMsg = sanitizeClientUpstreamMessage(rawErrMsg);
           setIssue({
             code: typeof parsed.code === "string" ? parsed.code : "UPSTREAM_ERROR",
             model: typeof parsed.model === "string" ? parsed.model : activeModel,

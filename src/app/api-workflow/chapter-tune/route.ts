@@ -54,8 +54,13 @@ export async function POST(request: NextRequest) {
   }
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(90000)]);
-  const candidateModels = [config.model, !body.apiKey ? "gemini-3.5-flash-lite" : null, !body.apiKey ? "gemini-3.1-pro" : null]
-    .filter((m, i, arr): m is string => Boolean(m) && arr.indexOf(m) === i);
+  const candidateModels = [
+    config.model,
+    !body.apiKey ? "gemini-3.5-flash-lite" : null,
+    !body.apiKey ? "4hydrogen@think=off" : null,
+    !body.apiKey ? "gemini-flash" : null,
+    !body.apiKey ? "gemini-3.1-pro" : null,
+  ].filter((m, i, arr): m is string => Boolean(m) && arr.indexOf(m) === i);
 
   let lastStatus = 502;
   try {

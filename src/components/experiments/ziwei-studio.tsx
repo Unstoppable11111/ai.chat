@@ -149,10 +149,17 @@ const QUICK_AI_TOPICS = [
   },
 ];
 
+function sanitizeZiweiClientError(raw: string): string {
+  return /curl:\s*\(\d+\)|BoringSSL|SSL_connect|SSL_ERROR_SYSCALL|gemini\.google\.com|libcurl|BardErrorInfo|CAPTCHA|No available channel/i.test(raw)
+    ? "AI 命理服务连接波动，请稍后重试或切换其他模型。"
+    : raw;
+}
+
 function parseSSEChunk(
   buffer: string,
   onDelta: (text: string) => void,
-  onQuota?: (q: { remaining: number; unlimited: boolean; total: number }) => void
+  onQuota?: (q: { remaining: number; unlimited: boolean; total: number }) => void,
+  onError?: (msg: string) => void
 ): string {
   const parts = buffer.split("\n\n");
   const rest = parts.pop() || "";
@@ -170,10 +177,17 @@ function parseSSEChunk(
           const parsed = JSON.parse(raw);
           if (eventName === "quota" && onQuota) {
             onQuota(parsed);
+          } else if (eventName === "error" || parsed.error) {
+            const rawErr =
+              (typeof parsed.message === "string" && parsed.message.trim()) ||
+              (typeof parsed.error?.message === "string" && parsed.error.message.trim()) ||
+              (typeof parsed.error === "string" && parsed.error.trim()) ||
+              "批断流传输中断，请稍后重试";
+            const msg = sanitizeZiweiClientError(rawErr);
+            if (onError) onError(msg);
+            else onDelta(`\n\n${msg}`);
           } else if (parsed.choices?.[0]?.delta?.content) {
             onDelta(parsed.choices[0].delta.content);
-          } else if (parsed.message && eventName === "error") {
-            onDelta(`\n\n${parsed.message}`);
           }
         } catch {
           // ignore partial JSON
@@ -420,6 +434,7 @@ export function ZiweiStudio() {
         const decoder = new TextDecoder();
         let buffer = "";
         let acc = "";
+        let streamErrorMsg: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -441,8 +456,16 @@ export function ZiweiStudio() {
                 unlimited: q.unlimited,
                 total: q.total,
               }));
+            },
+            (errMsg) => {
+              streamErrorMsg = errMsg;
+              setAiError(errMsg);
+              if (!acc) {
+                setAiMessages(nextMessages);
+              }
             }
           );
+          if (streamErrorMsg) break;
         }
       } catch (e) {
         if ((e as Error)?.name !== "AbortError") {
@@ -519,6 +542,7 @@ export function ZiweiStudio() {
         const decoder = new TextDecoder();
         let buffer = "";
         let acc = "";
+        let streamErrorMsg: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -540,8 +564,16 @@ export function ZiweiStudio() {
                 unlimited: q.unlimited,
                 total: q.total,
               }));
+            },
+            (errMsg) => {
+              streamErrorMsg = errMsg;
+              setHemingError(errMsg);
+              if (!acc) {
+                setHemingMessages(nextMessages);
+              }
             }
           );
+          if (streamErrorMsg) break;
         }
       } catch (e) {
         if ((e as Error)?.name !== "AbortError") {
