@@ -16,6 +16,7 @@ import {
   resolveChatCandidateModels,
   sanitizeUpstreamError,
 } from "@/lib/llm-upstream";
+import { isValidChatMessages } from "@/lib/ziwei/chat-history";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -150,31 +151,17 @@ export async function POST(request: Request) {
 
   let body: Record<string, unknown>;
   try {
-    body = await readJsonBody(request);
+    body = await readJsonBody(request, 262144);
   } catch {
     return fail("请求数据格式无效或超过大小限制", 400);
   }
 
   const mode = body.mode === "heming" ? "heming" : "interpret";
-  if (
-    !Array.isArray(body.messages) ||
-    !body.messages.length ||
-    body.messages.length > 24 ||
-    body.messages.some(
-      (item) =>
-        !item ||
-        !["user", "assistant"].includes((item as ChatMessage).role) ||
-        typeof (item as ChatMessage).content !== "string" ||
-        (item as ChatMessage).content.length > 4000
-    )
-  ) {
+  if (!isValidChatMessages(body.messages, 24)) {
     return fail("消息格式或长度不正确", 400);
   }
 
   const messages = (body.messages as ChatMessage[]).slice(-12);
-  if (messages[messages.length - 1].role !== "user") {
-    return fail("最后一条消息必须是提问", 400);
-  }
 
   if (mode === "interpret" && (!body.chart || typeof body.chart !== "object")) {
     return fail("缺少命盘数据", 400);

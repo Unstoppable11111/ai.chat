@@ -402,7 +402,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({
           model: activeModel,
           thinkingLevel,
-          messages: requestMessages.map(({ role, content }) => ({ role, content })),
+          messages: requestMessages.map(({ role, content }) => ({
+            role,
+            content: role === "assistant" && content.length > 12000 ? `${content.slice(0, 12000)}\n…（前文已精简）` : content,
+          })),
         }),
       });
 

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { BirthFormState } from './types';
 
 const STORAGE_KEY = 'ziwei_history';
@@ -11,6 +11,32 @@ export interface HistoryEntry {
   savedAt: number;
 }
 
+export function upsertHistoryEntry(prev: HistoryEntry[], form: BirthFormState): HistoryEntry[] {
+  const label = [
+    form.name,
+    `${form.year}年${form.month}月${form.day}日`,
+    form.city || form.province || '',
+    form.gender === 'male' ? '男' : '女',
+  ].filter(Boolean).join(' · ');
+
+  const entry: HistoryEntry = {
+    id: Date.now().toString(),
+    label,
+    form,
+    savedAt: Date.now(),
+  };
+
+  const deduped = prev.filter(e =>
+    !(e.form.year === form.year &&
+      e.form.month === form.month &&
+      e.form.day === form.day &&
+      e.form.gender === form.gender &&
+      e.form.clockHour === form.clockHour &&
+      e.form.clockMinute === form.clockMinute)
+  );
+  return [entry, ...deduped].slice(0, MAX_ENTRIES);
+}
+
 export function useHistory() {
   const [history, setHistory] = useState<HistoryEntry[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -21,49 +47,35 @@ export function useHistory() {
       return [];
     }
   });
+  const historyRef = useRef<HistoryEntry[]>(history);
+
+  const commit = useCallback((updated: HistoryEntry[]) => {
+    historyRef.current = updated;
+    setHistory(updated);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return updated;
+  }, []);
 
   const save = useCallback((form: BirthFormState) => {
-    const label = [
-      form.name,
-      `${form.year}年${form.month}月${form.day}日`,
-      form.city || form.province || '',
-      form.gender === 'male' ? '男' : '女',
-    ].filter(Boolean).join(' · ');
-
-    const entry: HistoryEntry = {
-      id: Date.now().toString(),
-      label,
-      form,
-      savedAt: Date.now(),
-    };
-
-    setHistory(prev => {
-      const deduped = prev.filter(e =>
-        !(e.form.year === form.year &&
-          e.form.month === form.month &&
-          e.form.day === form.day &&
-          e.form.gender === form.gender &&
-          e.form.clockHour === form.clockHour &&
-          e.form.clockMinute === form.clockMinute)
-      );
-      const updated = [entry, ...deduped].slice(0, MAX_ENTRIES);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      return updated;
-    });
-  }, []);
+    const updated = upsertHistoryEntry(historyRef.current, form);
+    return commit(updated);
+  }, [commit]);
 
   const remove = useCallback((id: string) => {
-    setHistory(prev => {
-      const updated = prev.filter(e => e.id !== id);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      return updated;
-    });
-  }, []);
+    const updated = historyRef.current.filter(e => e.id !== id);
+    return commit(updated);
+  }, [commit]);
 
   const clear = useCallback(() => {
+    historyRef.current = [];
     setHistory([]);
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    return [] as HistoryEntry[];
   }, []);
 
-  return { history, save, remove, clear };
+  const replaceAll = useCallback((entries: HistoryEntry[]) => {
+    return commit(entries.slice(0, MAX_ENTRIES));
+  }, [commit]);
+
+  return { history, save, remove, clear, replaceAll };
 }

@@ -20,7 +20,18 @@ import { calculateTrueSolarTime } from "@/lib/ziwei/true-solar-time";
 import { isChinaDST, chinaDSTRange } from "@/lib/ziwei/dst-cn";
 import { shiftClock } from "@/lib/ziwei/clock-adjust";
 import { FAMOUS_PERSONS, type FamousPerson } from "@/lib/ziwei/famous";
-import { useHistory } from "@/lib/ziwei/history";
+import { useHistory, type HistoryEntry } from "@/lib/ziwei/history";
+import {
+  buildChartLabel,
+  buildSessionTitle,
+  buildZiweiRequestMessages,
+  MAX_CHAT_SESSIONS,
+  MAX_SESSION_MESSAGES,
+  mergeSavedCharts,
+  type ZiweiChatMsg,
+  type ZiweiChatSession,
+  type ZiweiUserHistoryPayload,
+} from "@/lib/ziwei/chat-history";
 import {
   formToBirthInfo,
   formToSearchParams,
@@ -62,6 +73,10 @@ import {
   RotateCcw,
   CalendarDays,
   User,
+  BookmarkPlus,
+  Check,
+  MessageSquarePlus,
+  Cloud,
 } from "lucide-react";
 
 const ZiweiKnowledgeView = dynamic(
@@ -201,9 +216,23 @@ function parseSSEChunk(
 const fieldSelectCls =
   "w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none";
 
+function formatSessionTime(ts: number): string {
+  try {
+    return new Date(ts).toLocaleString("zh-CN", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
 export function ZiweiStudio() {
-  const { isAuthenticated, openAuthModal } = useAuth();
-  const { history, save: saveHistory, remove: removeHistory, clear: clearHistory } = useHistory();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
+  const userId = user?.id ?? null;
+  const { history, save: saveHistory, remove: removeHistory, clear: clearHistory, replaceAll: replaceHistory } = useHistory();
 
   const reduceMotion = useReducedMotion();
   const [mainTab, setMainTab] = useState<MainTab>("chart");
@@ -215,6 +244,7 @@ export function ZiweiStudio() {
   const [leapPolicy, setLeapPolicy] = useState<LeapMonth>("split");
   const [showSchoolDrawer, setShowSchoolDrawer] = useState<boolean>(false);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState<boolean>(false);
+  const [chartSavedToast, setChartSavedToast] = useState<boolean>(false);
   const [shareCopied, setShareCopied] = useState<boolean>(false);
 
   const [selectedBranch, setSelectedBranch] = useState<number>(0);
@@ -225,6 +255,7 @@ export function ZiweiStudio() {
   const [aiInput, setAiInput] = useState<string>("");
   const [aiStreaming, setAiStreaming] = useState<boolean>(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [aiErrorRequiresAuth, setAiErrorRequiresAuth] = useState<boolean>(false);
   const [aiModel, setAiModel] = useState<string>("spark");
   const [aiThinkingLevel, setAiThinkingLevel] = useState<ThinkingLevelId>("off");
   const abortRef = useRef<AbortController | null>(null);
@@ -234,7 +265,22 @@ export function ZiweiStudio() {
   const [hemingInput, setHemingInput] = useState<string>("");
   const [hemingStreaming, setHemingStreaming] = useState<boolean>(false);
   const [hemingError, setHemingError] = useState<string | null>(null);
+  const [hemingErrorRequiresAuth, setHemingErrorRequiresAuth] = useState<boolean>(false);
   const hemingAbortRef = useRef<AbortController | null>(null);
+
+  const [chatSessions, setChatSessions] = useState<ZiweiChatSession[]>([]);
+  const [activeInterpretId, setActiveInterpretId] = useState<string | null>(null);
+  const [activeHemingId, setActiveHemingId] = useState<string | null>(null);
+  const [showInterpretHistory, setShowInterpretHistory] = useState<boolean>(false);
+  const [showHemingHistory, setShowHemingHistory] = useState<boolean>(false);
+  const [historySyncStatus, setHistorySyncStatus] = useState<"idle" | "loading" | "saving" | "saved" | "error">("idle");
+
+  const chatSessionsRef = useRef<ZiweiChatSession[]>([]);
+  const activeInterpretIdRef = useRef<string | null>(null);
+  const activeHemingIdRef = useRef<string | null>(null);
+  const savedChartsRef = useRef<HistoryEntry[]>(history);
+  const cloudLoadedUserIdRef = useRef<string | null>(null);
+  const urlShareAppliedRef = useRef<boolean>(false);
 
   const [quota, setQuota] = useState<QuotaState>({
     authenticated: false,
@@ -250,11 +296,158 @@ export function ZiweiStudio() {
       const sp = new URLSearchParams(window.location.search);
       const fromUrl = searchParamsToForm(sp);
       if (fromUrl) {
+        urlShareAppliedRef.current = true;
         setFormA({ ...DEFAULT_FORM_A, ...fromUrl });
       }
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  const persistCloudHistory = useCallback(
+    async (
+      override: Partial<ZiweiUserHistoryPayload> = {},
+      targetUserId?: string
+    ) => {
+      const scopeUserId = targetUserId ?? userId;
+      if (!scopeUserId) return;
+
+      const payload: ZiweiUserHistoryPayload = {
+        savedCharts: override.savedCharts ?? savedChartsRef.current,
+        sessions: override.sessions ?? chatSessionsRef.current,
+        activeInterpretId:
+          override.activeInterpretId !== undefined
+            ? override.activeInterpretId
+            : activeInterpretIdRef.current,
+        activeHemingId:
+          override.activeHemingId !== undefined
+            ? override.activeHemingId
+            : activeHemingIdRef.current,
+      };
+
+      setHistorySyncStatus("saving");
+      try {
+        const res = await fetch("/api-ziwei-history", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-workspace-scope": scopeUserId,
+          },
+          body: JSON.stringify(payload),
+        });
+        setHistorySyncStatus(res.ok ? "saved" : "error");
+      } catch {
+        setHistorySyncStatus("error");
+      }
+    },
+    [userId]
+  );
+
+  // 登录账户云端紫微历史拉取与账号切换隔离
+  useEffect(() => {
+    if (!userId) {
+      if (cloudLoadedUserIdRef.current !== null) {
+        let active = true;
+        Promise.resolve().then(() => {
+          if (!active) return;
+          cloudLoadedUserIdRef.current = null;
+          chatSessionsRef.current = [];
+          activeInterpretIdRef.current = null;
+          activeHemingIdRef.current = null;
+          setChatSessions([]);
+          setActiveInterpretId(null);
+          setActiveHemingId(null);
+          setAiMessages([]);
+          setHemingMessages([]);
+          setHistorySyncStatus("idle");
+        });
+        return () => {
+          active = false;
+        };
+      }
+      return;
+    }
+
+    if (cloudLoadedUserIdRef.current === userId) return;
+    let active = true;
+
+    const loadCloudHistory = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setHistorySyncStatus("loading");
+      try {
+        const res = await fetch("/api-ziwei-history", { cache: "no-store" });
+        if (!res.ok || !active) {
+          if (active) setHistorySyncStatus("error");
+          return;
+        }
+        const data = (await res.json()) as { history?: ZiweiUserHistoryPayload | null };
+        if (!active) return;
+
+        cloudLoadedUserIdRef.current = userId;
+        const cloud = data.history;
+        const localCharts = savedChartsRef.current;
+        const mergedCharts = mergeSavedCharts(cloud?.savedCharts || [], localCharts);
+        savedChartsRef.current = mergedCharts;
+        replaceHistory(mergedCharts);
+
+        const sessions = cloud?.sessions || [];
+        const nextInterpretId = urlShareAppliedRef.current ? null : (cloud?.activeInterpretId || null);
+        const nextHemingId = cloud?.activeHemingId || null;
+
+        chatSessionsRef.current = sessions;
+        activeInterpretIdRef.current = nextInterpretId;
+        activeHemingIdRef.current = nextHemingId;
+
+        setChatSessions(sessions);
+        setActiveInterpretId(nextInterpretId);
+        setActiveHemingId(nextHemingId);
+
+        const interpretSession = nextInterpretId
+          ? sessions.find((s) => s.id === nextInterpretId && s.mode === "interpret")
+          : null;
+        if (interpretSession && !urlShareAppliedRef.current) {
+          setFormA(interpretSession.formA);
+          if (typeof interpretSession.shichenBranchA === "number") {
+            setShichenBranchA(interpretSession.shichenBranchA);
+          }
+          setAiMessages(interpretSession.messages);
+        } else if (!urlShareAppliedRef.current) {
+          setAiMessages([]);
+        }
+
+        const hemingSession = nextHemingId
+          ? sessions.find((s) => s.id === nextHemingId && s.mode === "heming")
+          : null;
+        if (hemingSession) {
+          if (hemingSession.formB) setFormB(hemingSession.formB);
+          setHemingMessages(hemingSession.messages);
+        } else {
+          setHemingMessages([]);
+        }
+
+        if (localCharts.length > 0 && mergedCharts.length > (cloud?.savedCharts?.length || 0)) {
+          void persistCloudHistory(
+            {
+              savedCharts: mergedCharts,
+              sessions,
+              activeInterpretId: nextInterpretId,
+              activeHemingId: nextHemingId,
+            },
+            userId
+          );
+        } else {
+          setHistorySyncStatus("saved");
+        }
+      } catch {
+        if (active) setHistorySyncStatus("error");
+      }
+    };
+
+    void loadCloudHistory();
+    return () => {
+      active = false;
+    };
+  }, [userId, replaceHistory, persistCloudHistory]);
 
   // 组件卸载时中止流式请求
   useEffect(() => {
@@ -362,29 +555,151 @@ export function ZiweiStudio() {
     [mainTab, chart, chartB]
   );
 
+  const interpretSessions = useMemo(
+    () => chatSessions.filter((s) => s.mode === "interpret"),
+    [chatSessions]
+  );
+  const hemingSessions = useMemo(
+    () => chatSessions.filter((s) => s.mode === "heming"),
+    [chatSessions]
+  );
+  const activeInterpretSession = useMemo(
+    () => interpretSessions.find((s) => s.id === activeInterpretId) || null,
+    [interpretSessions, activeInterpretId]
+  );
+  const activeHemingSession = useMemo(
+    () => hemingSessions.find((s) => s.id === activeHemingId) || null,
+    [hemingSessions, activeHemingId]
+  );
+
+  const startNewInterpretConversation = useCallback(() => {
+    if (aiStreaming) return;
+    activeInterpretIdRef.current = null;
+    setActiveInterpretId(null);
+    setAiMessages([]);
+    setAiError(null);
+    setAiErrorRequiresAuth(false);
+    setShowInterpretHistory(false);
+    if (userId) {
+      void persistCloudHistory({ activeInterpretId: null }, userId);
+    }
+  }, [aiStreaming, userId, persistCloudHistory]);
+
+  const startNewHemingConversation = useCallback(() => {
+    if (hemingStreaming) return;
+    activeHemingIdRef.current = null;
+    setActiveHemingId(null);
+    setHemingMessages([]);
+    setHemingError(null);
+    setHemingErrorRequiresAuth(false);
+    setShowHemingHistory(false);
+    if (userId) {
+      void persistCloudHistory({ activeHemingId: null }, userId);
+    }
+  }, [hemingStreaming, userId, persistCloudHistory]);
+
+  const selectChatSession = useCallback(
+    (session: ZiweiChatSession) => {
+      if (session.mode === "interpret") {
+        if (aiStreaming) return;
+        setFormA(session.formA);
+        if (typeof session.shichenBranchA === "number") {
+          setShichenBranchA(session.shichenBranchA);
+        }
+        setAiMessages(session.messages);
+        setAiError(null);
+        setAiErrorRequiresAuth(false);
+        activeInterpretIdRef.current = session.id;
+        setActiveInterpretId(session.id);
+        setShowInterpretHistory(false);
+        if (userId) {
+          void persistCloudHistory({ activeInterpretId: session.id }, userId);
+        }
+      } else {
+        if (hemingStreaming) return;
+        setFormA(session.formA);
+        if (session.formB) setFormB(session.formB);
+        setHemingMessages(session.messages);
+        setHemingError(null);
+        setHemingErrorRequiresAuth(false);
+        activeHemingIdRef.current = session.id;
+        setActiveHemingId(session.id);
+        setShowHemingHistory(false);
+        if (userId) {
+          void persistCloudHistory({ activeHemingId: session.id }, userId);
+        }
+      }
+    },
+    [aiStreaming, hemingStreaming, userId, persistCloudHistory]
+  );
+
+  const deleteChatSession = useCallback(
+    (session: ZiweiChatSession) => {
+      const updated = chatSessionsRef.current.filter((s) => s.id !== session.id);
+      chatSessionsRef.current = updated;
+      setChatSessions(updated);
+
+      let nextInterpretId = activeInterpretIdRef.current;
+      let nextHemingId = activeHemingIdRef.current;
+      if (session.id === activeInterpretIdRef.current) {
+        nextInterpretId = null;
+        activeInterpretIdRef.current = null;
+        setActiveInterpretId(null);
+        setAiMessages([]);
+      }
+      if (session.id === activeHemingIdRef.current) {
+        nextHemingId = null;
+        activeHemingIdRef.current = null;
+        setActiveHemingId(null);
+        setHemingMessages([]);
+      }
+
+      if (userId) {
+        void persistCloudHistory(
+          {
+            sessions: updated,
+            activeInterpretId: nextInterpretId,
+            activeHemingId: nextHemingId,
+          },
+          userId
+        );
+      }
+    },
+    [userId, persistCloudHistory]
+  );
+
   const sendInterpretQuestion = useCallback(
-    async (questionText: string) => {
-      if (!chart || !questionText.trim() || aiStreaming) return;
+    async (questionText: string, fromInput = false) => {
+      const trimmed = questionText.trim();
+      if (!chart || !trimmed || aiStreaming) return;
 
       if (!isAuthenticated && !quota.unlimited && quota.remaining <= 0) {
         setAiError("您的 3 次游客免费 AI 命理批断额度已用完，请登录账号后解锁无限次解读！");
+        setAiErrorRequiresAuth(true);
         openAuthModal("login");
         return;
       }
 
       setAiError(null);
+      setAiErrorRequiresAuth(false);
       setAnalysisTab("ai");
+
+      const previousMessages = aiMessages;
+      const requestMessages = buildZiweiRequestMessages(previousMessages, trimmed);
       const nextMessages: ChatMsg[] = [
-        ...aiMessages,
-        { role: "user", content: questionText.trim() },
+        ...previousMessages,
+        { role: "user", content: trimmed },
       ];
       setAiMessages([...nextMessages, { role: "assistant", content: "" }]);
-      setAiInput("");
+      if (fromInput) setAiInput("");
       setAiStreaming(true);
 
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+
+      let acc = "";
+      let streamErrorMsg: string | null = null;
 
       try {
         const res = await fetch("/api-ziwei", {
@@ -394,7 +709,7 @@ export function ZiweiStudio() {
           body: JSON.stringify({
             mode: "interpret",
             chart,
-            messages: nextMessages,
+            messages: requestMessages,
             model: aiModel,
             thinkingLevel: aiThinkingLevel,
           }),
@@ -402,15 +717,18 @@ export function ZiweiStudio() {
 
         if (!res.ok) {
           const errJson = await res.json().catch(() => ({}));
-          setAiMessages(nextMessages);
+          setAiMessages(previousMessages);
+          if (fromInput) setAiInput(questionText);
           if (res.status === 401 || errJson.requireLogin) {
             setQuota((prev) => ({ ...prev, remaining: 0 }));
+            setAiErrorRequiresAuth(true);
             setAiError(
               errJson.text ||
                 "您的 3 次游客免费 AI 批断额度已用尽，请登录账号后继续无限次使用！"
             );
             openAuthModal("login");
           } else {
+            setAiErrorRequiresAuth(false);
             setAiError(errJson.text || "AI 命理服务暂时繁忙，请稍后重试");
           }
           setAiStreaming(false);
@@ -427,14 +745,14 @@ export function ZiweiStudio() {
 
         const reader = res.body?.getReader();
         if (!reader) {
+          setAiMessages(previousMessages);
+          if (fromInput) setAiInput(questionText);
           setAiStreaming(false);
           return;
         }
 
         const decoder = new TextDecoder();
         let buffer = "";
-        let acc = "";
-        let streamErrorMsg: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -459,47 +777,119 @@ export function ZiweiStudio() {
             },
             (errMsg) => {
               streamErrorMsg = errMsg;
+              setAiErrorRequiresAuth(false);
               setAiError(errMsg);
               if (!acc) {
-                setAiMessages(nextMessages);
+                setAiMessages(previousMessages);
+                if (fromInput) setAiInput(questionText);
               }
             }
           );
           if (streamErrorMsg) break;
         }
+
+        if (acc.trim()) {
+          const finalMessages: ZiweiChatMsg[] = [
+            ...nextMessages,
+            { role: "assistant" as const, content: acc },
+          ].slice(-MAX_SESSION_MESSAGES);
+          const currentId = activeInterpretIdRef.current;
+          const existing = currentId
+            ? chatSessionsRef.current.find((s) => s.id === currentId && s.mode === "interpret")
+            : undefined;
+          const label = buildChartLabel(formA);
+          const sessionId =
+            existing?.id || `ziwei-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          const updatedSession: ZiweiChatSession = {
+            id: sessionId,
+            mode: "interpret",
+            title: existing?.title || buildSessionTitle(trimmed, label),
+            chartLabel: label,
+            formA,
+            shichenBranchA,
+            messages: finalMessages,
+            updatedAt: Date.now(),
+          };
+          const updatedSessions = [
+            updatedSession,
+            ...chatSessionsRef.current.filter((s) => s.id !== sessionId),
+          ].slice(0, MAX_CHAT_SESSIONS);
+
+          chatSessionsRef.current = updatedSessions;
+          activeInterpretIdRef.current = sessionId;
+          setChatSessions(updatedSessions);
+          setActiveInterpretId(sessionId);
+
+          if (userId) {
+            void persistCloudHistory(
+              { sessions: updatedSessions, activeInterpretId: sessionId },
+              userId
+            );
+          }
+        } else if (!streamErrorMsg) {
+          setAiMessages(previousMessages);
+          if (fromInput) setAiInput(questionText);
+        }
       } catch (e) {
         if ((e as Error)?.name !== "AbortError") {
+          setAiErrorRequiresAuth(false);
           setAiError("网络连接中断，请稍后重试");
+          if (!acc) {
+            setAiMessages(previousMessages);
+            if (fromInput) setAiInput(questionText);
+          }
         }
       } finally {
         setAiStreaming(false);
       }
     },
-    [chart, aiStreaming, isAuthenticated, quota, aiMessages, openAuthModal, aiModel, aiThinkingLevel]
+    [
+      chart,
+      aiStreaming,
+      isAuthenticated,
+      quota,
+      aiMessages,
+      openAuthModal,
+      aiModel,
+      aiThinkingLevel,
+      formA,
+      shichenBranchA,
+      userId,
+      persistCloudHistory,
+    ]
   );
 
   const sendHemingQuestion = useCallback(
-    async (questionText: string) => {
-      if (!chart || !chartB || !questionText.trim() || hemingStreaming) return;
+    async (questionText: string, fromInput = false) => {
+      const trimmed = questionText.trim();
+      if (!chart || !chartB || !trimmed || hemingStreaming) return;
 
       if (!isAuthenticated && !quota.unlimited && quota.remaining <= 0) {
         setHemingError("您的 3 次游客免费 AI 合盘额度已用完，请登录账号后解锁无限次合盘！");
+        setHemingErrorRequiresAuth(true);
         openAuthModal("login");
         return;
       }
 
       setHemingError(null);
+      setHemingErrorRequiresAuth(false);
+
+      const previousMessages = hemingMessages;
+      const requestMessages = buildZiweiRequestMessages(previousMessages, trimmed);
       const nextMessages: ChatMsg[] = [
-        ...hemingMessages,
-        { role: "user", content: questionText.trim() },
+        ...previousMessages,
+        { role: "user", content: trimmed },
       ];
       setHemingMessages([...nextMessages, { role: "assistant", content: "" }]);
-      setHemingInput("");
+      if (fromInput) setHemingInput("");
       setHemingStreaming(true);
 
       hemingAbortRef.current?.abort();
       const controller = new AbortController();
       hemingAbortRef.current = controller;
+
+      let acc = "";
+      let streamErrorMsg: string | null = null;
 
       try {
         const res = await fetch("/api-ziwei", {
@@ -510,7 +900,7 @@ export function ZiweiStudio() {
             mode: "heming",
             chartA: chart,
             chartB: chartB,
-            messages: nextMessages,
+            messages: requestMessages,
             model: aiModel,
             thinkingLevel: aiThinkingLevel,
           }),
@@ -518,15 +908,18 @@ export function ZiweiStudio() {
 
         if (!res.ok) {
           const errJson = await res.json().catch(() => ({}));
-          setHemingMessages(nextMessages);
+          setHemingMessages(previousMessages);
+          if (fromInput) setHemingInput(questionText);
           if (res.status === 401 || errJson.requireLogin) {
             setQuota((prev) => ({ ...prev, remaining: 0 }));
+            setHemingErrorRequiresAuth(true);
             setHemingError(
               errJson.text ||
                 "您的 3 次游客免费 AI 额度已用尽，请登录账号后解锁无限次双人合盘！"
             );
             openAuthModal("login");
           } else {
+            setHemingErrorRequiresAuth(false);
             setHemingError(errJson.text || "AI 合盘服务暂时繁忙，请稍后重试");
           }
           setHemingStreaming(false);
@@ -535,14 +928,14 @@ export function ZiweiStudio() {
 
         const reader = res.body?.getReader();
         if (!reader) {
+          setHemingMessages(previousMessages);
+          if (fromInput) setHemingInput(questionText);
           setHemingStreaming(false);
           return;
         }
 
         const decoder = new TextDecoder();
         let buffer = "";
-        let acc = "";
-        let streamErrorMsg: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -567,23 +960,87 @@ export function ZiweiStudio() {
             },
             (errMsg) => {
               streamErrorMsg = errMsg;
+              setHemingErrorRequiresAuth(false);
               setHemingError(errMsg);
               if (!acc) {
-                setHemingMessages(nextMessages);
+                setHemingMessages(previousMessages);
+                if (fromInput) setHemingInput(questionText);
               }
             }
           );
           if (streamErrorMsg) break;
         }
+
+        if (acc.trim()) {
+          const finalMessages: ZiweiChatMsg[] = [
+            ...nextMessages,
+            { role: "assistant" as const, content: acc },
+          ].slice(-MAX_SESSION_MESSAGES);
+          const currentId = activeHemingIdRef.current;
+          const existing = currentId
+            ? chatSessionsRef.current.find((s) => s.id === currentId && s.mode === "heming")
+            : undefined;
+          const pairLabel = `${formA.name || "甲方"} × ${formB.name || "乙方"}`;
+          const sessionId =
+            existing?.id || `heming-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          const updatedSession: ZiweiChatSession = {
+            id: sessionId,
+            mode: "heming",
+            title: existing?.title || buildSessionTitle(trimmed, pairLabel),
+            chartLabel: pairLabel,
+            formA,
+            formB,
+            messages: finalMessages,
+            updatedAt: Date.now(),
+          };
+          const updatedSessions = [
+            updatedSession,
+            ...chatSessionsRef.current.filter((s) => s.id !== sessionId),
+          ].slice(0, MAX_CHAT_SESSIONS);
+
+          chatSessionsRef.current = updatedSessions;
+          activeHemingIdRef.current = sessionId;
+          setChatSessions(updatedSessions);
+          setActiveHemingId(sessionId);
+
+          if (userId) {
+            void persistCloudHistory(
+              { sessions: updatedSessions, activeHemingId: sessionId },
+              userId
+            );
+          }
+        } else if (!streamErrorMsg) {
+          setHemingMessages(previousMessages);
+          if (fromInput) setHemingInput(questionText);
+        }
       } catch (e) {
         if ((e as Error)?.name !== "AbortError") {
+          setHemingErrorRequiresAuth(false);
           setHemingError("合盘流传输中断，请重试");
+          if (!acc) {
+            setHemingMessages(previousMessages);
+            if (fromInput) setHemingInput(questionText);
+          }
         }
       } finally {
         setHemingStreaming(false);
       }
     },
-    [chart, chartB, hemingStreaming, isAuthenticated, quota, hemingMessages, openAuthModal, aiModel, aiThinkingLevel]
+    [
+      chart,
+      chartB,
+      hemingStreaming,
+      isAuthenticated,
+      quota,
+      hemingMessages,
+      openAuthModal,
+      aiModel,
+      aiThinkingLevel,
+      formA,
+      formB,
+      userId,
+      persistCloudHistory,
+    ]
   );
 
   const applyFamousPerson = (fp: FamousPerson) => {
@@ -603,7 +1060,11 @@ export function ZiweiStudio() {
     setFormA(newForm);
     setShichenBranchA(fp.hour);
     setDstAdjustedA(false);
+    activeInterpretIdRef.current = null;
+    setActiveInterpretId(null);
     setAiMessages([]);
+    setAiError(null);
+    setAiErrorRequiresAuth(false);
   };
 
   const handleCopyShareUrl = () => {
@@ -710,13 +1171,35 @@ export function ZiweiStudio() {
                 <button
                   type="button"
                   onClick={() => {
-                    saveHistory(formA);
-                    setShowHistoryDrawer((v) => !v);
+                    const updated = saveHistory(formA);
+                    savedChartsRef.current = updated;
+                    setChartSavedToast(true);
+                    window.setTimeout(() => setChartSavedToast(false), 2000);
+                    if (user?.id) {
+                      void persistCloudHistory({ savedCharts: updated }, user.id);
+                    }
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
                 >
+                  {chartSavedToast ? (
+                    <Check className="h-3.5 w-3.5 text-[var(--accent-jade)]" aria-hidden="true" />
+                  ) : (
+                    <BookmarkPlus className="h-3.5 w-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                  )}
+                  <span>{chartSavedToast ? "已保存排盘" : "保存排盘"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryDrawer((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                    showHistoryDrawer
+                      ? "border-[var(--accent-gold)] bg-[var(--surface-ivory)] text-[var(--text-primary)]"
+                      : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                  }`}
+                >
                   <History className="h-3.5 w-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
-                  <span>保存/历史 ({history.length})</span>
+                  <span>历史排盘 ({history.length})</span>
                 </button>
 
                 <button
@@ -743,12 +1226,20 @@ export function ZiweiStudio() {
               <div className="rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--surface-card)] p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
-                    最近保存的排盘记录（最多 12 条，存于本地浏览器）
+                    {isAuthenticated
+                      ? "最近保存的排盘记录（最多 12 条 · 已同步当前账号云端）"
+                      : "最近保存的排盘记录（最多 12 条，存于本地浏览器 · 登录后自动同步云端）"}
                   </span>
                   {history.length > 0 && (
                     <button
                       type="button"
-                      onClick={clearHistory}
+                      onClick={() => {
+                        const updated = clearHistory();
+                        savedChartsRef.current = updated;
+                        if (user?.id) {
+                          void persistCloudHistory({ savedCharts: updated }, user.id);
+                        }
+                      }}
                       className="text-[var(--accent-cinnabar)] hover:underline font-medium cursor-pointer"
                     >
                       清空全部
@@ -768,7 +1259,11 @@ export function ZiweiStudio() {
                           type="button"
                           onClick={() => {
                             setFormA(item.form);
+                            activeInterpretIdRef.current = null;
+                            setActiveInterpretId(null);
                             setAiMessages([]);
+                            setAiError(null);
+                            setAiErrorRequiresAuth(false);
                           }}
                           className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-bronze)] cursor-pointer"
                         >
@@ -776,7 +1271,13 @@ export function ZiweiStudio() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => removeHistory(item.id)}
+                          onClick={() => {
+                            const updated = removeHistory(item.id);
+                            savedChartsRef.current = updated;
+                            if (user?.id) {
+                              void persistCloudHistory({ savedCharts: updated }, user.id);
+                            }
+                          }}
                           aria-label={`删除 ${item.label}`}
                           className="text-[var(--text-muted)] hover:text-[var(--accent-cinnabar)] cursor-pointer"
                         >
@@ -1221,13 +1722,130 @@ export function ZiweiStudio() {
                       </div>
                     </div>
 
+                    {/* 对话会话控制与账号云端历史栏 */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)] px-3.5 py-2.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <span className="font-semibold text-[var(--text-primary)] truncate max-w-[260px] sm:max-w-[360px]">
+                          {activeInterpretSession ? `当前对话：${activeInterpretSession.title}` : "当前：新批断对话"}
+                        </span>
+                        {isAuthenticated ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-jade)]/12 px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-jade)]">
+                            <Cloud className="h-3 w-3" aria-hidden="true" />
+                            <span>
+                              {historySyncStatus === "loading"
+                                ? "加载云端历史…"
+                                : historySyncStatus === "saving"
+                                ? "同步中…"
+                                : historySyncStatus === "error"
+                                ? "云端同步波动"
+                                : "账号云端已同步"}
+                            </span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal("login")}
+                            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] cursor-pointer"
+                          >
+                            <Cloud className="h-3 w-3 text-[var(--accent-gold)]" aria-hidden="true" />
+                            <span>登录后云端保存对话历史</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowInterpretHistory((v) => !v)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer ${
+                            showInterpretHistory
+                              ? "border-[var(--accent-gold)] bg-[var(--surface-card)] text-[var(--text-primary)]"
+                              : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <History className="h-3.5 w-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                          <span>历史对话 ({interpretSessions.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={aiStreaming}
+                          onClick={startNewInterpretConversation}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-ink-brown)] px-3 py-1 text-xs font-medium text-[#faf8f3] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                        >
+                          <MessageSquarePlus className="h-3.5 w-3.5 text-[#d4b47a]" aria-hidden="true" />
+                          <span>新开对话</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {showInterpretHistory && (
+                      <div className="rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--surface-card)] p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
+                            {isAuthenticated
+                              ? "已保存的紫微批断对话（点击继续追问）"
+                              : "登录后可将每次批断对话自动保存到您的账号"}
+                          </span>
+                        </div>
+                        {interpretSessions.length === 0 ? (
+                          <p className="text-xs text-[var(--text-muted)]">
+                            {isAuthenticated
+                              ? "暂无历史对话记录，发送任意批断后将自动保存。"
+                              : "当前未登录，暂无云端历史对话记录。"}
+                          </p>
+                        ) : (
+                          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            {interpretSessions.map((s) => {
+                              const isActive = s.id === activeInterpretId;
+                              return (
+                                <div
+                                  key={s.id}
+                                  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs transition ${
+                                    isActive
+                                      ? "border-[var(--accent-gold)] bg-[var(--surface-ivory)]"
+                                      : "border-[var(--border-subtle)] bg-[var(--surface-ivory)]/60 hover:border-[var(--accent-gold)]/60"
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    disabled={aiStreaming}
+                                    onClick={() => selectChatSession(s)}
+                                    className="flex-1 text-left min-w-0 cursor-pointer disabled:opacity-50"
+                                  >
+                                    <div className="font-semibold text-[var(--text-primary)] truncate">
+                                      {s.title}
+                                    </div>
+                                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                                      {s.chartLabel} · {s.messages.length} 条消息 · {formatSessionTime(s.updatedAt)}
+                                    </div>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteChatSession(s)}
+                                    aria-label={`删除对话 ${s.title}`}
+                                    className="p-1 text-[var(--text-muted)] hover:text-[var(--accent-cinnabar)] cursor-pointer shrink-0"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {aiError && (
                       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent-gold)]/40 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
                         <div className="flex items-center gap-2 font-medium">
-                          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {aiErrorRequiresAuth ? (
+                            <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          )}
                           <span>{aiError}</span>
                         </div>
-                        {!isAuthenticated && (
+                        {!isAuthenticated && aiErrorRequiresAuth && (
                           <button
                             type="button"
                             onClick={() => openAuthModal("login")}
@@ -1256,7 +1874,7 @@ export function ZiweiStudio() {
                             {msg.role === "user" ? (
                               <div>{msg.content}</div>
                             ) : (
-                              <div className="prose-studio text-sm max-w-none break-words">
+                              <div className="prose-studio w-full text-sm max-w-none break-words">
                                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                   {msg.content ||
                                     (aiStreaming && i === aiMessages.length - 1
@@ -1297,7 +1915,7 @@ export function ZiweiStudio() {
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        void sendInterpretQuestion(aiInput);
+                        void sendInterpretQuestion(aiInput, true);
                       }}
                       className="flex flex-col sm:flex-row gap-2"
                     >
@@ -1715,10 +2333,128 @@ export function ZiweiStudio() {
                 </div>
               </div>
 
+              {/* 合盘对话会话控制与账号云端历史栏 */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-ivory)] px-3.5 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="font-semibold text-[var(--text-primary)] truncate max-w-[260px] sm:max-w-[360px]">
+                    {activeHemingSession ? `当前合盘：${activeHemingSession.title}` : "当前：新合盘对话"}
+                  </span>
+                  {isAuthenticated ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-jade)]/12 px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-jade)]">
+                      <Cloud className="h-3 w-3" aria-hidden="true" />
+                      <span>
+                        {historySyncStatus === "loading"
+                          ? "加载云端历史…"
+                          : historySyncStatus === "saving"
+                          ? "同步中…"
+                          : historySyncStatus === "error"
+                          ? "云端同步波动"
+                          : "账号云端已同步"}
+                      </span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal("login")}
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] cursor-pointer"
+                    >
+                      <Cloud className="h-3 w-3 text-[var(--accent-gold)]" aria-hidden="true" />
+                      <span>登录后云端保存合盘历史</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowHemingHistory((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer ${
+                      showHemingHistory
+                        ? "border-[var(--accent-gold)] bg-[var(--surface-card)] text-[var(--text-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <History className="h-3.5 w-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                    <span>历史合盘 ({hemingSessions.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={hemingStreaming}
+                    onClick={startNewHemingConversation}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-ink-brown)] px-3 py-1 text-xs font-medium text-[#faf8f3] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  >
+                    <MessageSquarePlus className="h-3.5 w-3.5 text-[#d4b47a]" aria-hidden="true" />
+                    <span>新开合盘</span>
+                  </button>
+                </div>
+              </div>
+
+              {showHemingHistory && (
+                <div className="rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--surface-ivory)] p-4 space-y-2.5">
+                  <div className="text-xs font-semibold text-[var(--accent-bronze)] dark:text-[var(--accent-gold)]">
+                    {isAuthenticated
+                      ? "已保存的双人合盘对话（点击恢复并继续追问）"
+                      : "登录后可将每次合盘对话自动保存到您的账号"}
+                  </div>
+                  {hemingSessions.length === 0 ? (
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isAuthenticated
+                        ? "暂无历史合盘对话记录，发起合盘批断后将自动保存。"
+                        : "当前未登录，暂无云端历史合盘记录。"}
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                      {hemingSessions.map((s) => {
+                        const isActive = s.id === activeHemingId;
+                        return (
+                          <div
+                            key={s.id}
+                            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs transition ${
+                              isActive
+                                ? "border-[var(--accent-gold)] bg-[var(--surface-card)]"
+                                : "border-[var(--border-subtle)] bg-[var(--surface-card)]/70 hover:border-[var(--accent-gold)]/60"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              disabled={hemingStreaming}
+                              onClick={() => selectChatSession(s)}
+                              className="flex-1 text-left min-w-0 cursor-pointer disabled:opacity-50"
+                            >
+                              <div className="font-semibold text-[var(--text-primary)] truncate">
+                                {s.title}
+                              </div>
+                              <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                                {s.chartLabel} · {s.messages.length} 条消息 · {formatSessionTime(s.updatedAt)}
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteChatSession(s)}
+                              aria-label={`删除合盘对话 ${s.title}`}
+                              className="p-1 text-[var(--text-muted)] hover:text-[var(--accent-cinnabar)] cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {hemingError && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent-gold)]/40 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
-                  <span className="font-medium">{hemingError}</span>
-                  {!isAuthenticated && (
+                  <div className="flex items-center gap-2 font-medium">
+                    {hemingErrorRequiresAuth ? (
+                      <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{hemingError}</span>
+                  </div>
+                  {!isAuthenticated && hemingErrorRequiresAuth && (
                     <button
                       type="button"
                       onClick={() => openAuthModal("login")}
@@ -1744,7 +2480,7 @@ export function ZiweiStudio() {
                       {m.role === "user" ? (
                         m.content
                       ) : (
-                        <div className="prose-studio text-sm max-w-none break-words">
+                        <div className="prose-studio w-full text-sm max-w-none break-words">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {m.content || (hemingStreaming ? "正在合参双方夫妻宫、福德宫与四化飞星…" : "")}
                           </ReactMarkdown>
@@ -1782,7 +2518,7 @@ export function ZiweiStudio() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void sendHemingQuestion(hemingInput);
+                  void sendHemingQuestion(hemingInput, true);
                 }}
                 className="flex flex-col sm:flex-row gap-2"
               >

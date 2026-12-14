@@ -59,11 +59,27 @@ export async function POST(request: Request) {
   }
 
   let body: Record<string, unknown>;
-  try { body = await readJsonBody(request); }
+  try { body = await readJsonBody(request, 262144); }
   catch { return fail("消息格式无效或超过大小限制", 400); }
-  if (!Array.isArray(body.messages) || !body.messages.length || body.messages.length > 30 || body.messages.some(item => !item || !["user","assistant"].includes(item.role) || typeof item.content !== "string" || item.content.length > 4000)) return fail("消息格式或长度不正确", 400);
+  if (
+    !Array.isArray(body.messages) ||
+    !body.messages.length ||
+    body.messages.length > 30 ||
+    body.messages.some((item) => {
+      if (!item || typeof item !== "object") return true;
+      const msg = item as Partial<ChatMessage>;
+      if (msg.role !== "user" && msg.role !== "assistant") return true;
+      if (typeof msg.content !== "string") return true;
+      const limit = msg.role === "user" ? 4000 : 16000;
+      return msg.content.length > limit;
+    })
+  ) {
+    return fail("消息格式或长度不正确", 400);
+  }
   const messages = (body.messages as ChatMessage[]).slice(-15);
-  if (messages[messages.length - 1].role !== "user") return fail("最后一条消息必须是问题", 400);
+  if (messages[messages.length - 1].role !== "user" || !messages[messages.length - 1].content.trim()) {
+    return fail("最后一条消息必须是问题", 400);
+  }
   // 普通与未登录用户默认使用轻量级 Spark 星火；全站统一走共享容灾回退链路
   const modelKey = typeof body.model === "string" ? body.model : "spark";
   if (!isKnownChatModelKey(modelKey)) return fail("模型选项无效", 400);
